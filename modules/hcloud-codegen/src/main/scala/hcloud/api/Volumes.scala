@@ -11,12 +11,12 @@
  */
 package hcloud.api
 
+import hcloud.models.ClientErrorResponse
 import hcloud.models.CreateVolume201Response
 import hcloud.models.CreateVolumeRequest
-import hcloud.models.GetActions4XXResponse
-import hcloud.models.GetActions5XXResponse
 import hcloud.models.GetVolume200Response
 import hcloud.models.ListVolumes200Response
+import hcloud.models.ServerErrorResponse
 import hcloud.models.UpdateVolumeRequest
 import hcloud.JsonSupport.{*, given}
 import hcloud.FormSerializable
@@ -60,8 +60,8 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * 
    * Expected answers:
    *   code 201 : CreateVolume201Response (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -84,8 +84,8 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * 
    * Expected answers:
    *   code 204 :  (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -108,8 +108,8 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * 
    * Expected answers:
    *   code 200 : GetVolume200Response (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -132,8 +132,8 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * 
    * Expected answers:
    *   code 200 : ListVolumes200Response (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -166,8 +166,8 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * 
    * Expected answers:
    *   code 200 : GetVolume200Response (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)

@@ -11,10 +11,10 @@
  */
 package hcloud.api
 
-import hcloud.models.GetActions4XXResponse
-import hcloud.models.GetActions5XXResponse
+import hcloud.models.ClientErrorResponse
 import hcloud.models.GetServerType200Response
 import hcloud.models.ListServerTypes200Response
+import hcloud.models.ServerErrorResponse
 import hcloud.JsonSupport.{*, given}
 import hcloud.FormSerializable
 import hcloud.FormStyleFormat
@@ -57,8 +57,8 @@ case class ServerTypes[Auth <: hcloud.Authorization] private (baseUrl: String, a
    * 
    * Expected answers:
    *   code 200 : GetServerType200Response (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -81,8 +81,8 @@ case class ServerTypes[Auth <: hcloud.Authorization] private (baseUrl: String, a
    * 
    * Expected answers:
    *   code 200 : ListServerTypes200Response (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)

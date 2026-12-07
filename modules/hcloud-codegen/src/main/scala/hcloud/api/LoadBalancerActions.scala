@@ -18,13 +18,13 @@ import hcloud.models.AttachLoadBalancerToNetworkRequest
 import hcloud.models.ChangeLoadBalancerProtectionRequest
 import hcloud.models.ChangeLoadbalancerDnsPtrRequest
 import hcloud.models.ChangeTypeRequest
+import hcloud.models.ClientErrorResponse
 import hcloud.models.CreateLoadBalancerRequestTargetsInner
 import hcloud.models.DeleteLoadBalancerServiceRequest
 import hcloud.models.DetachLoadBalancerFromNetworkRequest
-import hcloud.models.GetActions4XXResponse
-import hcloud.models.GetActions5XXResponse
 import hcloud.models.LoadBalancerAlgorithm
 import hcloud.models.RemoveTargetRequest
+import hcloud.models.ServerErrorResponse
 import hcloud.models.UpdateLoadBalancerService
 import hcloud.JsonSupport.{*, given}
 import hcloud.FormSerializable
@@ -68,8 +68,8 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (baseUrl: S
    * 
    * Expected answers:
    *   code 201 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -94,8 +94,8 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (baseUrl: S
    * 
    * Expected answers:
    *   code 201 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -120,8 +120,8 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (baseUrl: S
    * 
    * Expected answers:
    *   code 201 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -146,8 +146,8 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (baseUrl: S
    * 
    * Expected answers:
    *   code 201 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -172,8 +172,8 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (baseUrl: S
    * 
    * Expected answers:
    *   code 201 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -198,8 +198,8 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (baseUrl: S
    * 
    * Expected answers:
    *   code 201 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -224,8 +224,8 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (baseUrl: S
    * 
    * Expected answers:
    *   code 201 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -250,8 +250,8 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (baseUrl: S
    * 
    * Expected answers:
    *   code 201 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -276,8 +276,8 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (baseUrl: S
    * 
    * Expected answers:
    *   code 201 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -302,8 +302,8 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (baseUrl: S
    * 
    * Expected answers:
    *   code 201 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -326,8 +326,8 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (baseUrl: S
    * 
    * Expected answers:
    *   code 201 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -350,8 +350,8 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (baseUrl: S
    * 
    * Expected answers:
    *   code 200 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -376,8 +376,8 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (baseUrl: S
    * 
    * Expected answers:
    *   code 200 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -400,8 +400,8 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (baseUrl: S
    * 
    * Expected answers:
    *   code 200 : ActionListResponseWithMeta (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -432,8 +432,8 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (baseUrl: S
    * 
    * Expected answers:
    *   code 200 : ActionListResponseWithMeta (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -464,8 +464,8 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (baseUrl: S
    * 
    * Expected answers:
    *   code 201 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -490,8 +490,8 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (baseUrl: S
    * 
    * Expected answers:
    *   code 201 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)

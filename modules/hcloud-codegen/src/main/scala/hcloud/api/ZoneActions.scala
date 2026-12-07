@@ -16,9 +16,9 @@ import hcloud.models.ActionResponse
 import hcloud.models.ChangeZonePrimaryNameserversRequest
 import hcloud.models.ChangeZoneProtectionRequest
 import hcloud.models.ChangeZoneTtlRequest
-import hcloud.models.GetActions4XXResponse
-import hcloud.models.GetActions5XXResponse
+import hcloud.models.ClientErrorResponse
 import hcloud.models.ImportZoneZonefileRequest
+import hcloud.models.ServerErrorResponse
 import hcloud.JsonSupport.{*, given}
 import hcloud.FormSerializable
 import hcloud.FormStyleFormat
@@ -61,8 +61,8 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
    * 
    * Expected answers:
    *   code 201 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -87,8 +87,8 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
    * 
    * Expected answers:
    *   code 201 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -113,8 +113,8 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
    * 
    * Expected answers:
    *   code 201 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -139,8 +139,8 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
    * 
    * Expected answers:
    *   code 200 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -165,8 +165,8 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
    * 
    * Expected answers:
    *   code 200 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -189,8 +189,8 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
    * 
    * Expected answers:
    *   code 201 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -215,8 +215,8 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
    * 
    * Expected answers:
    *   code 200 : ActionListResponseWithMeta (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -247,8 +247,8 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
    * 
    * Expected answers:
    *   code 200 : ActionListResponseWithMeta (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)

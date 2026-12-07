@@ -13,8 +13,8 @@ package hcloud.api
 
 import hcloud.models.ActionListResponseWithMeta
 import hcloud.models.ActionResponse
-import hcloud.models.GetActions4XXResponse
-import hcloud.models.GetActions5XXResponse
+import hcloud.models.ClientErrorResponse
+import hcloud.models.ServerErrorResponse
 import hcloud.JsonSupport.{*, given}
 import hcloud.FormSerializable
 import hcloud.FormStyleFormat
@@ -57,8 +57,8 @@ case class CertificateActions[Auth <: hcloud.Authorization] private (baseUrl: St
    * 
    * Expected answers:
    *   code 200 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -83,8 +83,8 @@ case class CertificateActions[Auth <: hcloud.Authorization] private (baseUrl: St
    * 
    * Expected answers:
    *   code 200 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -107,8 +107,8 @@ case class CertificateActions[Auth <: hcloud.Authorization] private (baseUrl: St
    * 
    * Expected answers:
    *   code 200 : ActionListResponseWithMeta (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -139,8 +139,8 @@ case class CertificateActions[Auth <: hcloud.Authorization] private (baseUrl: St
    * 
    * Expected answers:
    *   code 200 : ActionListResponseWithMeta (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -171,8 +171,8 @@ case class CertificateActions[Auth <: hcloud.Authorization] private (baseUrl: St
    * 
    * Expected answers:
    *   code 201 : ActionResponse (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)

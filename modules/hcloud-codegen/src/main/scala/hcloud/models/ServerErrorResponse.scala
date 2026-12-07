@@ -13,7 +13,7 @@ package hcloud.models
 
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
-case class GetActions4XXResponse(
-  @named("error") error: GetActions4XXResponseError
+case class ServerErrorResponse(
+  @named("error") error: ApiError
 )
 

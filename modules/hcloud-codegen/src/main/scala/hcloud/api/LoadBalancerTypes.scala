@@ -11,10 +11,10 @@
  */
 package hcloud.api
 
-import hcloud.models.GetActions4XXResponse
-import hcloud.models.GetActions5XXResponse
+import hcloud.models.ClientErrorResponse
 import hcloud.models.GetLoadBalancerType200Response
 import hcloud.models.ListLoadBalancerTypes200Response
+import hcloud.models.ServerErrorResponse
 import hcloud.JsonSupport.{*, given}
 import hcloud.FormSerializable
 import hcloud.FormStyleFormat
@@ -57,8 +57,8 @@ case class LoadBalancerTypes[Auth <: hcloud.Authorization] private (baseUrl: Str
    * 
    * Expected answers:
    *   code 200 : GetLoadBalancerType200Response (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -81,8 +81,8 @@ case class LoadBalancerTypes[Auth <: hcloud.Authorization] private (baseUrl: Str
    * 
    * Expected answers:
    *   code 200 : ListLoadBalancerTypes200Response (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)

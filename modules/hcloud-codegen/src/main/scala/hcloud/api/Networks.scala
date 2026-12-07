@@ -11,13 +11,13 @@
  */
 package hcloud.api
 
+import hcloud.models.ClientErrorResponse
 import hcloud.models.CreateNetwork201Response
-import hcloud.models.GetActions4XXResponse
-import hcloud.models.GetActions5XXResponse
 import hcloud.models.ListNetworkMembers200Response
 import hcloud.models.ListNetworks200Response
 import hcloud.models.NetworkCreateRequest
 import hcloud.models.NetworkUpdateRequest
+import hcloud.models.ServerErrorResponse
 import hcloud.JsonSupport.{*, given}
 import hcloud.FormSerializable
 import hcloud.FormStyleFormat
@@ -60,8 +60,8 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
    * 
    * Expected answers:
    *   code 201 : CreateNetwork201Response (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -84,8 +84,8 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
    * 
    * Expected answers:
    *   code 204 :  (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -108,8 +108,8 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
    * 
    * Expected answers:
    *   code 200 : CreateNetwork201Response (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -132,8 +132,8 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
    * 
    * Expected answers:
    *   code 200 : ListNetworkMembers200Response (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -168,8 +168,8 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
    * 
    * Expected answers:
    *   code 200 : ListNetworks200Response (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -200,8 +200,8 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
    * 
    * Expected answers:
    *   code 200 : CreateNetwork201Response (Request succeeded.)
-   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
-   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
+   *   code 4XX : ClientErrorResponse (Request failed with a user error.)
+   *   code 5XX : ServerErrorResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)

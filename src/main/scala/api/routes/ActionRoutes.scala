@@ -1,10 +1,10 @@
 package routes
 import hcloud.models.Action
 import hcloud.api.Actions
-import hcloud.models.GetActions4XXResponse
-import hcloud.models.GetActions4XXResponseError
+import hcloud.models.ClientErrorResponse
+import hcloud.models.ApiError
 import hcloud.models.ActionListResponse
-import hcloud.models.GetActions5XXResponse
+import hcloud.models.ServerErrorResponse
 import hcloud.models.ActionListResponseWithMeta
 
 import hcloud.JsonSupport.{*, given}
