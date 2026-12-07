@@ -14,8 +14,8 @@ package hcloud.api
 import hcloud.models.CreateServerRequest
 import hcloud.models.CreateServerResponse
 import hcloud.models.DeleteServer200Response
-import hcloud.models.GetActions4xxResponse
-import hcloud.models.GetActions5xxResponse
+import hcloud.models.GetActions4XXResponse
+import hcloud.models.GetActions5XXResponse
 import hcloud.models.GetLoadBalancerMetrics200Response
 import hcloud.models.GetServer200Response
 import hcloud.models.ListServers200Response
@@ -62,8 +62,8 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * 
    * Expected answers:
    *   code 201 : CreateServerResponse (Request succeeded.)
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -86,8 +86,8 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * 
    * Expected answers:
    *   code 200 : DeleteServer200Response (Request succeeded.)
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -110,8 +110,8 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * 
    * Expected answers:
    *   code 200 : GetServer200Response (Request succeeded.)
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -134,8 +134,8 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * 
    * Expected answers:
    *   code 200 : GetLoadBalancerMetrics200Response (Request succeeded.)
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -168,8 +168,8 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    *   code 200 : ListServers200Response (Request succeeded.)
    *              Headers :
    *                x-next - A link to the next page of responses.
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -202,8 +202,8 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * 
    * Expected answers:
    *   code 200 : GetServer200Response (Request succeeded.)
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)

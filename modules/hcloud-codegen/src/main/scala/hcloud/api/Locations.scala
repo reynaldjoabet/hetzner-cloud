@@ -11,8 +11,8 @@
  */
 package hcloud.api
 
-import hcloud.models.GetActions4xxResponse
-import hcloud.models.GetActions5xxResponse
+import hcloud.models.GetActions4XXResponse
+import hcloud.models.GetActions5XXResponse
 import hcloud.models.GetLocation200Response
 import hcloud.models.ListLocations200Response
 import hcloud.JsonSupport.{*, given}
@@ -57,8 +57,8 @@ case class Locations[Auth <: hcloud.Authorization] private (baseUrl: String, aut
    * 
    * Expected answers:
    *   code 200 : GetLocation200Response (Request succeeded.)
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -81,8 +81,8 @@ case class Locations[Auth <: hcloud.Authorization] private (baseUrl: String, aut
    * 
    * Expected answers:
    *   code 200 : ListLocations200Response (Request succeeded.)
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)

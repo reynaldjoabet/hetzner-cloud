@@ -23,7 +23,7 @@ case class LoadBalancerServiceHealthCheckHttp(
   @named("path") path: String,
   /* String that must be contained in HTTP response in order to pass the health check. */
   @named("response") response: Option[String] = scala.None,
-  /* List of returned HTTP status codes in order to pass the health check. Supports the wildcards `?` for exactly one character and `*` for multiple ones. */
+  /* List of returned HTTP status codes in order to pass the health check. Supports the wildcards `?` for exactly one character and `*` for multiple ones.  May not contain both `? and `*`, or two `*` in a row. */
   @named("status_codes") statusCodes: Option[Seq[String]] = scala.None,
   /* Use HTTPS for health check. */
   @named("tls") tls: Option[Boolean] = scala.None

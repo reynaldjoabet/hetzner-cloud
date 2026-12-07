@@ -14,7 +14,7 @@ package hcloud.models
 import com.github.plokhotnyuk.jsoniter_scala.circe.JsoniterScalaCodec.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
-case class GetActions4xxResponseError(
+case class GetActions4XXResponseError(
   /* Error code for machines. */
   @named("code") code: String,
   /* Error message for humans. */

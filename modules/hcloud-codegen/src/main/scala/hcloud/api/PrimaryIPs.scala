@@ -12,8 +12,8 @@
 package hcloud.api
 
 import hcloud.models.CreatePrimaryIPResponse
-import hcloud.models.GetActions4xxResponse
-import hcloud.models.GetActions5xxResponse
+import hcloud.models.GetActions4XXResponse
+import hcloud.models.GetActions5XXResponse
 import hcloud.models.PrimaryIPCreateRequest
 import hcloud.models.PrimaryIPResponse
 import hcloud.models.PrimaryIPUpdateRequest
@@ -60,8 +60,8 @@ case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, au
    * 
    * Expected answers:
    *   code 201 : CreatePrimaryIPResponse (Request succeeded.)
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -84,8 +84,8 @@ case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, au
    * 
    * Expected answers:
    *   code 204 :  (Request succeeded.)
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -108,8 +108,8 @@ case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, au
    * 
    * Expected answers:
    *   code 200 : PrimaryIPResponse (Request succeeded.)
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -132,8 +132,8 @@ case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, au
    * 
    * Expected answers:
    *   code 200 : PrimaryIPsResponse (Request succeeded.)
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -166,8 +166,8 @@ case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, au
    * 
    * Expected answers:
    *   code 200 : PrimaryIPResponse (Request succeeded.)
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)

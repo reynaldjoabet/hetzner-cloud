@@ -11,8 +11,8 @@
  */
 package hcloud.api
 
-import hcloud.models.GetActions4xxResponse
-import hcloud.models.GetActions5xxResponse
+import hcloud.models.GetActions4XXResponse
+import hcloud.models.GetActions5XXResponse
 import hcloud.models.GetPricing200Response
 import hcloud.JsonSupport.{*, given}
 import hcloud.FormSerializable
@@ -56,8 +56,8 @@ case class Pricing[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * 
    * Expected answers:
    *   code 200 : GetPricing200Response (Request succeeded.)
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)

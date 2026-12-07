@@ -13,8 +13,8 @@ package hcloud.api
 
 import hcloud.models.CreateSshKey201Response
 import hcloud.models.CreateSshKeyRequest
-import hcloud.models.GetActions4xxResponse
-import hcloud.models.GetActions5xxResponse
+import hcloud.models.GetActions4XXResponse
+import hcloud.models.GetActions5XXResponse
 import hcloud.models.ListSshKeys200Response
 import hcloud.models.UpdateSshKeyRequest
 import hcloud.JsonSupport.{*, given}
@@ -59,8 +59,8 @@ case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * 
    * Expected answers:
    *   code 201 : CreateSshKey201Response (Request succeeded.)
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -83,8 +83,8 @@ case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * 
    * Expected answers:
    *   code 204 :  (Request succeeded.)
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -107,8 +107,8 @@ case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * 
    * Expected answers:
    *   code 200 : CreateSshKey201Response (Request succeeded.)
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -131,8 +131,8 @@ case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * 
    * Expected answers:
    *   code 200 : ListSshKeys200Response (Request succeeded.)
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -165,8 +165,8 @@ case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * 
    * Expected answers:
    *   code 200 : CreateSshKey201Response (Request succeeded.)
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)

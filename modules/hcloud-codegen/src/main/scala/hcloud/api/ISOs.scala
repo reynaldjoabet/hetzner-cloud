@@ -11,8 +11,8 @@
  */
 package hcloud.api
 
-import hcloud.models.GetActions4xxResponse
-import hcloud.models.GetActions5xxResponse
+import hcloud.models.GetActions4XXResponse
+import hcloud.models.GetActions5XXResponse
 import hcloud.models.GetIso200Response
 import hcloud.models.ListIsos200Response
 import hcloud.JsonSupport.{*, given}
@@ -57,8 +57,8 @@ case class ISOs[Auth <: hcloud.Authorization] private (baseUrl: String, authConf
    * 
    * Expected answers:
    *   code 200 : GetIso200Response (Request succeeded.)
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -81,8 +81,8 @@ case class ISOs[Auth <: hcloud.Authorization] private (baseUrl: String, authConf
    * 
    * Expected answers:
    *   code 200 : ListIsos200Response (Request succeeded.)
-   *   code 4xx : GetActions4xxResponse (Request failed with a user error.)
-   *   code 5xx : GetActions5xxResponse (Request failed with a server error.)
+   *   code 4XX : GetActions4XXResponse (Request failed with a user error.)
+   *   code 5XX : GetActions5XXResponse (Request failed with a server error.)
    * 
    * Available security schemes:
    *   APIToken (http)
@@ -92,8 +92,9 @@ case class ISOs[Auth <: hcloud.Authorization] private (baseUrl: String, authConf
    * @param includeArchitectureWildcard Include Images with wildcard architecture (architecture is null). Architecture filter must be specified.
    * @param page Page number to return. For more information, see \"[Pagination](#description/pagination)\".
    * @param perPage Maximum number of entries returned per page. For more information, see \"[Pagination](#description/pagination)\".
+   * @param sort Sort resources by field and direction. May be used multiple times.  For more information, see \"[Sorting](#description/sorting)\". 
    */
-  def listIsos(name: Option[String] = scala.None, architecture: Option[String] = scala.None, includeArchitectureWildcard: Option[Boolean] = scala.None, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ListIsos200Response]] =
+  def listIsos(name: Option[String] = scala.None, architecture: Option[String] = scala.None, includeArchitectureWildcard: Option[Boolean] = scala.None, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None, sort: Seq[String])(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ListIsos200Response]] =
     val requestURL =
       uri"$baseUrl/isos"
         .addParams(FormSerializable.serialize("name", name, FormStyleFormat.FORM, true)*)
@@ -101,6 +102,7 @@ case class ISOs[Auth <: hcloud.Authorization] private (baseUrl: String, authConf
         .addParams(FormSerializable.serialize("include_architecture_wildcard", includeArchitectureWildcard, FormStyleFormat.FORM, true)*)
         .addParams(FormSerializable.serialize("page", page, FormStyleFormat.FORM, true)*)
         .addParams(FormSerializable.serialize("per_page", perPage, FormStyleFormat.FORM, true)*)
+        .addParams(FormSerializable.serialize("sort", sort, FormStyleFormat.FORM, true)*)
 
     basicRequest
       .method(Method.GET, requestURL)
