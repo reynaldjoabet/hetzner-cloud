@@ -15,12 +15,12 @@ object Dependencies {
 
     // --- HTTP ---
     val http4s = "0.23.39"
-    val sttp4 = "4.1.3"
+    val sttp4 = "4.1.5"
     val tapir = "1.13.27"
     val jsonRpc = "0.2.0"
 
     // --- JSON ---
-    val jsoniter = "2.43.0"
+    val jsoniter = "2.45.0"
     val circe = "0.14.16"
 
     // --- FP ---
@@ -65,7 +65,7 @@ object Dependencies {
     val otel4s = "1.0.1"
 
     // --- Config ---
-    val pureconfig = "0.17.11"
+    val pureconfig = "0.17.12"
 
     // --- Cloud ---
     val awsV2 = "2.47.5"
