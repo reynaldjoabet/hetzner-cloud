@@ -16,13 +16,10 @@ import hcloud.models.GetIso200Response
 import hcloud.models.ListIsos200Response
 import hcloud.models.ServerErrorResponse
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormSerializable
 import hcloud.FormStyleFormat
-import hcloud.HeaderSerializable
+import hcloud.ParamEncoding
 import hcloud.ApiKeyLocation
 import hcloud.PathStyleFormat
-import hcloud.PathSerializable
-import hcloud.CookieSerializable
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -66,13 +63,12 @@ case class ISOs[Auth <: hcloud.Authorization] private (baseUrl: String, authConf
    * @param id ID of the ISO.
    */
   def getIso(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], GetIso200Response]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/isos/${idPathParam}"
+      ParamEncoding.url(baseUrl, "isos", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[GetIso200Response])
 
@@ -94,20 +90,56 @@ case class ISOs[Auth <: hcloud.Authorization] private (baseUrl: String, authConf
    * @param perPage Maximum number of entries returned per page. For more information, see \"[Pagination](#description/pagination)\".
    * @param sort Sort resources by field and direction. May be used multiple times.  For more information, see \"[Sorting](#description/sorting)\". 
    */
-  def listIsos(name: Option[String] = scala.None, architecture: Option[String] = scala.None, includeArchitectureWildcard: Option[Boolean] = scala.None, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None, sort: Seq[String])(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ListIsos200Response]] =
+  def listIsos(name: Option[String] = scala.None, architecture: Option[ListIsosEnums.Architecture] = scala.None, includeArchitectureWildcard: Option[Boolean] = scala.None, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None, sort: Seq[ListIsosEnums.Sort] = Seq.empty)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ListIsos200Response]] =
     val requestURL =
-      uri"$baseUrl/isos"
-        .addParams(FormSerializable.serialize("name", name, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("architecture", architecture, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("include_architecture_wildcard", includeArchitectureWildcard, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("page", page, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("per_page", perPage, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("sort", sort, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "isos")
+        .addQuerySegments(ParamEncoding.query("name", name, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("architecture", architecture, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("include_architecture_wildcard", includeArchitectureWildcard, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ListIsos200Response])
 
 end ISOs
+
+/** Inline enum parameters of listIsos. */
+object ListIsosEnums:
+  enum Architecture:
+    case `x86`
+    case `arm`
+
+  object Architecture:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given architectureCodec: JsonValueCodec[Architecture] = hcloud.EnumCodec(
+      Architecture.values,
+      "x86",
+      "arm",
+    )
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+
+  object Sort:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(
+      Sort.values,
+      "id",
+      "id:asc",
+      "id:desc",
+      "name",
+      "name:asc",
+      "name:desc",
+    )

@@ -21,7 +21,7 @@ case class RRSet(
   /* Type of the [RRSet](#tag/zone-rrsets).  */
   @named("type") `type`: RRSetEnums.Type,
   /* Time To Live (TTL) of the [RRSet](#tag/zone-rrsets).  Must be in between 60s and 2147483647s.  If not set, the [Zone's](#tag/zones) Default TTL is used.  */
-  @named("ttl") ttl: Int,
+  @named("ttl") ttl: Option[Int],
   /* User-defined labels (`key/value` pairs) for the Resource. For more information, see \"[Labels](#description/labels)\".  */
   @named("labels") labels: Map[String, String],
   @named("protection") protection: RRSetProtection,
@@ -49,31 +49,31 @@ object RRSetEnums:
     case `SVCB`
     case `TLSA`
     case `TXT`
+    case `unknown_default_open_api`
 
   object Type:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given typeCodec: JsonValueCodec[Type] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "A" => "A"
-            case "AAAA" => "AAAA"
-            case "CAA" => "CAA"
-            case "CNAME" => "CNAME"
-            case "DS" => "DS"
-            case "HINFO" => "HINFO"
-            case "HTTPS" => "HTTPS"
-            case "MX" => "MX"
-            case "NS" => "NS"
-            case "PTR" => "PTR"
-            case "RP" => "RP"
-            case "SOA" => "SOA"
-            case "SRV" => "SRV"
-            case "SVCB" => "SVCB"
-            case "TLSA" => "TLSA"
-            case "TXT" => "TXT"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given typeCodec: JsonValueCodec[Type] = hcloud.EnumCodec.withUnknownCase(
+      Type.values,
+      Type.`unknown_default_open_api`,
+      "A",
+      "AAAA",
+      "CAA",
+      "CNAME",
+      "DS",
+      "HINFO",
+      "HTTPS",
+      "MX",
+      "NS",
+      "PTR",
+      "RP",
+      "SOA",
+      "SRV",
+      "SVCB",
+      "TLSA",
+      "TXT",
+      "unknown_default_open_api",
+    )
 end RRSetEnums

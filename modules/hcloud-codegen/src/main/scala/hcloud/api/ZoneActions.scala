@@ -20,13 +20,10 @@ import hcloud.models.ClientErrorResponse
 import hcloud.models.ImportZoneZonefileRequest
 import hcloud.models.ServerErrorResponse
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormSerializable
 import hcloud.FormStyleFormat
-import hcloud.HeaderSerializable
+import hcloud.ParamEncoding
 import hcloud.ApiKeyLocation
 import hcloud.PathStyleFormat
-import hcloud.PathSerializable
-import hcloud.CookieSerializable
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -71,9 +68,9 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
    * @param changeZonePrimaryNameserversRequest 
    */
   def changeZonePrimaryNameservers(idOrName: String, changeZonePrimaryNameserversRequest: ChangeZonePrimaryNameserversRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = PathSerializable.serialize("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/zones/${idOrNamePathParam}/actions/change_primary_nameservers"
+      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "actions", "change_primary_nameservers")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -97,9 +94,9 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
    * @param changeZoneProtectionRequest 
    */
   def changeZoneProtection(idOrName: String, changeZoneProtectionRequest: ChangeZoneProtectionRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = PathSerializable.serialize("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/zones/${idOrNamePathParam}/actions/change_protection"
+      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "actions", "change_protection")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -123,9 +120,9 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
    * @param changeZoneTtlRequest 
    */
   def changeZoneTtl(idOrName: String, changeZoneTtlRequest: ChangeZoneTtlRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = PathSerializable.serialize("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/zones/${idOrNamePathParam}/actions/change_ttl"
+      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "actions", "change_ttl")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -149,14 +146,13 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
    * @param actionId ID of the Action.
    */
   def getZoneAction(idOrName: String, actionId: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = PathSerializable.serialize("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
-    val actionIdPathParam = PathSerializable.serialize("action_id", actionId, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val actionIdPathParam = ParamEncoding.path("action_id", actionId, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/zones/${idOrNamePathParam}/actions/${actionIdPathParam}"
+      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "actions", actionIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionResponse])
 
@@ -174,13 +170,12 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
    * @param id ID of the Action.
    */
   def getZonesAction(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/zones/actions/${idPathParam}"
+      ParamEncoding.url(baseUrl, "zones", "actions", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionResponse])
 
@@ -199,9 +194,9 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
    * @param importZoneZonefileRequest 
    */
   def importZoneZonefile(idOrName: String, importZoneZonefileRequest: ImportZoneZonefileRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = PathSerializable.serialize("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/zones/${idOrNamePathParam}/actions/import_zonefile"
+      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "actions", "import_zonefile")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -227,18 +222,17 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
    * @param page Page number to return. For more information, see \"[Pagination](#description/pagination)\".
    * @param perPage Maximum number of entries returned per page. For more information, see \"[Pagination](#description/pagination)\".
    */
-  def listZoneActions(idOrName: String, sort: Seq[String], status: Seq[String], page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
-    val idOrNamePathParam = PathSerializable.serialize("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+  def listZoneActions(idOrName: String, sort: Seq[ListZoneActionsEnums.Sort] = Seq.empty, status: Seq[ListZoneActionsEnums.Status] = Seq.empty, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/zones/${idOrNamePathParam}/actions"
-        .addParams(FormSerializable.serialize("sort", sort, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("status", status, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("page", page, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("per_page", perPage, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "actions")
+        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("status", status, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionListResponseWithMeta])
 
@@ -259,19 +253,132 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
    * @param page Page number to return. For more information, see \"[Pagination](#description/pagination)\".
    * @param perPage Maximum number of entries returned per page. For more information, see \"[Pagination](#description/pagination)\".
    */
-  def listZonesActions(id: Seq[Long], sort: Seq[String], status: Seq[String], page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
+  def listZonesActions(id: Seq[Long] = Seq.empty, sort: Seq[ListZonesActionsEnums.Sort] = Seq.empty, status: Seq[ListZonesActionsEnums.Status] = Seq.empty, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
     val requestURL =
-      uri"$baseUrl/zones/actions"
-        .addParams(FormSerializable.serialize("id", id, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("sort", sort, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("status", status, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("page", page, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("per_page", perPage, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "zones", "actions")
+        .addQuerySegments(ParamEncoding.query("id", id, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("status", status, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionListResponseWithMeta])
 
 end ZoneActions
+
+/** Inline enum parameters of listZoneActions. */
+object ListZoneActionsEnums:
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `command`
+    case `command:asc`
+    case `command:desc`
+    case `status`
+    case `status:asc`
+    case `status:desc`
+    case `started`
+    case `started:asc`
+    case `started:desc`
+    case `finished`
+    case `finished:asc`
+    case `finished:desc`
+
+  object Sort:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(
+      Sort.values,
+      "id",
+      "id:asc",
+      "id:desc",
+      "command",
+      "command:asc",
+      "command:desc",
+      "status",
+      "status:asc",
+      "status:desc",
+      "started",
+      "started:asc",
+      "started:desc",
+      "finished",
+      "finished:asc",
+      "finished:desc",
+    )
+  enum Status:
+    case `running`
+    case `success`
+    case `error`
+
+  object Status:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec(
+      Status.values,
+      "running",
+      "success",
+      "error",
+    )
+
+/** Inline enum parameters of listZonesActions. */
+object ListZonesActionsEnums:
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `command`
+    case `command:asc`
+    case `command:desc`
+    case `status`
+    case `status:asc`
+    case `status:desc`
+    case `started`
+    case `started:asc`
+    case `started:desc`
+    case `finished`
+    case `finished:asc`
+    case `finished:desc`
+
+  object Sort:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(
+      Sort.values,
+      "id",
+      "id:asc",
+      "id:desc",
+      "command",
+      "command:asc",
+      "command:desc",
+      "status",
+      "status:asc",
+      "status:desc",
+      "started",
+      "started:asc",
+      "started:desc",
+      "finished",
+      "finished:asc",
+      "finished:desc",
+    )
+  enum Status:
+    case `running`
+    case `success`
+    case `error`
+
+  object Status:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec(
+      Status.values,
+      "running",
+      "success",
+      "error",
+    )

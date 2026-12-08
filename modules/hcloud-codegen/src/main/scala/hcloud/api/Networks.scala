@@ -19,13 +19,10 @@ import hcloud.models.NetworkCreateRequest
 import hcloud.models.NetworkUpdateRequest
 import hcloud.models.ServerErrorResponse
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormSerializable
 import hcloud.FormStyleFormat
-import hcloud.HeaderSerializable
+import hcloud.ParamEncoding
 import hcloud.ApiKeyLocation
 import hcloud.PathStyleFormat
-import hcloud.PathSerializable
-import hcloud.CookieSerializable
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -70,7 +67,7 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
    */
   def createNetwork(networkCreateRequest: NetworkCreateRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], CreateNetwork201Response]] =
     val requestURL =
-      uri"$baseUrl/networks"
+      ParamEncoding.url(baseUrl, "networks")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -93,13 +90,12 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
    * @param id ID of the Network.
    */
   def deleteNetwork(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], Unit]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/networks/${idPathParam}"
+      ParamEncoding.url(baseUrl, "networks", idPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asString.mapWithMetadata(ResponseAs.deserializeRightWithError(_ => Right(()))))
 
@@ -117,13 +113,12 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
    * @param id ID of the Network.
    */
   def getNetwork(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], CreateNetwork201Response]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/networks/${idPathParam}"
+      ParamEncoding.url(baseUrl, "networks", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[CreateNetwork201Response])
 
@@ -146,20 +141,19 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
    * @param page Page number to return. For more information, see \"[Pagination](#description/pagination)\".
    * @param perPage Maximum number of entries returned per page. For more information, see \"[Pagination](#description/pagination)\".
    */
-  def listNetworkMembers(id: Long, `type`: Seq[String], subnet: Seq[String], status: Seq[String], sort: Seq[String], page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ListNetworkMembers200Response]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+  def listNetworkMembers(id: Long, `type`: Seq[ListNetworkMembersEnums.Type] = Seq.empty, subnet: Seq[String] = Seq.empty, status: Seq[ListNetworkMembersEnums.Status] = Seq.empty, sort: Seq[ListNetworkMembersEnums.Sort] = Seq.empty, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ListNetworkMembers200Response]] =
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/networks/${idPathParam}/members"
-        .addParams(FormSerializable.serialize("type", `type`, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("subnet", subnet, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("status", status, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("sort", sort, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("page", page, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("per_page", perPage, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "networks", idPathParam, "members")
+        .addQuerySegments(ParamEncoding.query("type", `type`, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("subnet", subnet, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("status", status, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ListNetworkMembers200Response])
 
@@ -180,18 +174,17 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
    * @param page Page number to return. For more information, see \"[Pagination](#description/pagination)\".
    * @param perPage Maximum number of entries returned per page. For more information, see \"[Pagination](#description/pagination)\".
    */
-  def listNetworks(sort: Seq[String], name: Option[String] = scala.None, labelSelector: Option[String] = scala.None, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ListNetworks200Response]] =
+  def listNetworks(sort: Seq[ListNetworksEnums.Sort] = Seq.empty, name: Option[String] = scala.None, labelSelector: Option[String] = scala.None, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ListNetworks200Response]] =
     val requestURL =
-      uri"$baseUrl/networks"
-        .addParams(FormSerializable.serialize("sort", sort, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("name", name, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("label_selector", labelSelector, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("page", page, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("per_page", perPage, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "networks")
+        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("name", name, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ListNetworks200Response])
 
@@ -210,9 +203,9 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
    * @param networkUpdateRequest 
    */
   def updateNetwork(id: Long, networkUpdateRequest: NetworkUpdateRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], CreateNetwork201Response]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/networks/${idPathParam}"
+      ParamEncoding.url(baseUrl, "networks", idPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
@@ -222,3 +215,101 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
       .response(asJson[CreateNetwork201Response])
 
 end Networks
+
+/** Inline enum parameters of listNetworkMembers. */
+object ListNetworkMembersEnums:
+  enum Type:
+    case `server`
+    case `load_balancer`
+
+  object Type:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given typeCodec: JsonValueCodec[Type] = hcloud.EnumCodec(
+      Type.values,
+      "server",
+      "load_balancer",
+    )
+  enum Status:
+    case `ok`
+    case `attaching`
+    case `detaching`
+    case `updating`
+    case `error`
+
+  object Status:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec(
+      Status.values,
+      "ok",
+      "attaching",
+      "detaching",
+      "updating",
+      "error",
+    )
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `type`
+    case `type:asc`
+    case `type:desc`
+    case `status`
+    case `status:asc`
+    case `status:desc`
+    case `ip`
+    case `ip:asc`
+    case `ip:desc`
+
+  object Sort:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(
+      Sort.values,
+      "id",
+      "id:asc",
+      "id:desc",
+      "type",
+      "type:asc",
+      "type:desc",
+      "status",
+      "status:asc",
+      "status:desc",
+      "ip",
+      "ip:asc",
+      "ip:desc",
+    )
+
+/** Inline enum parameters of listNetworks. */
+object ListNetworksEnums:
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+    case `created`
+    case `created:asc`
+    case `created:desc`
+
+  object Sort:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(
+      Sort.values,
+      "id",
+      "id:asc",
+      "id:desc",
+      "name",
+      "name:asc",
+      "name:desc",
+      "created",
+      "created:asc",
+      "created:desc",
+    )

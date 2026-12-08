@@ -28,7 +28,7 @@ case class ListLoadBalancerTypes200ResponseLoadBalancerTypesInner(
   @named("max_targets") maxTargets: Long,
   /* Number of SSL Certificates that can be assigned to a single Load Balancer. */
   @named("max_assigned_certificates") maxAssignedCertificates: Long,
-  @named("deprecation") deprecation: DeprecationInfo,
+  @named("deprecation") deprecation: Option[DeprecationInfo],
   /* Price per [Location](#tag/locations). */
   @named("prices") prices: Seq[ListLoadBalancerTypes200ResponseLoadBalancerTypesInnerPricesInner]
 )

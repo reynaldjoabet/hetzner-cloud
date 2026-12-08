@@ -45,49 +45,49 @@ object ListServerTypes200ResponseServerTypesInnerEnums:
   enum StorageType:
     case `local`
     case `network`
+    case `unknown_default_open_api`
 
   object StorageType:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given storageTypeCodec: JsonValueCodec[StorageType] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "local" => "local"
-            case "network" => "network"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given storageTypeCodec: JsonValueCodec[StorageType] = hcloud.EnumCodec.withUnknownCase(
+      StorageType.values,
+      StorageType.`unknown_default_open_api`,
+      "local",
+      "network",
+      "unknown_default_open_api",
+    )
   enum CpuType:
     case `shared`
     case `dedicated`
+    case `unknown_default_open_api`
 
   object CpuType:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given cpuTypeCodec: JsonValueCodec[CpuType] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "shared" => "shared"
-            case "dedicated" => "dedicated"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given cpuTypeCodec: JsonValueCodec[CpuType] = hcloud.EnumCodec.withUnknownCase(
+      CpuType.values,
+      CpuType.`unknown_default_open_api`,
+      "shared",
+      "dedicated",
+      "unknown_default_open_api",
+    )
   enum Architecture:
     case `x86`
     case `arm`
+    case `unknown_default_open_api`
 
   object Architecture:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given architectureCodec: JsonValueCodec[Architecture] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "x86" => "x86"
-            case "arm" => "arm"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given architectureCodec: JsonValueCodec[Architecture] = hcloud.EnumCodec.withUnknownCase(
+      Architecture.values,
+      Architecture.`unknown_default_open_api`,
+      "x86",
+      "arm",
+      "unknown_default_open_api",
+    )
 end ListServerTypes200ResponseServerTypesInnerEnums

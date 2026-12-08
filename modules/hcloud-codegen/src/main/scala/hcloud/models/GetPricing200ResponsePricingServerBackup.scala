@@ -13,12 +13,13 @@ package hcloud.models
 
 import scala.math.BigDecimal
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
+import com.github.plokhotnyuk.jsoniter_scala.macros.stringified
 
   /**
    * Price of [Server](#tag/servers) backups.
    */
 case class GetPricing200ResponsePricingServerBackup(
   /* Price increase of the [Server](#tag/servers) base price in percentage. */
-  @named("percentage") percentage: BigDecimal
+  @stringified @named("percentage") percentage: BigDecimal
 )
 

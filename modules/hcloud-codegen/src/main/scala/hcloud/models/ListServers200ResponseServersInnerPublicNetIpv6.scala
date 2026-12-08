@@ -22,7 +22,7 @@ case class ListServers200ResponseServersInnerPublicNetIpv6(
   /* Whether the IP is blocked by our abuse department. */
   @named("blocked") blocked: Boolean,
   /* Reverse DNS PTR entries for the IPv6 addresses of this Server. */
-  @named("dns_ptr") dnsPtr: Seq[ListServers200ResponseServersInnerPublicNetIpv6DnsPtrInner],
+  @named("dns_ptr") dnsPtr: Option[Seq[ListServers200ResponseServersInnerPublicNetIpv6DnsPtrInner]],
   /* ID of the [Primary IP](#tag/primary-ips). */
   @named("id") id: Option[Long] = scala.None
 )

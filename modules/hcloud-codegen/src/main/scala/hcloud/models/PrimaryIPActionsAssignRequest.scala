@@ -23,16 +23,16 @@ case class PrimaryIPActionsAssignRequest(
 object PrimaryIPActionsAssignRequestEnums:
   enum AssigneeType:
     case `server`
+    case `unknown_default_open_api`
 
   object AssigneeType:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given assigneeTypeCodec: JsonValueCodec[AssigneeType] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "server" => "server"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given assigneeTypeCodec: JsonValueCodec[AssigneeType] = hcloud.EnumCodec.withUnknownCase(
+      AssigneeType.values,
+      AssigneeType.`unknown_default_open_api`,
+      "server",
+      "unknown_default_open_api",
+    )
 end PrimaryIPActionsAssignRequestEnums

@@ -32,39 +32,39 @@ object ListNetworkMembers200ResponseMembersInnerEnums:
   enum Type:
     case `server`
     case `load_balancer`
+    case `unknown_default_open_api`
 
   object Type:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given typeCodec: JsonValueCodec[Type] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "server" => "server"
-            case "load_balancer" => "load_balancer"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given typeCodec: JsonValueCodec[Type] = hcloud.EnumCodec.withUnknownCase(
+      Type.values,
+      Type.`unknown_default_open_api`,
+      "server",
+      "load_balancer",
+      "unknown_default_open_api",
+    )
   enum Status:
     case `ok`
     case `attaching`
     case `detaching`
     case `updating`
     case `error`
+    case `unknown_default_open_api`
 
   object Status:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given statusCodec: JsonValueCodec[Status] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "ok" => "ok"
-            case "attaching" => "attaching"
-            case "detaching" => "detaching"
-            case "updating" => "updating"
-            case "error" => "error"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec.withUnknownCase(
+      Status.values,
+      Status.`unknown_default_open_api`,
+      "ok",
+      "attaching",
+      "detaching",
+      "updating",
+      "error",
+      "unknown_default_open_api",
+    )
 end ListNetworkMembers200ResponseMembersInnerEnums

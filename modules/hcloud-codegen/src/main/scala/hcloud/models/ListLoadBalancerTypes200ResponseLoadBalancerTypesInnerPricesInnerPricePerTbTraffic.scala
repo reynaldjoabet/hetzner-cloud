@@ -13,14 +13,15 @@ package hcloud.models
 
 import scala.math.BigDecimal
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
+import com.github.plokhotnyuk.jsoniter_scala.macros.stringified
 
   /**
    * Additional traffic price per TB in this [Location](#tag/locations).
    */
 case class ListLoadBalancerTypes200ResponseLoadBalancerTypesInnerPricesInnerPricePerTbTraffic(
   /* Price without VAT. */
-  @named("net") net: BigDecimal,
+  @stringified @named("net") net: BigDecimal,
   /* Price with VAT added. */
-  @named("gross") gross: BigDecimal
+  @stringified @named("gross") gross: BigDecimal
 )
 

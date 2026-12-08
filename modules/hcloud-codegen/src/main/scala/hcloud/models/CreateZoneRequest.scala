@@ -34,17 +34,17 @@ object CreateZoneRequestEnums:
   enum Mode:
     case `primary`
     case `secondary`
+    case `unknown_default_open_api`
 
   object Mode:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given modeCodec: JsonValueCodec[Mode] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "primary" => "primary"
-            case "secondary" => "secondary"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given modeCodec: JsonValueCodec[Mode] = hcloud.EnumCodec.withUnknownCase(
+      Mode.values,
+      Mode.`unknown_default_open_api`,
+      "primary",
+      "secondary",
+      "unknown_default_open_api",
+    )
 end CreateZoneRequestEnums

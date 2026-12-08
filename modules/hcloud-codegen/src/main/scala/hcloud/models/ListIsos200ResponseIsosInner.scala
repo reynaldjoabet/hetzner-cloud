@@ -17,47 +17,47 @@ case class ListIsos200ResponseIsosInner(
   /* ID of the [ISO](#tag/isos). */
   @named("id") id: Long,
   /* Unique identifier of the ISO. Only set for public ISOs. */
-  @named("name") name: String,
+  @named("name") name: Option[String],
   /* Description of the ISO. */
   @named("description") description: String,
   /* Type of the ISO. */
-  @named("type") `type`: ListIsos200ResponseIsosInnerEnums.Type,
-  @named("deprecation") deprecation: DeprecationInfo,
+  @named("type") `type`: Option[ListIsos200ResponseIsosInnerEnums.Type],
+  @named("deprecation") deprecation: Option[DeprecationInfo],
   /* CPU architecture compatible with the ISO.  Null indicates no restriction on the architecture (wildcard).  */
-  @named("architecture") architecture: ListIsos200ResponseIsosInnerEnums.Architecture
+  @named("architecture") architecture: Option[ListIsos200ResponseIsosInnerEnums.Architecture]
 )
 
 object ListIsos200ResponseIsosInnerEnums:
   enum Type:
     case `public`
     case `private`
+    case `unknown_default_open_api`
 
   object Type:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given typeCodec: JsonValueCodec[Type] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "public" => "public"
-            case "private" => "private"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given typeCodec: JsonValueCodec[Type] = hcloud.EnumCodec.withUnknownCase(
+      Type.values,
+      Type.`unknown_default_open_api`,
+      "public",
+      "private",
+      "unknown_default_open_api",
+    )
   enum Architecture:
     case `x86`
     case `arm`
+    case `unknown_default_open_api`
 
   object Architecture:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given architectureCodec: JsonValueCodec[Architecture] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "x86" => "x86"
-            case "arm" => "arm"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given architectureCodec: JsonValueCodec[Architecture] = hcloud.EnumCodec.withUnknownCase(
+      Architecture.values,
+      Architecture.`unknown_default_open_api`,
+      "x86",
+      "arm",
+      "unknown_default_open_api",
+    )
 end ListIsos200ResponseIsosInnerEnums

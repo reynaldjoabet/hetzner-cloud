@@ -15,6 +15,6 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class ChangeZoneRrsetTtlRequest(
   /* Time To Live (TTL) of the [RRSet](#tag/zone-rrsets).  Must be in between 60s and 2147483647s.  If not set, the [Zone's](#tag/zones) Default TTL is used.  */
-  @named("ttl") ttl: Int
+  @named("ttl") ttl: Option[Int]
 )
 

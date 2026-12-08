@@ -12,13 +12,13 @@ import scala.concurrent.duration.*
 
 class ActionPollerSpec extends munit.CatsEffectSuite {
 
-  private def action(status: ActionEnums.Status, error: ActionError = null): Action =
+  private def action(status: ActionEnums.Status, error: Option[ActionError] = None): Action =
     Action(
       id = 1L,
       command = "test_command",
       status = status,
       started = OffsetDateTime.now(),
-      finished = OffsetDateTime.now(),
+      finished = Some(OffsetDateTime.now()),
       progress = 0,
       resources = Seq.empty,
       error = error
@@ -52,10 +52,26 @@ class ActionPollerSpec extends munit.CatsEffectSuite {
     }
   }
 
+  test("keeps polling through a status the spec does not list") {
+    for {
+      calls <- Ref.of[IO, Int](0)
+      getAction: (Long => IO[Either[HetznerError, Action]]) = _ =>
+        calls.getAndUpdate(_ + 1).map { n =>
+          if (n < 2) Right(action(ActionEnums.Status.unknown_default_open_api))
+          else Right(action(ActionEnums.Status.success))
+        }
+      result <- ActionPoller.poll(fastConfig)(getAction)(1L)
+      n <- calls.get
+    } yield {
+      assertEquals(result.map(_.status), Right(ActionEnums.Status.success))
+      assertEquals(n, 3)
+    }
+  }
+
   test("maps a status = error action to ActionFailed with the action's error details") {
     val err = ActionError(code = "action_failed", message = "something went wrong")
     val getAction: Long => IO[Either[HetznerError, Action]] =
-      _ => IO.pure(Right(action(ActionEnums.Status.error, err)))
+      _ => IO.pure(Right(action(ActionEnums.Status.error, Some(err))))
 
     ActionPoller.poll(fastConfig)(getAction)(42L).map {
       case Left(HetznerError.ActionFailed(actionId, code, message)) =>

@@ -32,13 +32,10 @@ import hcloud.models.ResetServerPassword201Response
 import hcloud.models.ServerChangeDnsPtrRequest
 import hcloud.models.ServerErrorResponse
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormSerializable
 import hcloud.FormStyleFormat
-import hcloud.HeaderSerializable
+import hcloud.ParamEncoding
 import hcloud.ApiKeyLocation
 import hcloud.PathStyleFormat
-import hcloud.PathSerializable
-import hcloud.CookieSerializable
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -83,9 +80,9 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param addToPlacementGroupRequest 
    */
   def addServerToPlacementGroup(id: Long, addToPlacementGroupRequest: AddToPlacementGroupRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/add_to_placement_group"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "add_to_placement_group")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -109,9 +106,9 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param attachServerIsoRequest 
    */
   def attachServerIso(id: Long, attachServerIsoRequest: AttachServerIsoRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/attach_iso"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "attach_iso")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -135,9 +132,9 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param attachToNetworkRequest 
    */
   def attachServerToNetwork(id: Long, attachToNetworkRequest: AttachToNetworkRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/attach_to_network"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "attach_to_network")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -161,9 +158,9 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param changeServerAliasIpsRequest 
    */
   def changeServerAliasIps(id: Long, changeServerAliasIpsRequest: ChangeServerAliasIpsRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/change_alias_ips"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "change_alias_ips")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -187,9 +184,9 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param serverChangeDnsPtrRequest Select the IP address for which to change the DNS entry by passing `ip`. It can be either IPv4 or IPv6. The target hostname is set by passing `dns_ptr`, which must be a fully qualified domain name (FQDN) without trailing dot.
    */
   def changeServerDnsPtr(id: Long, serverChangeDnsPtrRequest: ServerChangeDnsPtrRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/change_dns_ptr"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "change_dns_ptr")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -213,9 +210,9 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param changeServerProtectionRequest 
    */
   def changeServerProtection(id: Long, changeServerProtectionRequest: ChangeServerProtectionRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/change_protection"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "change_protection")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -239,9 +236,9 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param changeServerTypeRequest 
    */
   def changeServerType(id: Long, changeServerTypeRequest: ChangeServerTypeRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/change_type"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "change_type")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -265,9 +262,9 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param createImageRequest 
    */
   def createServerImage(id: Long, createImageRequest: CreateImageRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], CreateServerImage201Response]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/create_image"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "create_image")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -291,9 +288,9 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param detachFromNetworkRequest 
    */
   def detachServerFromNetwork(id: Long, detachFromNetworkRequest: DetachFromNetworkRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/detach_from_network"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "detach_from_network")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -316,13 +313,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param id ID of the Server.
    */
   def detachServerIso(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/detach_iso"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "detach_iso")
 
     basicRequest
       .method(Method.POST, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionResponse])
 
@@ -340,13 +336,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param id ID of the Server.
    */
   def disableServerBackup(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/disable_backup"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "disable_backup")
 
     basicRequest
       .method(Method.POST, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionResponse])
 
@@ -364,13 +359,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param id ID of the Server.
    */
   def disableServerRescue(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/disable_rescue"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "disable_rescue")
 
     basicRequest
       .method(Method.POST, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionResponse])
 
@@ -388,13 +382,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param id ID of the Server.
    */
   def enableServerBackup(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/enable_backup"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "enable_backup")
 
     basicRequest
       .method(Method.POST, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionResponse])
 
@@ -413,9 +406,9 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param enableServerRescueRequest 
    */
   def enableServerRescue(id: Long, enableServerRescueRequest: EnableServerRescueRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], EnableServerRescue201Response]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/enable_rescue"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "enable_rescue")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -439,14 +432,13 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param actionId ID of the Action.
    */
   def getServerAction(id: Long, actionId: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
-    val actionIdPathParam = PathSerializable.serialize("action_id", actionId, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val actionIdPathParam = ParamEncoding.path("action_id", actionId, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/${actionIdPathParam}"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", actionIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionResponse])
 
@@ -464,13 +456,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param id ID of the Action.
    */
   def getServersAction(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/actions/${idPathParam}"
+      ParamEncoding.url(baseUrl, "servers", "actions", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionResponse])
 
@@ -491,18 +482,17 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param page Page number to return. For more information, see \"[Pagination](#description/pagination)\".
    * @param perPage Maximum number of entries returned per page. For more information, see \"[Pagination](#description/pagination)\".
    */
-  def listServerActions(id: Long, sort: Seq[String], status: Seq[String], page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+  def listServerActions(id: Long, sort: Seq[ListServerActionsEnums.Sort] = Seq.empty, status: Seq[ListServerActionsEnums.Status] = Seq.empty, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions"
-        .addParams(FormSerializable.serialize("sort", sort, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("status", status, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("page", page, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("per_page", perPage, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions")
+        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("status", status, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionListResponseWithMeta])
 
@@ -523,18 +513,17 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param page Page number to return. For more information, see \"[Pagination](#description/pagination)\".
    * @param perPage Maximum number of entries returned per page. For more information, see \"[Pagination](#description/pagination)\".
    */
-  def listServersActions(id: Seq[Long], sort: Seq[String], status: Seq[String], page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
+  def listServersActions(id: Seq[Long] = Seq.empty, sort: Seq[ListServersActionsEnums.Sort] = Seq.empty, status: Seq[ListServersActionsEnums.Status] = Seq.empty, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
     val requestURL =
-      uri"$baseUrl/servers/actions"
-        .addParams(FormSerializable.serialize("id", id, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("sort", sort, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("status", status, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("page", page, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("per_page", perPage, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "servers", "actions")
+        .addQuerySegments(ParamEncoding.query("id", id, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("status", status, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionListResponseWithMeta])
 
@@ -552,13 +541,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param id ID of the Server.
    */
   def poweroffServer(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/poweroff"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "poweroff")
 
     basicRequest
       .method(Method.POST, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionResponse])
 
@@ -576,13 +564,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param id ID of the Server.
    */
   def poweronServer(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/poweron"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "poweron")
 
     basicRequest
       .method(Method.POST, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionResponse])
 
@@ -600,13 +587,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param id ID of the Server.
    */
   def rebootServer(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/reboot"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "reboot")
 
     basicRequest
       .method(Method.POST, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionResponse])
 
@@ -625,9 +611,9 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param rebuildServerRequest To select which Image to rebuild from you can either pass an ID or a name as the `image` argument. Passing a name only works for `system` Images since the other Image types do not have a name set.
    */
   def rebuildServer(id: Long, rebuildServerRequest: RebuildServerRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], RebuildServer201Response]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/rebuild"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "rebuild")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -650,13 +636,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param id ID of the Server.
    */
   def removeServerFromPlacementGroup(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/remove_from_placement_group"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "remove_from_placement_group")
 
     basicRequest
       .method(Method.POST, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionResponse])
 
@@ -674,13 +659,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param id ID of the Server.
    */
   def requestServerConsole(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], RequestServerConsole201Response]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/request_console"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "request_console")
 
     basicRequest
       .method(Method.POST, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[RequestServerConsole201Response])
 
@@ -698,13 +682,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param id ID of the Server.
    */
   def resetServer(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/reset"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "reset")
 
     basicRequest
       .method(Method.POST, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionResponse])
 
@@ -722,13 +705,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param id ID of the Server.
    */
   def resetServerPassword(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ResetServerPassword201Response]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/reset_password"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "reset_password")
 
     basicRequest
       .method(Method.POST, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ResetServerPassword201Response])
 
@@ -746,14 +728,127 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
    * @param id ID of the Server.
    */
   def shutdownServer(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/actions/shutdown"
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "shutdown")
 
     basicRequest
       .method(Method.POST, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionResponse])
 
 end ServerActions
+
+/** Inline enum parameters of listServerActions. */
+object ListServerActionsEnums:
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `command`
+    case `command:asc`
+    case `command:desc`
+    case `status`
+    case `status:asc`
+    case `status:desc`
+    case `started`
+    case `started:asc`
+    case `started:desc`
+    case `finished`
+    case `finished:asc`
+    case `finished:desc`
+
+  object Sort:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(
+      Sort.values,
+      "id",
+      "id:asc",
+      "id:desc",
+      "command",
+      "command:asc",
+      "command:desc",
+      "status",
+      "status:asc",
+      "status:desc",
+      "started",
+      "started:asc",
+      "started:desc",
+      "finished",
+      "finished:asc",
+      "finished:desc",
+    )
+  enum Status:
+    case `running`
+    case `success`
+    case `error`
+
+  object Status:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec(
+      Status.values,
+      "running",
+      "success",
+      "error",
+    )
+
+/** Inline enum parameters of listServersActions. */
+object ListServersActionsEnums:
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `command`
+    case `command:asc`
+    case `command:desc`
+    case `status`
+    case `status:asc`
+    case `status:desc`
+    case `started`
+    case `started:asc`
+    case `started:desc`
+    case `finished`
+    case `finished:asc`
+    case `finished:desc`
+
+  object Sort:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(
+      Sort.values,
+      "id",
+      "id:asc",
+      "id:desc",
+      "command",
+      "command:asc",
+      "command:desc",
+      "status",
+      "status:asc",
+      "status:desc",
+      "started",
+      "started:asc",
+      "started:desc",
+      "finished",
+      "finished:asc",
+      "finished:desc",
+    )
+  enum Status:
+    case `running`
+    case `success`
+    case `error`
+
+  object Status:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec(
+      Status.values,
+      "running",
+      "success",
+      "error",
+    )

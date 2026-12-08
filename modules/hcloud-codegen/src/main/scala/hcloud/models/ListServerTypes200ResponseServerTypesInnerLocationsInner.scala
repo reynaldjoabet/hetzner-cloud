@@ -21,7 +21,7 @@ case class ListServerTypes200ResponseServerTypesInnerLocationsInner(
   @named("id") id: Long,
   /* Name of the [Location](#tag/locations). */
   @named("name") name: String,
-  @named("deprecation") deprecation: DeprecationInfo,
+  @named("deprecation") deprecation: Option[DeprecationInfo],
   /* Whether the [Server Type](#tag/server-types) is recommended in this [Location](#tag/locations).  */
   @named("recommended") recommended: Boolean,
   /* Whether the [Server Type](#tag/server-types) is temporarily unavailable in this [Location](#tag/locations).  */

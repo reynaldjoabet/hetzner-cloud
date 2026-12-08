@@ -39,7 +39,7 @@ val commonSettings = Seq(
   openApiGenerateMetadata := SettingDisabled,
   // Module-local config.json, shared with the openapi-generator CLI so the two
   // stay in sync. It owns the spec path, package layout, and -- importantly --
-  // globalProperties.supportingFiles: see the sourceGenerators note below.
+  // globalProperties.supportingFiles.
   openApiConfigFile := (baseDirectory.value / "config.json").getPath,
   // Single shared ignore file at modules/, one level above each module dir
   openApiIgnoreFileOverride := (baseDirectory.value.getParentFile / ".openapi-generator-ignore").getPath,
@@ -55,8 +55,10 @@ val commonSettings = Seq(
     (file(openApiOutputDir.value) ** "*.scala").get()
   },
 
-  Compile / sourceGenerators += generate.taskValue,
-  Compile / unmanagedSourceDirectories := Seq.empty,
+  // The generated sources are checked in and compiled as ordinary sources: compiling
+  // (or an IDE build import) never regenerates them. Regenerate on purpose with
+  // `sbt hcloud-codegen/generate` or the openapi-generator CLI with config.json.
+  Compile / unmanagedSourceDirectories := Seq(baseDirectory.value / "src/main/scala"),
   libraryDependencies ++= Seq(http.sttp.jsoniter, json.jsoniter.circe) ++ json.jsoniter.core
 )
 

@@ -17,8 +17,8 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
    * Public network information. The Server's IPv4 address can be found in `public_net->ipv4->ip`.
    */
 case class ListServers200ResponseServersInnerPublicNet(
-  @named("ipv4") ipv4: ListServers200ResponseServersInnerPublicNetIpv4,
-  @named("ipv6") ipv6: ListServers200ResponseServersInnerPublicNetIpv6,
+  @named("ipv4") ipv4: Option[ListServers200ResponseServersInnerPublicNetIpv4],
+  @named("ipv6") ipv6: Option[ListServers200ResponseServersInnerPublicNetIpv6],
   /* IDs of Floating IPs assigned to this Server. */
   @named("floating_ips") floatingIps: Seq[Long],
   /* Firewalls applied to the public network interface of this Server. */

@@ -22,17 +22,17 @@ case class Certificate(
   /* User-defined labels (`key/value` pairs) for the Resource. For more information, see \"[Labels](#description/labels)\".  */
   @named("labels") labels: Map[String, String],
   /* Certificate and chain in PEM format, in order so that each record directly certifies the one preceding. */
-  @named("certificate") certificate: String,
+  @named("certificate") certificate: Option[String],
   /* Point in time when the Resource was created (in [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) format). */
   @named("created") created: OffsetDateTime,
   /* Point in time when the Certificate becomes valid (in [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) format). */
-  @named("not_valid_before") notValidBefore: OffsetDateTime,
+  @named("not_valid_before") notValidBefore: Option[OffsetDateTime],
   /* Point in time when the Certificate stops being valid (in [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) format).  */
-  @named("not_valid_after") notValidAfter: OffsetDateTime,
+  @named("not_valid_after") notValidAfter: Option[OffsetDateTime],
   /* Domains and subdomains covered by the Certificate. */
   @named("domain_names") domainNames: Seq[String],
   /* SHA256 fingerprint of the Certificate. */
-  @named("fingerprint") fingerprint: String,
+  @named("fingerprint") fingerprint: Option[String],
   /* Resources currently using the Certificate. */
   @named("used_by") usedBy: Seq[CertificateUsedByInner],
   /* Type of the Certificate. */
@@ -44,17 +44,17 @@ object CertificateEnums:
   enum Type:
     case `uploaded`
     case `managed`
+    case `unknown_default_open_api`
 
   object Type:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given typeCodec: JsonValueCodec[Type] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "uploaded" => "uploaded"
-            case "managed" => "managed"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given typeCodec: JsonValueCodec[Type] = hcloud.EnumCodec.withUnknownCase(
+      Type.values,
+      Type.`unknown_default_open_api`,
+      "uploaded",
+      "managed",
+      "unknown_default_open_api",
+    )
 end CertificateEnums

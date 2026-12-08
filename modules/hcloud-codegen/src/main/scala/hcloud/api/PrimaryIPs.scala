@@ -19,13 +19,10 @@ import hcloud.models.PrimaryIPUpdateRequest
 import hcloud.models.PrimaryIPsResponse
 import hcloud.models.ServerErrorResponse
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormSerializable
 import hcloud.FormStyleFormat
-import hcloud.HeaderSerializable
+import hcloud.ParamEncoding
 import hcloud.ApiKeyLocation
 import hcloud.PathStyleFormat
-import hcloud.PathSerializable
-import hcloud.CookieSerializable
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -70,7 +67,7 @@ case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, au
    */
   def createPrimaryIp(primaryIPCreateRequest: PrimaryIPCreateRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], CreatePrimaryIPResponse]] =
     val requestURL =
-      uri"$baseUrl/primary_ips"
+      ParamEncoding.url(baseUrl, "primary_ips")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -93,13 +90,12 @@ case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, au
    * @param id ID of the Primary IP.
    */
   def deletePrimaryIp(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], Unit]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/primary_ips/${idPathParam}"
+      ParamEncoding.url(baseUrl, "primary_ips", idPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asString.mapWithMetadata(ResponseAs.deserializeRightWithError(_ => Right(()))))
 
@@ -117,13 +113,12 @@ case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, au
    * @param id ID of the Primary IP.
    */
   def getPrimaryIp(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], PrimaryIPResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/primary_ips/${idPathParam}"
+      ParamEncoding.url(baseUrl, "primary_ips", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[PrimaryIPResponse])
 
@@ -145,19 +140,18 @@ case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, au
    * @param perPage Maximum number of entries returned per page. For more information, see \"[Pagination](#description/pagination)\".
    * @param sort Sort resources by field and direction. May be used multiple times.  For more information, see \"[Sorting](#description/sorting)\". 
    */
-  def listPrimaryIps(name: Option[String] = scala.None, labelSelector: Option[String] = scala.None, ip: Option[String] = scala.None, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None, sort: Seq[String])(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], PrimaryIPsResponse]] =
+  def listPrimaryIps(name: Option[String] = scala.None, labelSelector: Option[String] = scala.None, ip: Option[String] = scala.None, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None, sort: Seq[ListPrimaryIpsEnums.Sort] = Seq.empty)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], PrimaryIPsResponse]] =
     val requestURL =
-      uri"$baseUrl/primary_ips"
-        .addParams(FormSerializable.serialize("name", name, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("label_selector", labelSelector, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("ip", ip, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("page", page, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("per_page", perPage, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("sort", sort, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "primary_ips")
+        .addQuerySegments(ParamEncoding.query("name", name, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("ip", ip, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[PrimaryIPsResponse])
 
@@ -176,9 +170,9 @@ case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, au
    * @param primaryIPUpdateRequest 
    */
   def updatePrimaryIp(id: Long, primaryIPUpdateRequest: PrimaryIPUpdateRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], PrimaryIPResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/primary_ips/${idPathParam}"
+      ParamEncoding.url(baseUrl, "primary_ips", idPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
@@ -188,3 +182,27 @@ case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, au
       .response(asJson[PrimaryIPResponse])
 
 end PrimaryIPs
+
+/** Inline enum parameters of listPrimaryIps. */
+object ListPrimaryIpsEnums:
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `created`
+    case `created:asc`
+    case `created:desc`
+
+  object Sort:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(
+      Sort.values,
+      "id",
+      "id:asc",
+      "id:desc",
+      "created",
+      "created:asc",
+      "created:desc",
+    )

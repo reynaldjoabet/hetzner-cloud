@@ -33,33 +33,33 @@ object PrimaryIPCreateRequestEnums:
   enum Type:
     case `ipv4`
     case `ipv6`
+    case `unknown_default_open_api`
 
   object Type:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given typeCodec: JsonValueCodec[Type] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "ipv4" => "ipv4"
-            case "ipv6" => "ipv6"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given typeCodec: JsonValueCodec[Type] = hcloud.EnumCodec.withUnknownCase(
+      Type.values,
+      Type.`unknown_default_open_api`,
+      "ipv4",
+      "ipv6",
+      "unknown_default_open_api",
+    )
   enum AssigneeType:
     case `server`
     case `unassigned`
+    case `unknown_default_open_api`
 
   object AssigneeType:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given assigneeTypeCodec: JsonValueCodec[AssigneeType] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "server" => "server"
-            case "unassigned" => "unassigned"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given assigneeTypeCodec: JsonValueCodec[AssigneeType] = hcloud.EnumCodec.withUnknownCase(
+      AssigneeType.values,
+      AssigneeType.`unknown_default_open_api`,
+      "server",
+      "unassigned",
+      "unknown_default_open_api",
+    )
 end PrimaryIPCreateRequestEnums

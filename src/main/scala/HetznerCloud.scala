@@ -143,15 +143,15 @@ object HetznerCloud extends App {
 
   val certificate = Certificate(
     certificate =
-      "-----BEGIN CERTIFICATE-----\nMIIDdzCCAl+gAwIBAgIEUz5b6DANBgkqhkiG9w0BAQsFADBoMQswCQYDVQQGEwJV\nUzELMAkGA1UECAwCTkMxEDAOBgNVBAcMB0R1cmhhbTEMMAoGA1UECgwDSGV0ejEM\nMAoGA1UECwwDSGV0ejEUMBIGA1UEAwwLKi5oZXR6bmVyLmNvbTAeFw0yMTA1MTkx\nNzI0MDBaFw0yMjA1MTkxNzI0MDBaMGgxCzAJBgNVBAYTAlVTMQswCQYDVQQIDAJO\nQzEQMA4GA1UEBwwHRHVyaGFtMQwwCgYDVQQKDANIZXR6MQwwCgYDVQQLDANIZXR6\nMRQwEgYDVQQDDAsqLmhldHpuZXIuY29tMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A\nMIIBCgKCAQEAzV6j6u8G7b3p6k9i2n5k3Z2K1rOqvXh5j3Z2K1rOqvXh5j3Z2K1rO\n",
+      Some("-----BEGIN CERTIFICATE-----\nMIIDdzCCAl+gAwIBAgIEUz5b6DANBgkqhkiG9w0BAQsFADBoMQswCQYDVQQGEwJV\nUzELMAkGA1UECAwCTkMxEDAOBgNVBAcMB0R1cmhhbTEMMAoGA1UECgwDSGV0ejEM\nMAoGA1UECwwDSGV0ejEUMBIGA1UEAwwLKi5oZXR6bmVyLmNvbTAeFw0yMTA1MTkx\nNzI0MDBaFw0yMjA1MTkxNzI0MDBaMGgxCzAJBgNVBAYTAlVTMQswCQYDVQQIDAJO\nQzEQMA4GA1UEBwwHRHVyaGFtMQwwCgYDVQQKDANIZXR6MQwwCgYDVQQLDANIZXR6\nMRQwEgYDVQQDDAsqLmhldHpuZXIuY29tMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A\nMIIBCgKCAQEAzV6j6u8G7b3p6k9i2n5k3Z2K1rOqvXh5j3Z2K1rOqvXh5j3Z2K1rO\n"),
     created = OffsetDateTime.parse("2021-05-19T17:24:00+00:00"),
     domainNames = Seq("example.com", "www.example.com"),
-    fingerprint = "AB:CD:EF:12:34:56:78:90:AB:CD:EF:12:34:56:78:90:AB:CD:EF:12:34:56:78:90",
+    fingerprint = Some("AB:CD:EF:12:34:56:78:90:AB:CD:EF:12:34:56:78:90:AB:CD:EF:12:34:56:78:90"),
     id = 123456,
     labels = Map("env" -> "production", "team" -> "devops"),
     name = "example-certificate",
-    notValidAfter = OffsetDateTime.parse("2023-05-19T17:24:00+00:00"),
-    notValidBefore = OffsetDateTime.parse("2021-05-19T17:24:00+00:00"),
+    notValidAfter = Some(OffsetDateTime.parse("2023-05-19T17:24:00+00:00")),
+    notValidBefore = Some(OffsetDateTime.parse("2021-05-19T17:24:00+00:00")),
     usedBy = Seq(),
     status = None,
     `type` = Some(CertificateEnums.Type.`uploaded`)
@@ -220,7 +220,7 @@ object HetznerCloud extends App {
   )
 
   val loadBalancerServiceHealthCheckHttp = LoadBalancerServiceHealthCheckHttp(
-    domain = "example.com",
+    domain = Some("example.com"),
     path = "/healthz",
     response = Some("OK"),
     statusCodes = Some(Seq("200", "201", "202")),
@@ -328,16 +328,16 @@ object HetznerCloud extends App {
     ListLoadBalancers200ResponseLoadBalancersInnerPublicNet(
       enabled = true,
       ipv4 = ListLoadBalancers200ResponseLoadBalancersInnerPublicNetIpv4(
-        id = 1,
-        ip = "192.168.2.8",
+        id = Some(1),
+        ip = Some("192.168.2.8"),
         blocked = false,
-        dnsPtr = ""
+        dnsPtr = Some("")
       ),
       ipv6 = ListLoadBalancers200ResponseLoadBalancersInnerPublicNetIpv6(
-        id = 2,
-        ip = "2001:db8::1",
+        id = Some(2),
+        ip = Some("2001:db8::1"),
         blocked = false,
-        dnsPtr = ""
+        dnsPtr = Some("")
       )
     )
 
@@ -360,10 +360,10 @@ object HetznerCloud extends App {
     )
 
   val loadBalancerType = ListLoadBalancerTypes200ResponseLoadBalancerTypesInner(
-    deprecation = DeprecationInfo(
+    deprecation = Some(DeprecationInfo(
       unavailableAfter = OffsetDateTime.parse("2023-12-31T23:59:59+00:00"),
       announced = OffsetDateTime.parse("2023-06-30T23:59:59+00:00")
-    ),
+    )),
     description = "Basic Load Balancer",
     id = 1,
     maxAssignedCertificates = 5,
@@ -387,7 +387,7 @@ object HetznerCloud extends App {
   val authoritativeNameservers = PrimaryZoneAllOfAuthoritativeNameservers(
     assigned = Seq("ns1.hetzner.com", "ns2.hetzner.com", "ns3.hetzner.com"),
     delegated = Seq("ns1.hetzner.com", "ns2.hetzner.com", "ns3.hetzner.com"),
-    delegationLastCheck = OffsetDateTime.parse("2024-06-01T12:00:00+00:00"),
+    delegationLastCheck = Some(OffsetDateTime.parse("2024-06-01T12:00:00+00:00")),
     delegationStatus = Some(
       PrimaryZoneAllOfAuthoritativeNameserversEnums.DelegationStatus.`valid`
     )
@@ -710,7 +710,7 @@ object HetznerCloud extends App {
             timeout = 5,
             http = Some(
               LoadBalancerServiceHealthCheckHttp(
-                domain = "example.com",
+                domain = Some("example.com"),
                 path = "/healthz",
                 response = Some("OK"),
                 statusCodes = Some(Seq("200")),
@@ -895,7 +895,7 @@ object HetznerCloud extends App {
             timeout = 5,
             http = Some(
               LoadBalancerServiceHealthCheckHttp(
-                domain = "my-personal-website.com",
+                domain = Some("my-personal-website.com"),
                 path = "/",
                 response = Some(""),
                 statusCodes = Some(Seq("200")),
@@ -954,7 +954,7 @@ object HetznerCloud extends App {
             timeout = 5,
             http = Some(
               LoadBalancerServiceHealthCheckHttp(
-                domain = "my-personal-website.com",
+                domain = Some("my-personal-website.com"),
                 path = "/",
                 response = Some(""),
                 statusCodes = Some(Seq("200")),
@@ -1295,7 +1295,7 @@ object HetznerCloud extends App {
             timeout = 5,
             http = Some(
               LoadBalancerServiceHealthCheckHttp(
-                domain = "redundant.example.com",
+                domain = Some("redundant.example.com"),
                 path = "/healthz",
                 response = Some("OK"),
                 statusCodes = Some(Seq("200")),
@@ -2242,7 +2242,7 @@ runcmd:
     retries = 3,
     http = Some(
       LoadBalancerServiceHealthCheckHttp(
-        domain = "example.com",
+        domain = Some("example.com"),
         path = "/healthz",
         response = None,
         statusCodes = Some(Seq("200")),
@@ -2525,7 +2525,7 @@ runcmd:
       retries = 3,
       http = Some(
         LoadBalancerServiceHealthCheckHttp(
-          domain = "example.com",
+          domain = Some("example.com"),
           path = "/",
           response = None,
           statusCodes = Some(Seq("200")),
@@ -2556,7 +2556,7 @@ runcmd:
       retries = 3,
       http = Some(
         LoadBalancerServiceHealthCheckHttp(
-          domain = "example.com",
+          domain = Some("example.com"),
           path = "/",
           response = None,
           statusCodes = Some(Seq("200")),
@@ -3743,7 +3743,7 @@ runcmd:
             timeout = 10,
             http = Some(
               LoadBalancerServiceHealthCheckHttp(
-                domain = "example.com",
+                domain = Some("example.com"),
                 path = "/",
                 response = None,
                 statusCodes = Some(Seq("2??", "3??")),
@@ -3854,7 +3854,7 @@ runcmd:
       timeout = 10,
       http = Some(
         LoadBalancerServiceHealthCheckHttp(
-          domain = "example.com",
+          domain = Some("example.com"),
           path = "/",
           response = None,
           statusCodes = Some(Seq("2??", "3??")),
@@ -4171,7 +4171,7 @@ runcmd:
 
   val changeZoneTtlRequest = ChangeZoneTtlRequest(ttl = 7200)
 
-  val changeZoneRrsetTtlRequest = ChangeZoneRrsetTtlRequest(ttl = 1800)
+  val changeZoneRrsetTtlRequest = ChangeZoneRrsetTtlRequest(ttl = Some(1800))
 
   // Update requests -------------------------------------------------------
   // Update*Request bodies only ever set `name`/`labels` (or similarly narrow
@@ -4224,7 +4224,7 @@ runcmd:
 
   val changeServerDnsPtrRequest = ServerChangeDnsPtrRequest(
     ip = "203.0.113.1",
-    dnsPtr = "server.example.com"
+    dnsPtr = Some("server.example.com")
   )
 
   val changeServerAliasIpsRequest = ChangeServerAliasIpsRequest(
@@ -4242,7 +4242,7 @@ runcmd:
 
   val changeLoadbalancerDnsPtrRequest = ChangeLoadbalancerDnsPtrRequest(
     ip = "203.0.113.10",
-    dnsPtr = "lb.example.com"
+    dnsPtr = Some("lb.example.com")
   )
 
   val changeLoadBalancerTypeRequest = ChangeTypeRequest(

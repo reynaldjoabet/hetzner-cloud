@@ -24,17 +24,17 @@ object ServerPublicNetFirewallEnums:
   enum Status:
     case `applied`
     case `pending`
+    case `unknown_default_open_api`
 
   object Status:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given statusCodec: JsonValueCodec[Status] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "applied" => "applied"
-            case "pending" => "pending"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec.withUnknownCase(
+      Status.values,
+      Status.`unknown_default_open_api`,
+      "applied",
+      "pending",
+      "unknown_default_open_api",
+    )
 end ServerPublicNetFirewallEnums

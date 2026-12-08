@@ -29,38 +29,38 @@ object CertificateStatusEnums:
     case `pending`
     case `completed`
     case `failed`
+    case `unknown_default_open_api`
 
   object Issuance:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given issuanceCodec: JsonValueCodec[Issuance] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "pending" => "pending"
-            case "completed" => "completed"
-            case "failed" => "failed"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given issuanceCodec: JsonValueCodec[Issuance] = hcloud.EnumCodec.withUnknownCase(
+      Issuance.values,
+      Issuance.`unknown_default_open_api`,
+      "pending",
+      "completed",
+      "failed",
+      "unknown_default_open_api",
+    )
   enum Renewal:
     case `scheduled`
     case `pending`
     case `failed`
     case `unavailable`
+    case `unknown_default_open_api`
 
   object Renewal:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given renewalCodec: JsonValueCodec[Renewal] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "scheduled" => "scheduled"
-            case "pending" => "pending"
-            case "failed" => "failed"
-            case "unavailable" => "unavailable"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given renewalCodec: JsonValueCodec[Renewal] = hcloud.EnumCodec.withUnknownCase(
+      Renewal.values,
+      Renewal.`unknown_default_open_api`,
+      "scheduled",
+      "pending",
+      "failed",
+      "unavailable",
+      "unknown_default_open_api",
+    )
 end CertificateStatusEnums

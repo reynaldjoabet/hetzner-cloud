@@ -22,26 +22,26 @@ case class ListImages200ResponseImagesInner(
   /* Status of the Image. */
   @named("status") status: ListImages200ResponseImagesInnerEnums.Status,
   /* Unique identifier of the Image. This value is only set for system Images. */
-  @named("name") name: String,
+  @named("name") name: Option[String],
   /* Description of the Image. */
   @named("description") description: String,
   /* Size of the Image file in our storage in GB. For snapshot Images this is the value relevant for calculating costs for the Image. */
-  @named("image_size") imageSize: Double,
+  @named("image_size") imageSize: Option[Double],
   /* Size of the disk contained in the Image in GB. */
   @named("disk_size") diskSize: Double,
   /* Point in time when the Resource was created (in [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) format). */
   @named("created") created: OffsetDateTime,
-  @named("created_from") createdFrom: ListImages200ResponseImagesInnerCreatedFrom,
+  @named("created_from") createdFrom: Option[ListImages200ResponseImagesInnerCreatedFrom],
   /* ID of Server the Image is bound to. Only set for Images of type `backup`. */
-  @named("bound_to") boundTo: Long,
+  @named("bound_to") boundTo: Option[Long],
   /* Flavor of operating system contained in the Image. */
   @named("os_flavor") osFlavor: ListImages200ResponseImagesInnerEnums.OsFlavor,
   /* Operating system version. */
-  @named("os_version") osVersion: String,
+  @named("os_version") osVersion: Option[String],
   @named("protection") protection: ListFloatingIps200ResponseFloatingIpsInnerProtection,
-  @named("deprecation") deprecation: DeprecationInfo,
+  @named("deprecation") deprecation: Option[DeprecationInfo],
   /* Point in time where the Image was deleted (in [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) format). */
-  @named("deleted") deleted: String,
+  @named("deleted") deleted: Option[String],
   /* User-defined labels (`key/value` pairs) for the Resource. For more information, see \"[Labels](#description/labels)\".  */
   @named("labels") labels: Map[String, String],
   /* CPU architecture compatible with the Image.  */
@@ -56,39 +56,39 @@ object ListImages200ResponseImagesInnerEnums:
     case `app`
     case `snapshot`
     case `backup`
+    case `unknown_default_open_api`
 
   object Type:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given typeCodec: JsonValueCodec[Type] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "system" => "system"
-            case "app" => "app"
-            case "snapshot" => "snapshot"
-            case "backup" => "backup"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given typeCodec: JsonValueCodec[Type] = hcloud.EnumCodec.withUnknownCase(
+      Type.values,
+      Type.`unknown_default_open_api`,
+      "system",
+      "app",
+      "snapshot",
+      "backup",
+      "unknown_default_open_api",
+    )
   enum Status:
     case `available`
     case `creating`
     case `unavailable`
+    case `unknown_default_open_api`
 
   object Status:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given statusCodec: JsonValueCodec[Status] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "available" => "available"
-            case "creating" => "creating"
-            case "unavailable" => "unavailable"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec.withUnknownCase(
+      Status.values,
+      Status.`unknown_default_open_api`,
+      "available",
+      "creating",
+      "unavailable",
+      "unknown_default_open_api",
+    )
   enum OsFlavor:
     case `ubuntu`
     case `centos`
@@ -98,39 +98,39 @@ object ListImages200ResponseImagesInnerEnums:
     case `alma`
     case `opensuse`
     case `unknown`
+    case `unknown_default_open_api`
 
   object OsFlavor:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given osFlavorCodec: JsonValueCodec[OsFlavor] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "ubuntu" => "ubuntu"
-            case "centos" => "centos"
-            case "debian" => "debian"
-            case "fedora" => "fedora"
-            case "rocky" => "rocky"
-            case "alma" => "alma"
-            case "opensuse" => "opensuse"
-            case "unknown" => "unknown"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given osFlavorCodec: JsonValueCodec[OsFlavor] = hcloud.EnumCodec.withUnknownCase(
+      OsFlavor.values,
+      OsFlavor.`unknown_default_open_api`,
+      "ubuntu",
+      "centos",
+      "debian",
+      "fedora",
+      "rocky",
+      "alma",
+      "opensuse",
+      "unknown",
+      "unknown_default_open_api",
+    )
   enum Architecture:
     case `x86`
     case `arm`
+    case `unknown_default_open_api`
 
   object Architecture:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given architectureCodec: JsonValueCodec[Architecture] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "x86" => "x86"
-            case "arm" => "arm"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given architectureCodec: JsonValueCodec[Architecture] = hcloud.EnumCodec.withUnknownCase(
+      Architecture.values,
+      Architecture.`unknown_default_open_api`,
+      "x86",
+      "arm",
+      "unknown_default_open_api",
+    )
 end ListImages200ResponseImagesInnerEnums

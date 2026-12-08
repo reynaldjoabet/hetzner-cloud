@@ -20,13 +20,10 @@ import hcloud.models.ListZoneRrsets200Response
 import hcloud.models.ServerErrorResponse
 import hcloud.models.UpdateZoneRrsetRequest
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormSerializable
 import hcloud.FormStyleFormat
-import hcloud.HeaderSerializable
+import hcloud.ParamEncoding
 import hcloud.ApiKeyLocation
 import hcloud.PathStyleFormat
-import hcloud.PathSerializable
-import hcloud.CookieSerializable
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -71,9 +68,9 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
    * @param createZoneRequestRrsetsInner 
    */
   def createZoneRrset(idOrName: String, createZoneRequestRrsetsInner: CreateZoneRequestRrsetsInner)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], CreateZoneRrset201Response]] =
-    val idOrNamePathParam = PathSerializable.serialize("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/zones/${idOrNamePathParam}/rrsets"
+      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "rrsets")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -97,16 +94,15 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
    * @param rrName 
    * @param rrType 
    */
-  def deleteZoneRrset(idOrName: String, rrName: String, rrType: String)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = PathSerializable.serialize("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
-    val rrNamePathParam = PathSerializable.serialize("rr_name", rrName, PathStyleFormat.SIMPLE, false)
-    val rrTypePathParam = PathSerializable.serialize("rr_type", rrType, PathStyleFormat.SIMPLE, false)
+  def deleteZoneRrset(idOrName: String, rrName: String, rrType: DeleteZoneRrsetEnums.RrType)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, PathStyleFormat.SIMPLE, false)
+    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/zones/${idOrNamePathParam}/rrsets/${rrNamePathParam}/${rrTypePathParam}"
+      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "rrsets", rrNamePathParam, rrTypePathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionResponse])
 
@@ -125,16 +121,15 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
    * @param rrName 
    * @param rrType 
    */
-  def getZoneRrset(idOrName: String, rrName: String, rrType: String)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], GetZoneRrset200Response]] =
-    val idOrNamePathParam = PathSerializable.serialize("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
-    val rrNamePathParam = PathSerializable.serialize("rr_name", rrName, PathStyleFormat.SIMPLE, false)
-    val rrTypePathParam = PathSerializable.serialize("rr_type", rrType, PathStyleFormat.SIMPLE, false)
+  def getZoneRrset(idOrName: String, rrName: String, rrType: GetZoneRrsetEnums.RrType)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], GetZoneRrset200Response]] =
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, PathStyleFormat.SIMPLE, false)
+    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/zones/${idOrNamePathParam}/rrsets/${rrNamePathParam}/${rrTypePathParam}"
+      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "rrsets", rrNamePathParam, rrTypePathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[GetZoneRrset200Response])
 
@@ -157,20 +152,19 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
    * @param page Page number to return. For more information, see \"[Pagination](#description/pagination)\".
    * @param perPage Maximum number of entries returned per page. For more information, see \"[Pagination](#description/pagination)\".
    */
-  def listZoneRrsets(idOrName: String, name: Option[String] = scala.None, `type`: Seq[String], labelSelector: Option[String] = scala.None, sort: Seq[String], page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ListZoneRrsets200Response]] =
-    val idOrNamePathParam = PathSerializable.serialize("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+  def listZoneRrsets(idOrName: String, name: Option[String] = scala.None, `type`: Seq[ListZoneRrsetsEnums.Type] = Seq.empty, labelSelector: Option[String] = scala.None, sort: Seq[ListZoneRrsetsEnums.Sort] = Seq.empty, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ListZoneRrsets200Response]] =
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/zones/${idOrNamePathParam}/rrsets"
-        .addParams(FormSerializable.serialize("name", name, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("type", `type`, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("label_selector", labelSelector, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("sort", sort, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("page", page, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("per_page", perPage, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "rrsets")
+        .addQuerySegments(ParamEncoding.query("name", name, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("type", `type`, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ListZoneRrsets200Response])
 
@@ -190,12 +184,12 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
    * @param rrType 
    * @param updateZoneRrsetRequest 
    */
-  def updateZoneRrset(idOrName: String, rrName: String, rrType: String, updateZoneRrsetRequest: UpdateZoneRrsetRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], GetZoneRrset200Response]] =
-    val idOrNamePathParam = PathSerializable.serialize("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
-    val rrNamePathParam = PathSerializable.serialize("rr_name", rrName, PathStyleFormat.SIMPLE, false)
-    val rrTypePathParam = PathSerializable.serialize("rr_type", rrType, PathStyleFormat.SIMPLE, false)
+  def updateZoneRrset(idOrName: String, rrName: String, rrType: UpdateZoneRrsetEnums.RrType, updateZoneRrsetRequest: UpdateZoneRrsetRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], GetZoneRrset200Response]] =
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, PathStyleFormat.SIMPLE, false)
+    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/zones/${idOrNamePathParam}/rrsets/${rrNamePathParam}/${rrTypePathParam}"
+      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "rrsets", rrNamePathParam, rrTypePathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
@@ -205,3 +199,206 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
       .response(asJson[GetZoneRrset200Response])
 
 end ZoneRRSets
+
+/** Inline enum parameters of deleteZoneRrset. */
+object DeleteZoneRrsetEnums:
+  enum RrType:
+    case `A`
+    case `AAAA`
+    case `CAA`
+    case `CNAME`
+    case `DS`
+    case `HINFO`
+    case `HTTPS`
+    case `MX`
+    case `NS`
+    case `PTR`
+    case `RP`
+    case `SOA`
+    case `SRV`
+    case `SVCB`
+    case `TLSA`
+    case `TXT`
+
+  object RrType:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
+      RrType.values,
+      "A",
+      "AAAA",
+      "CAA",
+      "CNAME",
+      "DS",
+      "HINFO",
+      "HTTPS",
+      "MX",
+      "NS",
+      "PTR",
+      "RP",
+      "SOA",
+      "SRV",
+      "SVCB",
+      "TLSA",
+      "TXT",
+    )
+
+/** Inline enum parameters of getZoneRrset. */
+object GetZoneRrsetEnums:
+  enum RrType:
+    case `A`
+    case `AAAA`
+    case `CAA`
+    case `CNAME`
+    case `DS`
+    case `HINFO`
+    case `HTTPS`
+    case `MX`
+    case `NS`
+    case `PTR`
+    case `RP`
+    case `SOA`
+    case `SRV`
+    case `SVCB`
+    case `TLSA`
+    case `TXT`
+
+  object RrType:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
+      RrType.values,
+      "A",
+      "AAAA",
+      "CAA",
+      "CNAME",
+      "DS",
+      "HINFO",
+      "HTTPS",
+      "MX",
+      "NS",
+      "PTR",
+      "RP",
+      "SOA",
+      "SRV",
+      "SVCB",
+      "TLSA",
+      "TXT",
+    )
+
+/** Inline enum parameters of listZoneRrsets. */
+object ListZoneRrsetsEnums:
+  enum Type:
+    case `A`
+    case `AAAA`
+    case `CAA`
+    case `CNAME`
+    case `DS`
+    case `HINFO`
+    case `HTTPS`
+    case `MX`
+    case `NS`
+    case `PTR`
+    case `RP`
+    case `SOA`
+    case `SRV`
+    case `SVCB`
+    case `TLSA`
+    case `TXT`
+
+  object Type:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given typeCodec: JsonValueCodec[Type] = hcloud.EnumCodec(
+      Type.values,
+      "A",
+      "AAAA",
+      "CAA",
+      "CNAME",
+      "DS",
+      "HINFO",
+      "HTTPS",
+      "MX",
+      "NS",
+      "PTR",
+      "RP",
+      "SOA",
+      "SRV",
+      "SVCB",
+      "TLSA",
+      "TXT",
+    )
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+    case `created`
+    case `created:asc`
+    case `created:desc`
+
+  object Sort:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(
+      Sort.values,
+      "id",
+      "id:asc",
+      "id:desc",
+      "name",
+      "name:asc",
+      "name:desc",
+      "created",
+      "created:asc",
+      "created:desc",
+    )
+
+/** Inline enum parameters of updateZoneRrset. */
+object UpdateZoneRrsetEnums:
+  enum RrType:
+    case `A`
+    case `AAAA`
+    case `CAA`
+    case `CNAME`
+    case `DS`
+    case `HINFO`
+    case `HTTPS`
+    case `MX`
+    case `NS`
+    case `PTR`
+    case `RP`
+    case `SOA`
+    case `SRV`
+    case `SVCB`
+    case `TLSA`
+    case `TXT`
+
+  object RrType:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
+      RrType.values,
+      "A",
+      "AAAA",
+      "CAA",
+      "CNAME",
+      "DS",
+      "HINFO",
+      "HTTPS",
+      "MX",
+      "NS",
+      "PTR",
+      "RP",
+      "SOA",
+      "SRV",
+      "SVCB",
+      "TLSA",
+      "TXT",
+    )

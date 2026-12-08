@@ -19,13 +19,10 @@ import hcloud.models.ListVolumes200Response
 import hcloud.models.ServerErrorResponse
 import hcloud.models.UpdateVolumeRequest
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormSerializable
 import hcloud.FormStyleFormat
-import hcloud.HeaderSerializable
+import hcloud.ParamEncoding
 import hcloud.ApiKeyLocation
 import hcloud.PathStyleFormat
-import hcloud.PathSerializable
-import hcloud.CookieSerializable
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -70,7 +67,7 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    */
   def createVolume(createVolumeRequest: CreateVolumeRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], CreateVolume201Response]] =
     val requestURL =
-      uri"$baseUrl/volumes"
+      ParamEncoding.url(baseUrl, "volumes")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -93,13 +90,12 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * @param id ID of the Volume.
    */
   def deleteVolume(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], Unit]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/volumes/${idPathParam}"
+      ParamEncoding.url(baseUrl, "volumes", idPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asString.mapWithMetadata(ResponseAs.deserializeRightWithError(_ => Right(()))))
 
@@ -117,13 +113,12 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * @param id ID of the Volume.
    */
   def getVolume(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], GetVolume200Response]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/volumes/${idPathParam}"
+      ParamEncoding.url(baseUrl, "volumes", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[GetVolume200Response])
 
@@ -145,19 +140,18 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * @param page Page number to return. For more information, see \"[Pagination](#description/pagination)\".
    * @param perPage Maximum number of entries returned per page. For more information, see \"[Pagination](#description/pagination)\".
    */
-  def listVolumes(status: Seq[String], sort: Seq[String], name: Option[String] = scala.None, labelSelector: Option[String] = scala.None, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ListVolumes200Response]] =
+  def listVolumes(status: Seq[ListVolumesEnums.Status] = Seq.empty, sort: Seq[ListVolumesEnums.Sort] = Seq.empty, name: Option[String] = scala.None, labelSelector: Option[String] = scala.None, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ListVolumes200Response]] =
     val requestURL =
-      uri"$baseUrl/volumes"
-        .addParams(FormSerializable.serialize("status", status, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("sort", sort, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("name", name, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("label_selector", labelSelector, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("page", page, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("per_page", perPage, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "volumes")
+        .addQuerySegments(ParamEncoding.query("status", status, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("name", name, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ListVolumes200Response])
 
@@ -176,9 +170,9 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * @param updateVolumeRequest 
    */
   def updateVolume(id: Long, updateVolumeRequest: UpdateVolumeRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], GetVolume200Response]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/volumes/${idPathParam}"
+      ParamEncoding.url(baseUrl, "volumes", idPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
@@ -188,3 +182,46 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
       .response(asJson[GetVolume200Response])
 
 end Volumes
+
+/** Inline enum parameters of listVolumes. */
+object ListVolumesEnums:
+  enum Status:
+    case `available`
+    case `creating`
+
+  object Status:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec(
+      Status.values,
+      "available",
+      "creating",
+    )
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+    case `created`
+    case `created:asc`
+    case `created:desc`
+
+  object Sort:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(
+      Sort.values,
+      "id",
+      "id:asc",
+      "id:desc",
+      "name",
+      "name:asc",
+      "name:desc",
+      "created",
+      "created:asc",
+      "created:desc",
+    )

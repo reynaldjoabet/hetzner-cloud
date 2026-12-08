@@ -44,50 +44,50 @@ object PrimaryZoneEnums:
     case `ok`
     case `updating`
     case `error`
+    case `unknown_default_open_api`
 
   object Status:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given statusCodec: JsonValueCodec[Status] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "ok" => "ok"
-            case "updating" => "updating"
-            case "error" => "error"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec.withUnknownCase(
+      Status.values,
+      Status.`unknown_default_open_api`,
+      "ok",
+      "updating",
+      "error",
+      "unknown_default_open_api",
+    )
   enum Registrar:
     case `hetzner`
     case `other`
     case `unknown`
+    case `unknown_default_open_api`
 
   object Registrar:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given registrarCodec: JsonValueCodec[Registrar] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "hetzner" => "hetzner"
-            case "other" => "other"
-            case "unknown" => "unknown"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given registrarCodec: JsonValueCodec[Registrar] = hcloud.EnumCodec.withUnknownCase(
+      Registrar.values,
+      Registrar.`unknown_default_open_api`,
+      "hetzner",
+      "other",
+      "unknown",
+      "unknown_default_open_api",
+    )
   enum Mode:
     case `primary`
+    case `unknown_default_open_api`
 
   object Mode:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given modeCodec: JsonValueCodec[Mode] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "primary" => "primary"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given modeCodec: JsonValueCodec[Mode] = hcloud.EnumCodec.withUnknownCase(
+      Mode.values,
+      Mode.`unknown_default_open_api`,
+      "primary",
+      "unknown_default_open_api",
+    )
 end PrimaryZoneEnums

@@ -18,13 +18,10 @@ import hcloud.models.ListSshKeys200Response
 import hcloud.models.ServerErrorResponse
 import hcloud.models.UpdateSshKeyRequest
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormSerializable
 import hcloud.FormStyleFormat
-import hcloud.HeaderSerializable
+import hcloud.ParamEncoding
 import hcloud.ApiKeyLocation
 import hcloud.PathStyleFormat
-import hcloud.PathSerializable
-import hcloud.CookieSerializable
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -69,7 +66,7 @@ case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    */
   def createSshKey(createSshKeyRequest: CreateSshKeyRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], CreateSshKey201Response]] =
     val requestURL =
-      uri"$baseUrl/ssh_keys"
+      ParamEncoding.url(baseUrl, "ssh_keys")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -92,13 +89,12 @@ case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * @param id ID of the SSH Key.
    */
   def deleteSshKey(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], Unit]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/ssh_keys/${idPathParam}"
+      ParamEncoding.url(baseUrl, "ssh_keys", idPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asString.mapWithMetadata(ResponseAs.deserializeRightWithError(_ => Right(()))))
 
@@ -116,13 +112,12 @@ case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * @param id ID of the SSH Key.
    */
   def getSshKey(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], CreateSshKey201Response]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/ssh_keys/${idPathParam}"
+      ParamEncoding.url(baseUrl, "ssh_keys", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[CreateSshKey201Response])
 
@@ -144,19 +139,18 @@ case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * @param page Page number to return. For more information, see \"[Pagination](#description/pagination)\".
    * @param perPage Maximum number of entries returned per page. For more information, see \"[Pagination](#description/pagination)\".
    */
-  def listSshKeys(sort: Seq[String], name: Option[String] = scala.None, fingerprint: Option[String] = scala.None, labelSelector: Option[String] = scala.None, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ListSshKeys200Response]] =
+  def listSshKeys(sort: Seq[ListSshKeysEnums.Sort] = Seq.empty, name: Option[String] = scala.None, fingerprint: Option[String] = scala.None, labelSelector: Option[String] = scala.None, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ListSshKeys200Response]] =
     val requestURL =
-      uri"$baseUrl/ssh_keys"
-        .addParams(FormSerializable.serialize("sort", sort, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("name", name, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("fingerprint", fingerprint, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("label_selector", labelSelector, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("page", page, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("per_page", perPage, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "ssh_keys")
+        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("name", name, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("fingerprint", fingerprint, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ListSshKeys200Response])
 
@@ -175,9 +169,9 @@ case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * @param updateSshKeyRequest 
    */
   def updateSshKey(id: Long, updateSshKeyRequest: UpdateSshKeyRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], CreateSshKey201Response]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/ssh_keys/${idPathParam}"
+      ParamEncoding.url(baseUrl, "ssh_keys", idPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
@@ -187,3 +181,27 @@ case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authC
       .response(asJson[CreateSshKey201Response])
 
 end SSHKeys
+
+/** Inline enum parameters of listSshKeys. */
+object ListSshKeysEnums:
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+
+  object Sort:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(
+      Sort.values,
+      "id",
+      "id:asc",
+      "id:desc",
+      "name",
+      "name:asc",
+      "name:desc",
+    )

@@ -32,18 +32,18 @@ object ZonePrimaryAllOfPrimaryNameserversEnums:
     case `hmac-md5`
     case `hmac-sha1`
     case `hmac-sha256`
+    case `unknown_default_open_api`
 
   object TsigAlgorithm:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given tsigAlgorithmCodec: JsonValueCodec[TsigAlgorithm] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "hmac-md5" => "hmac-md5"
-            case "hmac-sha1" => "hmac-sha1"
-            case "hmac-sha256" => "hmac-sha256"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given tsigAlgorithmCodec: JsonValueCodec[TsigAlgorithm] = hcloud.EnumCodec.withUnknownCase(
+      TsigAlgorithm.values,
+      TsigAlgorithm.`unknown_default_open_api`,
+      "hmac-md5",
+      "hmac-sha1",
+      "hmac-sha256",
+      "unknown_default_open_api",
+    )
 end ZonePrimaryAllOfPrimaryNameserversEnums

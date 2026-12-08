@@ -13,14 +13,15 @@ package hcloud.models
 
 import scala.math.BigDecimal
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
+import com.github.plokhotnyuk.jsoniter_scala.macros.stringified
 
   /**
    * Price of [Volumes](#tag/volumes) per GB/month.
    */
 case class GetPricing200ResponsePricingVolumePricePerGbMonth(
   /* Price without VAT. */
-  @named("net") net: BigDecimal,
+  @stringified @named("net") net: BigDecimal,
   /* Price with VAT added. */
-  @named("gross") gross: BigDecimal
+  @stringified @named("gross") gross: BigDecimal
 )
 

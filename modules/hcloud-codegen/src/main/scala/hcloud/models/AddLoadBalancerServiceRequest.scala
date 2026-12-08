@@ -31,18 +31,18 @@ object AddLoadBalancerServiceRequestEnums:
     case `tcp`
     case `http`
     case `https`
+    case `unknown_default_open_api`
 
   object Protocol:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given protocolCodec: JsonValueCodec[Protocol] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "tcp" => "tcp"
-            case "http" => "http"
-            case "https" => "https"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given protocolCodec: JsonValueCodec[Protocol] = hcloud.EnumCodec.withUnknownCase(
+      Protocol.values,
+      Protocol.`unknown_default_open_api`,
+      "tcp",
+      "http",
+      "https",
+      "unknown_default_open_api",
+    )
 end AddLoadBalancerServiceRequestEnums

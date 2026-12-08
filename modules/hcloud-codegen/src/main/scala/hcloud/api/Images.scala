@@ -17,13 +17,10 @@ import hcloud.models.ListImages200Response
 import hcloud.models.ServerErrorResponse
 import hcloud.models.UpdateImageRequest
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormSerializable
 import hcloud.FormStyleFormat
-import hcloud.HeaderSerializable
+import hcloud.ParamEncoding
 import hcloud.ApiKeyLocation
 import hcloud.PathStyleFormat
-import hcloud.PathSerializable
-import hcloud.CookieSerializable
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -67,13 +64,12 @@ case class Images[Auth <: hcloud.Authorization] private (baseUrl: String, authCo
    * @param id ID of the Image.
    */
   def deleteImage(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], Unit]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/images/${idPathParam}"
+      ParamEncoding.url(baseUrl, "images", idPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asString.mapWithMetadata(ResponseAs.deserializeRightWithError(_ => Right(()))))
 
@@ -91,13 +87,12 @@ case class Images[Auth <: hcloud.Authorization] private (baseUrl: String, authCo
    * @param id ID of the Image.
    */
   def getImage(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], GetImage200Response]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/images/${idPathParam}"
+      ParamEncoding.url(baseUrl, "images", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[GetImage200Response])
 
@@ -123,23 +118,22 @@ case class Images[Auth <: hcloud.Authorization] private (baseUrl: String, authCo
    * @param page Page number to return. For more information, see \"[Pagination](#description/pagination)\".
    * @param perPage Maximum number of entries returned per page. For more information, see \"[Pagination](#description/pagination)\".
    */
-  def listImages(sort: Seq[String], `type`: Seq[String], status: Seq[String], boundTo: Seq[String], includeDeprecated: Option[Boolean] = scala.None, name: Option[String] = scala.None, labelSelector: Option[String] = scala.None, architecture: Option[String] = scala.None, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ListImages200Response]] =
+  def listImages(sort: Seq[ListImagesEnums.Sort] = Seq.empty, `type`: Seq[ListImagesEnums.Type] = Seq.empty, status: Seq[ListImagesEnums.Status] = Seq.empty, boundTo: Seq[String] = Seq.empty, includeDeprecated: Option[Boolean] = scala.None, name: Option[String] = scala.None, labelSelector: Option[String] = scala.None, architecture: Option[ListImagesEnums.Architecture] = scala.None, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ListImages200Response]] =
     val requestURL =
-      uri"$baseUrl/images"
-        .addParams(FormSerializable.serialize("sort", sort, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("type", `type`, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("status", status, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("bound_to", boundTo, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("include_deprecated", includeDeprecated, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("name", name, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("label_selector", labelSelector, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("architecture", architecture, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("page", page, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("per_page", perPage, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "images")
+        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("type", `type`, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("status", status, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("bound_to", boundTo, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("include_deprecated", includeDeprecated, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("name", name, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("architecture", architecture, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ListImages200Response])
 
@@ -158,9 +152,9 @@ case class Images[Auth <: hcloud.Authorization] private (baseUrl: String, authCo
    * @param updateImageRequest 
    */
   def updateImage(id: Long, updateImageRequest: UpdateImageRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], GetImage200Response]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/images/${idPathParam}"
+      ParamEncoding.url(baseUrl, "images", idPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
@@ -170,3 +164,78 @@ case class Images[Auth <: hcloud.Authorization] private (baseUrl: String, authCo
       .response(asJson[GetImage200Response])
 
 end Images
+
+/** Inline enum parameters of listImages. */
+object ListImagesEnums:
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+    case `created`
+    case `created:asc`
+    case `created:desc`
+
+  object Sort:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(
+      Sort.values,
+      "id",
+      "id:asc",
+      "id:desc",
+      "name",
+      "name:asc",
+      "name:desc",
+      "created",
+      "created:asc",
+      "created:desc",
+    )
+  enum Type:
+    case `system`
+    case `app`
+    case `snapshot`
+    case `backup`
+
+  object Type:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given typeCodec: JsonValueCodec[Type] = hcloud.EnumCodec(
+      Type.values,
+      "system",
+      "app",
+      "snapshot",
+      "backup",
+    )
+  enum Status:
+    case `available`
+    case `creating`
+    case `unavailable`
+
+  object Status:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec(
+      Status.values,
+      "available",
+      "creating",
+      "unavailable",
+    )
+  enum Architecture:
+    case `x86`
+    case `arm`
+
+  object Architecture:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given architectureCodec: JsonValueCodec[Architecture] = hcloud.EnumCodec(
+      Architecture.values,
+      "x86",
+      "arm",
+    )

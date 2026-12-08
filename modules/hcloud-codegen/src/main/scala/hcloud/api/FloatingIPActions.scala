@@ -20,13 +20,10 @@ import hcloud.models.FloatingIPActionsChangeProtectionRequest
 import hcloud.models.ListFloatingIpActions200Response
 import hcloud.models.ServerErrorResponse
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormSerializable
 import hcloud.FormStyleFormat
-import hcloud.HeaderSerializable
+import hcloud.ParamEncoding
 import hcloud.ApiKeyLocation
 import hcloud.PathStyleFormat
-import hcloud.PathSerializable
-import hcloud.CookieSerializable
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -71,9 +68,9 @@ case class FloatingIPActions[Auth <: hcloud.Authorization] private (baseUrl: Str
    * @param floatingIPActionsAssignRequest 
    */
   def assignFloatingIp(id: Long, floatingIPActionsAssignRequest: FloatingIPActionsAssignRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/floating_ips/${idPathParam}/actions/assign"
+      ParamEncoding.url(baseUrl, "floating_ips", idPathParam, "actions", "assign")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -97,9 +94,9 @@ case class FloatingIPActions[Auth <: hcloud.Authorization] private (baseUrl: Str
    * @param floatingIPActionsChangeDNSPtrRequest The `ip` attributes specifies for which IP address the record is set. For IPv4 addresses this must be the exact address of the [Floating IP](#tag/floating-ips). For IPv6 addresses this must be a single address within the `/64` subnet of the [Floating IP](#tag/floating-ips).  The `dns_ptr` attribute specifies the hostname used for the IP address. Must be a fully qualified domain name (FQDN) without trailing dot.  For IPv6 [Floating IPs](#tag/floating-ips) up to 100 entries can be created. 
    */
   def changeFloatingIpDnsPtr(id: Long, floatingIPActionsChangeDNSPtrRequest: FloatingIPActionsChangeDNSPtrRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/floating_ips/${idPathParam}/actions/change_dns_ptr"
+      ParamEncoding.url(baseUrl, "floating_ips", idPathParam, "actions", "change_dns_ptr")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -123,9 +120,9 @@ case class FloatingIPActions[Auth <: hcloud.Authorization] private (baseUrl: Str
    * @param floatingIPActionsChangeProtectionRequest 
    */
   def changeFloatingIpProtection(id: Long, floatingIPActionsChangeProtectionRequest: FloatingIPActionsChangeProtectionRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/floating_ips/${idPathParam}/actions/change_protection"
+      ParamEncoding.url(baseUrl, "floating_ips", idPathParam, "actions", "change_protection")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -149,14 +146,13 @@ case class FloatingIPActions[Auth <: hcloud.Authorization] private (baseUrl: Str
    * @param actionId ID of the Action.
    */
   def getFloatingIpAction(id: Long, actionId: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
-    val actionIdPathParam = PathSerializable.serialize("action_id", actionId, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val actionIdPathParam = ParamEncoding.path("action_id", actionId, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/floating_ips/${idPathParam}/actions/${actionIdPathParam}"
+      ParamEncoding.url(baseUrl, "floating_ips", idPathParam, "actions", actionIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionResponse])
 
@@ -174,13 +170,12 @@ case class FloatingIPActions[Auth <: hcloud.Authorization] private (baseUrl: Str
    * @param id ID of the Action.
    */
   def getFloatingIpsAction(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/floating_ips/actions/${idPathParam}"
+      ParamEncoding.url(baseUrl, "floating_ips", "actions", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionResponse])
 
@@ -201,18 +196,17 @@ case class FloatingIPActions[Auth <: hcloud.Authorization] private (baseUrl: Str
    * @param page Page number to return. For more information, see \"[Pagination](#description/pagination)\".
    * @param perPage Maximum number of entries returned per page. For more information, see \"[Pagination](#description/pagination)\".
    */
-  def listFloatingIpActions(id: Long, sort: Seq[String], status: Seq[String], page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ListFloatingIpActions200Response]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+  def listFloatingIpActions(id: Long, sort: Seq[ListFloatingIpActionsEnums.Sort] = Seq.empty, status: Seq[ListFloatingIpActionsEnums.Status] = Seq.empty, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ListFloatingIpActions200Response]] =
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/floating_ips/${idPathParam}/actions"
-        .addParams(FormSerializable.serialize("sort", sort, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("status", status, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("page", page, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("per_page", perPage, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "floating_ips", idPathParam, "actions")
+        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("status", status, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ListFloatingIpActions200Response])
 
@@ -233,18 +227,17 @@ case class FloatingIPActions[Auth <: hcloud.Authorization] private (baseUrl: Str
    * @param page Page number to return. For more information, see \"[Pagination](#description/pagination)\".
    * @param perPage Maximum number of entries returned per page. For more information, see \"[Pagination](#description/pagination)\".
    */
-  def listFloatingIpsActions(id: Seq[Long], sort: Seq[String], status: Seq[String], page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
+  def listFloatingIpsActions(id: Seq[Long] = Seq.empty, sort: Seq[ListFloatingIpsActionsEnums.Sort] = Seq.empty, status: Seq[ListFloatingIpsActionsEnums.Status] = Seq.empty, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
     val requestURL =
-      uri"$baseUrl/floating_ips/actions"
-        .addParams(FormSerializable.serialize("id", id, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("sort", sort, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("status", status, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("page", page, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("per_page", perPage, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "floating_ips", "actions")
+        .addQuerySegments(ParamEncoding.query("id", id, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("status", status, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionListResponseWithMeta])
 
@@ -262,14 +255,127 @@ case class FloatingIPActions[Auth <: hcloud.Authorization] private (baseUrl: Str
    * @param id ID of the Floating IP.
    */
   def unassignFloatingIp(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/floating_ips/${idPathParam}/actions/unassign"
+      ParamEncoding.url(baseUrl, "floating_ips", idPathParam, "actions", "unassign")
 
     basicRequest
       .method(Method.POST, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ActionResponse])
 
 end FloatingIPActions
+
+/** Inline enum parameters of listFloatingIpActions. */
+object ListFloatingIpActionsEnums:
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `command`
+    case `command:asc`
+    case `command:desc`
+    case `status`
+    case `status:asc`
+    case `status:desc`
+    case `started`
+    case `started:asc`
+    case `started:desc`
+    case `finished`
+    case `finished:asc`
+    case `finished:desc`
+
+  object Sort:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(
+      Sort.values,
+      "id",
+      "id:asc",
+      "id:desc",
+      "command",
+      "command:asc",
+      "command:desc",
+      "status",
+      "status:asc",
+      "status:desc",
+      "started",
+      "started:asc",
+      "started:desc",
+      "finished",
+      "finished:asc",
+      "finished:desc",
+    )
+  enum Status:
+    case `running`
+    case `success`
+    case `error`
+
+  object Status:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec(
+      Status.values,
+      "running",
+      "success",
+      "error",
+    )
+
+/** Inline enum parameters of listFloatingIpsActions. */
+object ListFloatingIpsActionsEnums:
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `command`
+    case `command:asc`
+    case `command:desc`
+    case `status`
+    case `status:asc`
+    case `status:desc`
+    case `started`
+    case `started:asc`
+    case `started:desc`
+    case `finished`
+    case `finished:asc`
+    case `finished:desc`
+
+  object Sort:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(
+      Sort.values,
+      "id",
+      "id:asc",
+      "id:desc",
+      "command",
+      "command:asc",
+      "command:desc",
+      "status",
+      "status:asc",
+      "status:desc",
+      "started",
+      "started:asc",
+      "started:desc",
+      "finished",
+      "finished:asc",
+      "finished:desc",
+    )
+  enum Status:
+    case `running`
+    case `success`
+    case `error`
+
+  object Status:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec(
+      Status.values,
+      "running",
+      "success",
+      "error",
+    )

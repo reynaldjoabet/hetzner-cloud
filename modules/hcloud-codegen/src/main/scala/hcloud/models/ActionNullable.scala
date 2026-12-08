@@ -24,12 +24,12 @@ case class ActionNullable(
   /* Point in time when the Action was started (in [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) format). */
   @named("started") started: OffsetDateTime,
   /* Point in time when the Action was finished (in [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) format). Only set if the Action is finished otherwise null. */
-  @named("finished") finished: OffsetDateTime,
+  @named("finished") finished: Option[OffsetDateTime],
   /* Progress of the Action in percent. */
   @named("progress") progress: Int,
   /* Resources the Action relates to. */
   @named("resources") resources: Seq[ActionResourcesInner],
-  @named("error") error: ActionError
+  @named("error") error: Option[ActionError]
 )
 
 object ActionNullableEnums:
@@ -37,18 +37,18 @@ object ActionNullableEnums:
     case `running`
     case `success`
     case `error`
+    case `unknown_default_open_api`
 
   object Status:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given statusCodec: JsonValueCodec[Status] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "running" => "running"
-            case "success" => "success"
-            case "error" => "error"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec.withUnknownCase(
+      Status.values,
+      Status.`unknown_default_open_api`,
+      "running",
+      "success",
+      "error",
+      "unknown_default_open_api",
+    )
 end ActionNullableEnums

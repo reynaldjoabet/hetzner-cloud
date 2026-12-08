@@ -31,10 +31,12 @@ object ActionPoller {
               case ActionEnums.Status.success =>
                 IO.pure(Right(action))
               case ActionEnums.Status.error =>
-                val code = Option(action.error).map(_.code).getOrElse("unknown")
-                val message = Option(action.error).map(_.message).getOrElse("Action failed")
+                val code = action.error.map(_.code).getOrElse("unknown")
+                val message = action.error.map(_.message).getOrElse("Action failed")
                 IO.pure(Left(HetznerError.ActionFailed(actionId, code, message)))
-              case ActionEnums.Status.running =>
+              // A status the spec does not list (decoded as unknown_default_open_api) is most
+              // likely a new in-progress state: keep polling; the timeout still bounds it.
+              case ActionEnums.Status.running | ActionEnums.Status.unknown_default_open_api =>
                 IO.monotonic.flatMap { now =>
                   if ((now - start) >= config.timeout) {
                     IO.pure(

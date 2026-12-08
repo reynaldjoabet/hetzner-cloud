@@ -44,31 +44,31 @@ object CreateZoneRequestRrsetsInnerEnums:
     case `SVCB`
     case `TLSA`
     case `TXT`
+    case `unknown_default_open_api`
 
   object Type:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given typeCodec: JsonValueCodec[Type] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "A" => "A"
-            case "AAAA" => "AAAA"
-            case "CAA" => "CAA"
-            case "CNAME" => "CNAME"
-            case "DS" => "DS"
-            case "HINFO" => "HINFO"
-            case "HTTPS" => "HTTPS"
-            case "MX" => "MX"
-            case "NS" => "NS"
-            case "PTR" => "PTR"
-            case "RP" => "RP"
-            case "SOA" => "SOA"
-            case "SRV" => "SRV"
-            case "SVCB" => "SVCB"
-            case "TLSA" => "TLSA"
-            case "TXT" => "TXT"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given typeCodec: JsonValueCodec[Type] = hcloud.EnumCodec.withUnknownCase(
+      Type.values,
+      Type.`unknown_default_open_api`,
+      "A",
+      "AAAA",
+      "CAA",
+      "CNAME",
+      "DS",
+      "HINFO",
+      "HTTPS",
+      "MX",
+      "NS",
+      "PTR",
+      "RP",
+      "SOA",
+      "SRV",
+      "SVCB",
+      "TLSA",
+      "TXT",
+      "unknown_default_open_api",
+    )
 end CreateZoneRequestRrsetsInnerEnums

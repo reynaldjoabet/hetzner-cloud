@@ -13,12 +13,13 @@ package hcloud.models
 
 import scala.math.BigDecimal
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
+import com.github.plokhotnyuk.jsoniter_scala.macros.stringified
 
 case class GetPricing200ResponsePricing(
   /* Currency the returned prices are expressed in, coded according to [ISO 4217](https://wikipedia.org/wiki/ISO_4217). */
   @named("currency") currency: String,
   /* VAT rate used for calculating prices with VAT. */
-  @named("vat_rate") vatRate: BigDecimal,
+  @stringified @named("vat_rate") vatRate: BigDecimal,
   /* Price of [Primary IPs](#tag/primary-ips) per type and per [Location](#tag/locations). */
   @named("primary_ips") primaryIps: Seq[GetPricing200ResponsePricingPrimaryIpsInner],
   /* Price of [Floating IPs](#tag/floating-ips) per type and per [Location](#tag/locations). */

@@ -20,7 +20,7 @@ case class ZonePrimaryAllOfAuthoritativeNameservers(
   /* Authoritative nameservers currently delegated to by the parent DNS zone.  If these don't match the assigned authoritative nameservers, the DNS zone is currently not being served by Hetzner.  */
   @named("delegated") delegated: Seq[String],
   /* Point in time (in [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) format) when the DNS zone delegation was last checked.  */
-  @named("delegation_last_check") delegationLastCheck: OffsetDateTime,
+  @named("delegation_last_check") delegationLastCheck: Option[OffsetDateTime],
   /* Status of the delegation.  */
   @named("delegation_status") delegationStatus: Option[ZonePrimaryAllOfAuthoritativeNameserversEnums.DelegationStatus] = scala.None
 )
@@ -33,21 +33,21 @@ object ZonePrimaryAllOfAuthoritativeNameserversEnums:
     case `lame`
     case `unregistered`
     case `unknown`
+    case `unknown_default_open_api`
 
   object DelegationStatus:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given delegationStatusCodec: JsonValueCodec[DelegationStatus] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "valid" => "valid"
-            case "partially-valid" => "partially-valid"
-            case "invalid" => "invalid"
-            case "lame" => "lame"
-            case "unregistered" => "unregistered"
-            case "unknown" => "unknown"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given delegationStatusCodec: JsonValueCodec[DelegationStatus] = hcloud.EnumCodec.withUnknownCase(
+      DelegationStatus.values,
+      DelegationStatus.`unknown_default_open_api`,
+      "valid",
+      "partially-valid",
+      "invalid",
+      "lame",
+      "unregistered",
+      "unknown",
+      "unknown_default_open_api",
+    )
 end ZonePrimaryAllOfAuthoritativeNameserversEnums

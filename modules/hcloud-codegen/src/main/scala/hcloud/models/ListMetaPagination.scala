@@ -22,12 +22,12 @@ case class ListMetaPagination(
   /* Maximum number of entries returned per page. */
   @named("per_page") perPage: Long,
   /* Page number of the previous page. Can be null if the current page is the first one. */
-  @named("previous_page") previousPage: Long,
+  @named("previous_page") previousPage: Option[Long],
   /* Page number of the next page. Can be null if the current page is the last one. */
-  @named("next_page") nextPage: Long,
+  @named("next_page") nextPage: Option[Long],
   /* Page number of the last page available. Can be null if the current page is the last one. */
-  @named("last_page") lastPage: Long,
+  @named("last_page") lastPage: Option[Long],
   /* Total number of entries that exist for this query. Can be null if unknown. */
-  @named("total_entries") totalEntries: Long
+  @named("total_entries") totalEntries: Option[Long]
 )
 

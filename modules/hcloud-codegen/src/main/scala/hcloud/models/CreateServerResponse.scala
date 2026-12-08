@@ -18,6 +18,6 @@ case class CreateServerResponse(
   @named("action") action: Action,
   @named("next_actions") nextActions: Seq[Action],
   /* Root password when no SSH keys have been specified. */
-  @named("root_password") rootPassword: String
+  @named("root_password") rootPassword: Option[String]
 )
 

@@ -17,6 +17,6 @@ case class ChangeLoadbalancerDnsPtrRequest(
   /* Single IPv4 or IPv6 address to create pointer for.  */
   @named("ip") ip: String,
   /* Domain Name to point to.  PTR record content used for reverse DNS. Set to null to reset (IPv4) to the default value or remove (IPv6) the record.  */
-  @named("dns_ptr") dnsPtr: String
+  @named("dns_ptr") dnsPtr: Option[String]
 )
 

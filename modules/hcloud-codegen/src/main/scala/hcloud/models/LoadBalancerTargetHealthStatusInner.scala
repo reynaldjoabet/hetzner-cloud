@@ -27,20 +27,20 @@ object LoadBalancerTargetHealthStatusInnerEnums:
     case `healthy`
     case `unhealthy`
     case `unknown`
+    case `unknown_default_open_api`
 
   object Status:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given statusCodec: JsonValueCodec[Status] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "healthy" => "healthy"
-            case "unhealthy" => "unhealthy"
-            case "unknown" => "unknown"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec.withUnknownCase(
+      Status.values,
+      Status.`unknown_default_open_api`,
+      "healthy",
+      "unhealthy",
+      "unknown",
+      "unknown_default_open_api",
+    )
   enum Detail:
     case `unspecified`
     case `layer4_no_connection`
@@ -48,21 +48,21 @@ object LoadBalancerTargetHealthStatusInnerEnums:
     case `layer7_timeout`
     case `unexpected_http_status`
     case `unexpected_http_content`
+    case `unknown_default_open_api`
 
   object Detail:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given detailCodec: JsonValueCodec[Detail] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "unspecified" => "unspecified"
-            case "layer4_no_connection" => "layer4_no_connection"
-            case "layer4_timeout" => "layer4_timeout"
-            case "layer7_timeout" => "layer7_timeout"
-            case "unexpected_http_status" => "unexpected_http_status"
-            case "unexpected_http_content" => "unexpected_http_content"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given detailCodec: JsonValueCodec[Detail] = hcloud.EnumCodec.withUnknownCase(
+      Detail.values,
+      Detail.`unknown_default_open_api`,
+      "unspecified",
+      "layer4_no_connection",
+      "layer4_timeout",
+      "layer7_timeout",
+      "unexpected_http_status",
+      "unexpected_http_content",
+      "unknown_default_open_api",
+    )
 end LoadBalancerTargetHealthStatusInnerEnums

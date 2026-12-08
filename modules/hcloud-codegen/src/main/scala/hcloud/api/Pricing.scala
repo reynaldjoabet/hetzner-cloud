@@ -15,13 +15,10 @@ import hcloud.models.ClientErrorResponse
 import hcloud.models.GetPricing200Response
 import hcloud.models.ServerErrorResponse
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormSerializable
 import hcloud.FormStyleFormat
-import hcloud.HeaderSerializable
+import hcloud.ParamEncoding
 import hcloud.ApiKeyLocation
 import hcloud.PathStyleFormat
-import hcloud.PathSerializable
-import hcloud.CookieSerializable
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -64,11 +61,10 @@ case class Pricing[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    */
   def getPricing(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], GetPricing200Response]] =
     val requestURL =
-      uri"$baseUrl/pricing"
+      ParamEncoding.url(baseUrl, "pricing")
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[GetPricing200Response])
 

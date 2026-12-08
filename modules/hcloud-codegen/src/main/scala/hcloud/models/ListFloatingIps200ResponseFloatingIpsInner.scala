@@ -20,13 +20,13 @@ case class ListFloatingIps200ResponseFloatingIpsInner(
   /* Name of the Resource. Must be unique per Project. */
   @named("name") name: String,
   /* Description of the Resource. */
-  @named("description") description: String,
+  @named("description") description: Option[String],
   /* IP address. */
   @named("ip") ip: String,
   /* The Floating IP type. */
   @named("type") `type`: ListFloatingIps200ResponseFloatingIpsInnerEnums.Type,
   /* [Server](#tag/servers) the [Floating IP](#tag/floating-ips) is assigned to.  `null` if not assigned.  */
-  @named("server") server: Long,
+  @named("server") server: Option[Long],
   /* List of reverse DNS entries for the [Floating IP](#tag/floating-ips).  */
   @named("dns_ptr") dnsPtr: Seq[ListFloatingIps200ResponseFloatingIpsInnerDnsPtrInner],
   @named("home_location") homeLocation: ListFloatingIps200ResponseFloatingIpsInnerHomeLocation,
@@ -43,17 +43,17 @@ object ListFloatingIps200ResponseFloatingIpsInnerEnums:
   enum Type:
     case `ipv4`
     case `ipv6`
+    case `unknown_default_open_api`
 
   object Type:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given typeCodec: JsonValueCodec[Type] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "ipv4" => "ipv4"
-            case "ipv6" => "ipv6"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given typeCodec: JsonValueCodec[Type] = hcloud.EnumCodec.withUnknownCase(
+      Type.values,
+      Type.`unknown_default_open_api`,
+      "ipv4",
+      "ipv6",
+      "unknown_default_open_api",
+    )
 end ListFloatingIps200ResponseFloatingIpsInnerEnums

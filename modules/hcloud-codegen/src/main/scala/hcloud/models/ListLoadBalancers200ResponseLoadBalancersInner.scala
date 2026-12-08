@@ -35,9 +35,9 @@ case class ListLoadBalancers200ResponseLoadBalancersInner(
   @named("targets") targets: Seq[LoadBalancerTarget],
   @named("algorithm") algorithm: ListLoadBalancers200ResponseLoadBalancersInnerAlgorithm,
   /* Outbound Traffic for the current billing period in bytes. */
-  @named("outgoing_traffic") outgoingTraffic: Long,
+  @named("outgoing_traffic") outgoingTraffic: Option[Long],
   /* Inbound Traffic for the current billing period in bytes. */
-  @named("ingoing_traffic") ingoingTraffic: Long,
+  @named("ingoing_traffic") ingoingTraffic: Option[Long],
   /* Free Traffic for the current billing period in bytes. */
   @named("included_traffic") includedTraffic: Long
 )

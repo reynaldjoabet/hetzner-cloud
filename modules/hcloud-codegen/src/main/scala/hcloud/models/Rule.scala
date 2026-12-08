@@ -32,39 +32,39 @@ object RuleEnums:
   enum Direction:
     case `in`
     case `out`
+    case `unknown_default_open_api`
 
   object Direction:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given directionCodec: JsonValueCodec[Direction] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "in" => "in"
-            case "out" => "out"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given directionCodec: JsonValueCodec[Direction] = hcloud.EnumCodec.withUnknownCase(
+      Direction.values,
+      Direction.`unknown_default_open_api`,
+      "in",
+      "out",
+      "unknown_default_open_api",
+    )
   enum Protocol:
     case `tcp`
     case `udp`
     case `icmp`
     case `esp`
     case `gre`
+    case `unknown_default_open_api`
 
   object Protocol:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given protocolCodec: JsonValueCodec[Protocol] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "tcp" => "tcp"
-            case "udp" => "udp"
-            case "icmp" => "icmp"
-            case "esp" => "esp"
-            case "gre" => "gre"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given protocolCodec: JsonValueCodec[Protocol] = hcloud.EnumCodec.withUnknownCase(
+      Protocol.values,
+      Protocol.`unknown_default_open_api`,
+      "tcp",
+      "udp",
+      "icmp",
+      "esp",
+      "gre",
+      "unknown_default_open_api",
+    )
 end RuleEnums

@@ -18,7 +18,7 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
    */
 case class LoadBalancerServiceHealthCheckHttp(
   /* Host header to send in the HTTP request. May not contain spaces, percent or backslash symbols. Can be null, in that case no host header is sent. */
-  @named("domain") domain: String,
+  @named("domain") domain: Option[String],
   /* HTTP path to use for health checks. May not contain literal spaces, use percent-encoding instead. */
   @named("path") path: String,
   /* String that must be contained in HTTP response in order to pass the health check. */

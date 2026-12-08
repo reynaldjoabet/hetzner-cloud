@@ -19,13 +19,10 @@ import hcloud.models.FirewallsResponse
 import hcloud.models.ServerErrorResponse
 import hcloud.models.UpdateFirewallRequest
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormSerializable
 import hcloud.FormStyleFormat
-import hcloud.HeaderSerializable
+import hcloud.ParamEncoding
 import hcloud.ApiKeyLocation
 import hcloud.PathStyleFormat
-import hcloud.PathSerializable
-import hcloud.CookieSerializable
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -70,7 +67,7 @@ case class Firewalls[Auth <: hcloud.Authorization] private (baseUrl: String, aut
    */
   def createFirewall(createFirewallRequest: CreateFirewallRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], CreateFirewallResponse]] =
     val requestURL =
-      uri"$baseUrl/firewalls"
+      ParamEncoding.url(baseUrl, "firewalls")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -93,13 +90,12 @@ case class Firewalls[Auth <: hcloud.Authorization] private (baseUrl: String, aut
    * @param id ID of the Firewall.
    */
   def deleteFirewall(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], Unit]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/firewalls/${idPathParam}"
+      ParamEncoding.url(baseUrl, "firewalls", idPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asString.mapWithMetadata(ResponseAs.deserializeRightWithError(_ => Right(()))))
 
@@ -117,13 +113,12 @@ case class Firewalls[Auth <: hcloud.Authorization] private (baseUrl: String, aut
    * @param id ID of the Firewall.
    */
   def getFirewall(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], FirewallResponse1]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/firewalls/${idPathParam}"
+      ParamEncoding.url(baseUrl, "firewalls", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[FirewallResponse1])
 
@@ -144,18 +139,17 @@ case class Firewalls[Auth <: hcloud.Authorization] private (baseUrl: String, aut
    * @param page Page number to return. For more information, see \"[Pagination](#description/pagination)\".
    * @param perPage Maximum number of entries returned per page. For more information, see \"[Pagination](#description/pagination)\".
    */
-  def listFirewalls(sort: Seq[String], name: Option[String] = scala.None, labelSelector: Option[String] = scala.None, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], FirewallsResponse]] =
+  def listFirewalls(sort: Seq[ListFirewallsEnums.Sort] = Seq.empty, name: Option[String] = scala.None, labelSelector: Option[String] = scala.None, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], FirewallsResponse]] =
     val requestURL =
-      uri"$baseUrl/firewalls"
-        .addParams(FormSerializable.serialize("sort", sort, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("name", name, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("label_selector", labelSelector, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("page", page, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("per_page", perPage, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "firewalls")
+        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("name", name, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[FirewallsResponse])
 
@@ -174,9 +168,9 @@ case class Firewalls[Auth <: hcloud.Authorization] private (baseUrl: String, aut
    * @param updateFirewallRequest 
    */
   def updateFirewall(id: Long, updateFirewallRequest: UpdateFirewallRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], FirewallResponse1]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/firewalls/${idPathParam}"
+      ParamEncoding.url(baseUrl, "firewalls", idPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
@@ -186,3 +180,33 @@ case class Firewalls[Auth <: hcloud.Authorization] private (baseUrl: String, aut
       .response(asJson[FirewallResponse1])
 
 end Firewalls
+
+/** Inline enum parameters of listFirewalls. */
+object ListFirewallsEnums:
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+    case `created`
+    case `created:asc`
+    case `created:desc`
+
+  object Sort:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(
+      Sort.values,
+      "id",
+      "id:asc",
+      "id:desc",
+      "name",
+      "name:asc",
+      "name:desc",
+      "created",
+      "created:asc",
+      "created:desc",
+    )

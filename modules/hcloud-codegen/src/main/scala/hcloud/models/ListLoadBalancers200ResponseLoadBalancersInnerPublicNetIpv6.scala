@@ -18,12 +18,12 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
    */
 case class ListLoadBalancers200ResponseLoadBalancersInnerPublicNetIpv6(
   /* ID of the [Primary IP](#tag/primary-ips) assigned to this Load Balancer.  `null` if the IP address is still managed by the system and is not a [Primary IP](#tag/primary-ips) yet.  */
-  @named("id") id: Long,
+  @named("id") id: Option[Long],
   /* IP address (v6) of this Load Balancer. */
-  @named("ip") ip: String,
+  @named("ip") ip: Option[String],
   /* Whether the IP is blocked by our abuse department. */
   @named("blocked") blocked: Boolean,
   /* Reverse DNS PTR entry for the IPv6 address of this Load Balancer. */
-  @named("dns_ptr") dnsPtr: String
+  @named("dns_ptr") dnsPtr: Option[String]
 )
 

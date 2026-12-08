@@ -21,13 +21,10 @@ import hcloud.models.ServerErrorResponse
 import hcloud.models.SetZoneRrsetRecordsRequest
 import hcloud.models.UpdateZoneRrsetRecordsRequest
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormSerializable
 import hcloud.FormStyleFormat
-import hcloud.HeaderSerializable
+import hcloud.ParamEncoding
 import hcloud.ApiKeyLocation
 import hcloud.PathStyleFormat
-import hcloud.PathSerializable
-import hcloud.CookieSerializable
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -73,12 +70,12 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
    * @param rrType 
    * @param addZoneRrsetRecordsRequest 
    */
-  def addZoneRrsetRecords(idOrName: String, rrName: String, rrType: String, addZoneRrsetRecordsRequest: AddZoneRrsetRecordsRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = PathSerializable.serialize("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
-    val rrNamePathParam = PathSerializable.serialize("rr_name", rrName, PathStyleFormat.SIMPLE, false)
-    val rrTypePathParam = PathSerializable.serialize("rr_type", rrType, PathStyleFormat.SIMPLE, false)
+  def addZoneRrsetRecords(idOrName: String, rrName: String, rrType: AddZoneRrsetRecordsEnums.RrType, addZoneRrsetRecordsRequest: AddZoneRrsetRecordsRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, PathStyleFormat.SIMPLE, false)
+    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/zones/${idOrNamePathParam}/rrsets/${rrNamePathParam}/${rrTypePathParam}/actions/add_records"
+      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "rrsets", rrNamePathParam, rrTypePathParam, "actions", "add_records")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -103,12 +100,12 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
    * @param rrType 
    * @param rRSetProtection 
    */
-  def changeZoneRrsetProtection(idOrName: String, rrName: String, rrType: String, rRSetProtection: RRSetProtection)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = PathSerializable.serialize("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
-    val rrNamePathParam = PathSerializable.serialize("rr_name", rrName, PathStyleFormat.SIMPLE, false)
-    val rrTypePathParam = PathSerializable.serialize("rr_type", rrType, PathStyleFormat.SIMPLE, false)
+  def changeZoneRrsetProtection(idOrName: String, rrName: String, rrType: ChangeZoneRrsetProtectionEnums.RrType, rRSetProtection: RRSetProtection)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, PathStyleFormat.SIMPLE, false)
+    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/zones/${idOrNamePathParam}/rrsets/${rrNamePathParam}/${rrTypePathParam}/actions/change_protection"
+      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "rrsets", rrNamePathParam, rrTypePathParam, "actions", "change_protection")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -133,12 +130,12 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
    * @param rrType 
    * @param changeZoneRrsetTtlRequest 
    */
-  def changeZoneRrsetTtl(idOrName: String, rrName: String, rrType: String, changeZoneRrsetTtlRequest: ChangeZoneRrsetTtlRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = PathSerializable.serialize("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
-    val rrNamePathParam = PathSerializable.serialize("rr_name", rrName, PathStyleFormat.SIMPLE, false)
-    val rrTypePathParam = PathSerializable.serialize("rr_type", rrType, PathStyleFormat.SIMPLE, false)
+  def changeZoneRrsetTtl(idOrName: String, rrName: String, rrType: ChangeZoneRrsetTtlEnums.RrType, changeZoneRrsetTtlRequest: ChangeZoneRrsetTtlRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, PathStyleFormat.SIMPLE, false)
+    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/zones/${idOrNamePathParam}/rrsets/${rrNamePathParam}/${rrTypePathParam}/actions/change_ttl"
+      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "rrsets", rrNamePathParam, rrTypePathParam, "actions", "change_ttl")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -163,12 +160,12 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
    * @param rrType 
    * @param removeZoneRrsetRecordsRequest 
    */
-  def removeZoneRrsetRecords(idOrName: String, rrName: String, rrType: String, removeZoneRrsetRecordsRequest: RemoveZoneRrsetRecordsRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = PathSerializable.serialize("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
-    val rrNamePathParam = PathSerializable.serialize("rr_name", rrName, PathStyleFormat.SIMPLE, false)
-    val rrTypePathParam = PathSerializable.serialize("rr_type", rrType, PathStyleFormat.SIMPLE, false)
+  def removeZoneRrsetRecords(idOrName: String, rrName: String, rrType: RemoveZoneRrsetRecordsEnums.RrType, removeZoneRrsetRecordsRequest: RemoveZoneRrsetRecordsRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, PathStyleFormat.SIMPLE, false)
+    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/zones/${idOrNamePathParam}/rrsets/${rrNamePathParam}/${rrTypePathParam}/actions/remove_records"
+      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "rrsets", rrNamePathParam, rrTypePathParam, "actions", "remove_records")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -193,12 +190,12 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
    * @param rrType 
    * @param setZoneRrsetRecordsRequest 
    */
-  def setZoneRrsetRecords(idOrName: String, rrName: String, rrType: String, setZoneRrsetRecordsRequest: SetZoneRrsetRecordsRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = PathSerializable.serialize("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
-    val rrNamePathParam = PathSerializable.serialize("rr_name", rrName, PathStyleFormat.SIMPLE, false)
-    val rrTypePathParam = PathSerializable.serialize("rr_type", rrType, PathStyleFormat.SIMPLE, false)
+  def setZoneRrsetRecords(idOrName: String, rrName: String, rrType: SetZoneRrsetRecordsEnums.RrType, setZoneRrsetRecordsRequest: SetZoneRrsetRecordsRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, PathStyleFormat.SIMPLE, false)
+    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/zones/${idOrNamePathParam}/rrsets/${rrNamePathParam}/${rrTypePathParam}/actions/set_records"
+      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "rrsets", rrNamePathParam, rrTypePathParam, "actions", "set_records")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -223,12 +220,12 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
    * @param rrType 
    * @param updateZoneRrsetRecordsRequest 
    */
-  def updateZoneRrsetRecords(idOrName: String, rrName: String, rrType: String, updateZoneRrsetRecordsRequest: UpdateZoneRrsetRecordsRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = PathSerializable.serialize("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
-    val rrNamePathParam = PathSerializable.serialize("rr_name", rrName, PathStyleFormat.SIMPLE, false)
-    val rrTypePathParam = PathSerializable.serialize("rr_type", rrType, PathStyleFormat.SIMPLE, false)
+  def updateZoneRrsetRecords(idOrName: String, rrName: String, rrType: UpdateZoneRrsetRecordsEnums.RrType, updateZoneRrsetRecordsRequest: UpdateZoneRrsetRecordsRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, PathStyleFormat.SIMPLE, false)
+    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/zones/${idOrNamePathParam}/rrsets/${rrNamePathParam}/${rrTypePathParam}/actions/update_records"
+      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "rrsets", rrNamePathParam, rrTypePathParam, "actions", "update_records")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -238,3 +235,267 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
       .response(asJson[ActionResponse])
 
 end ZoneRRSetActions
+
+/** Inline enum parameters of addZoneRrsetRecords. */
+object AddZoneRrsetRecordsEnums:
+  enum RrType:
+    case `A`
+    case `AAAA`
+    case `CAA`
+    case `CNAME`
+    case `DS`
+    case `HINFO`
+    case `HTTPS`
+    case `MX`
+    case `NS`
+    case `PTR`
+    case `RP`
+    case `SOA`
+    case `SRV`
+    case `SVCB`
+    case `TLSA`
+    case `TXT`
+
+  object RrType:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
+      RrType.values,
+      "A",
+      "AAAA",
+      "CAA",
+      "CNAME",
+      "DS",
+      "HINFO",
+      "HTTPS",
+      "MX",
+      "NS",
+      "PTR",
+      "RP",
+      "SOA",
+      "SRV",
+      "SVCB",
+      "TLSA",
+      "TXT",
+    )
+
+/** Inline enum parameters of changeZoneRrsetProtection. */
+object ChangeZoneRrsetProtectionEnums:
+  enum RrType:
+    case `A`
+    case `AAAA`
+    case `CAA`
+    case `CNAME`
+    case `DS`
+    case `HINFO`
+    case `HTTPS`
+    case `MX`
+    case `NS`
+    case `PTR`
+    case `RP`
+    case `SOA`
+    case `SRV`
+    case `SVCB`
+    case `TLSA`
+    case `TXT`
+
+  object RrType:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
+      RrType.values,
+      "A",
+      "AAAA",
+      "CAA",
+      "CNAME",
+      "DS",
+      "HINFO",
+      "HTTPS",
+      "MX",
+      "NS",
+      "PTR",
+      "RP",
+      "SOA",
+      "SRV",
+      "SVCB",
+      "TLSA",
+      "TXT",
+    )
+
+/** Inline enum parameters of changeZoneRrsetTtl. */
+object ChangeZoneRrsetTtlEnums:
+  enum RrType:
+    case `A`
+    case `AAAA`
+    case `CAA`
+    case `CNAME`
+    case `DS`
+    case `HINFO`
+    case `HTTPS`
+    case `MX`
+    case `NS`
+    case `PTR`
+    case `RP`
+    case `SOA`
+    case `SRV`
+    case `SVCB`
+    case `TLSA`
+    case `TXT`
+
+  object RrType:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
+      RrType.values,
+      "A",
+      "AAAA",
+      "CAA",
+      "CNAME",
+      "DS",
+      "HINFO",
+      "HTTPS",
+      "MX",
+      "NS",
+      "PTR",
+      "RP",
+      "SOA",
+      "SRV",
+      "SVCB",
+      "TLSA",
+      "TXT",
+    )
+
+/** Inline enum parameters of removeZoneRrsetRecords. */
+object RemoveZoneRrsetRecordsEnums:
+  enum RrType:
+    case `A`
+    case `AAAA`
+    case `CAA`
+    case `CNAME`
+    case `DS`
+    case `HINFO`
+    case `HTTPS`
+    case `MX`
+    case `NS`
+    case `PTR`
+    case `RP`
+    case `SOA`
+    case `SRV`
+    case `SVCB`
+    case `TLSA`
+    case `TXT`
+
+  object RrType:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
+      RrType.values,
+      "A",
+      "AAAA",
+      "CAA",
+      "CNAME",
+      "DS",
+      "HINFO",
+      "HTTPS",
+      "MX",
+      "NS",
+      "PTR",
+      "RP",
+      "SOA",
+      "SRV",
+      "SVCB",
+      "TLSA",
+      "TXT",
+    )
+
+/** Inline enum parameters of setZoneRrsetRecords. */
+object SetZoneRrsetRecordsEnums:
+  enum RrType:
+    case `A`
+    case `AAAA`
+    case `CAA`
+    case `CNAME`
+    case `DS`
+    case `HINFO`
+    case `HTTPS`
+    case `MX`
+    case `NS`
+    case `PTR`
+    case `RP`
+    case `SOA`
+    case `SRV`
+    case `SVCB`
+    case `TLSA`
+    case `TXT`
+
+  object RrType:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
+      RrType.values,
+      "A",
+      "AAAA",
+      "CAA",
+      "CNAME",
+      "DS",
+      "HINFO",
+      "HTTPS",
+      "MX",
+      "NS",
+      "PTR",
+      "RP",
+      "SOA",
+      "SRV",
+      "SVCB",
+      "TLSA",
+      "TXT",
+    )
+
+/** Inline enum parameters of updateZoneRrsetRecords. */
+object UpdateZoneRrsetRecordsEnums:
+  enum RrType:
+    case `A`
+    case `AAAA`
+    case `CAA`
+    case `CNAME`
+    case `DS`
+    case `HINFO`
+    case `HTTPS`
+    case `MX`
+    case `NS`
+    case `PTR`
+    case `RP`
+    case `SOA`
+    case `SRV`
+    case `SVCB`
+    case `TLSA`
+    case `TXT`
+
+  object RrType:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
+      RrType.values,
+      "A",
+      "AAAA",
+      "CAA",
+      "CNAME",
+      "DS",
+      "HINFO",
+      "HTTPS",
+      "MX",
+      "NS",
+      "PTR",
+      "RP",
+      "SOA",
+      "SRV",
+      "SVCB",
+      "TLSA",
+      "TXT",
+    )

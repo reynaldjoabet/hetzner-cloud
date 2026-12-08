@@ -22,8 +22,8 @@ case class ListVolumes200ResponseVolumesInner(
   /* Name of the Resource. Must be unique per Project. */
   @named("name") name: String,
   /* This field is deprecated, use the `assignee` field instead.  ID of the Server the Volume is attached to, null if it is not attached at all.  */
-  @named("server") server: Long,
-  @named("assignee") assignee: ListVolumes200ResponseVolumesInnerAssignee,
+  @named("server") server: Option[Long],
+  @named("assignee") assignee: Option[ListVolumes200ResponseVolumesInnerAssignee],
   @named("location") location: ListVolumes200ResponseVolumesInnerLocation,
   /* Size in GB of the Volume. */
   @named("size") size: Double,
@@ -35,24 +35,24 @@ case class ListVolumes200ResponseVolumesInner(
   /* Status of the Volume. */
   @named("status") status: ListVolumes200ResponseVolumesInnerEnums.Status,
   /* Filesystem of the Volume if formatted on creation, null if not formatted on creation. */
-  @named("format") format: String
+  @named("format") format: Option[String]
 )
 
 object ListVolumes200ResponseVolumesInnerEnums:
   enum Status:
     case `available`
     case `creating`
+    case `unknown_default_open_api`
 
   object Status:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given statusCodec: JsonValueCodec[Status] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "available" => "available"
-            case "creating" => "creating"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec.withUnknownCase(
+      Status.values,
+      Status.`unknown_default_open_api`,
+      "available",
+      "creating",
+      "unknown_default_open_api",
+    )
 end ListVolumes200ResponseVolumesInnerEnums

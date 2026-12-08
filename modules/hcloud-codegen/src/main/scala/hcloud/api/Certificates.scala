@@ -19,13 +19,10 @@ import hcloud.models.CreateCertificateResponse
 import hcloud.models.ServerErrorResponse
 import hcloud.models.UpdateCertificateRequest
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormSerializable
 import hcloud.FormStyleFormat
-import hcloud.HeaderSerializable
+import hcloud.ParamEncoding
 import hcloud.ApiKeyLocation
 import hcloud.PathStyleFormat
-import hcloud.PathSerializable
-import hcloud.CookieSerializable
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -70,7 +67,7 @@ case class Certificates[Auth <: hcloud.Authorization] private (baseUrl: String, 
    */
   def createCertificate(createCertificateRequest: CreateCertificateRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], CreateCertificateResponse]] =
     val requestURL =
-      uri"$baseUrl/certificates"
+      ParamEncoding.url(baseUrl, "certificates")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -93,13 +90,12 @@ case class Certificates[Auth <: hcloud.Authorization] private (baseUrl: String, 
    * @param id ID of the Certificate.
    */
   def deleteCertificate(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], Unit]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/certificates/${idPathParam}"
+      ParamEncoding.url(baseUrl, "certificates", idPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asString.mapWithMetadata(ResponseAs.deserializeRightWithError(_ => Right(()))))
 
@@ -117,13 +113,12 @@ case class Certificates[Auth <: hcloud.Authorization] private (baseUrl: String, 
    * @param id ID of the Certificate.
    */
   def getCertificate(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], CertificateResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/certificates/${idPathParam}"
+      ParamEncoding.url(baseUrl, "certificates", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[CertificateResponse])
 
@@ -145,19 +140,18 @@ case class Certificates[Auth <: hcloud.Authorization] private (baseUrl: String, 
    * @param page Page number to return. For more information, see \"[Pagination](#description/pagination)\".
    * @param perPage Maximum number of entries returned per page. For more information, see \"[Pagination](#description/pagination)\".
    */
-  def listCertificates(sort: Seq[String], name: Option[String] = scala.None, labelSelector: Option[String] = scala.None, `type`: Seq[String], page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], CertificatesResponse]] =
+  def listCertificates(sort: Seq[ListCertificatesEnums.Sort] = Seq.empty, name: Option[String] = scala.None, labelSelector: Option[String] = scala.None, `type`: Seq[ListCertificatesEnums.Type] = Seq.empty, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], CertificatesResponse]] =
     val requestURL =
-      uri"$baseUrl/certificates"
-        .addParams(FormSerializable.serialize("sort", sort, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("name", name, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("label_selector", labelSelector, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("type", `type`, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("page", page, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("per_page", perPage, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "certificates")
+        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("name", name, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("type", `type`, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[CertificatesResponse])
 
@@ -176,9 +170,9 @@ case class Certificates[Auth <: hcloud.Authorization] private (baseUrl: String, 
    * @param updateCertificateRequest 
    */
   def updateCertificate(id: Long, updateCertificateRequest: UpdateCertificateRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], CertificateResponse]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/certificates/${idPathParam}"
+      ParamEncoding.url(baseUrl, "certificates", idPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
@@ -188,3 +182,46 @@ case class Certificates[Auth <: hcloud.Authorization] private (baseUrl: String, 
       .response(asJson[CertificateResponse])
 
 end Certificates
+
+/** Inline enum parameters of listCertificates. */
+object ListCertificatesEnums:
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+    case `created`
+    case `created:asc`
+    case `created:desc`
+
+  object Sort:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(
+      Sort.values,
+      "id",
+      "id:asc",
+      "id:desc",
+      "name",
+      "name:asc",
+      "name:desc",
+      "created",
+      "created:asc",
+      "created:desc",
+    )
+  enum Type:
+    case `uploaded`
+    case `managed`
+
+  object Type:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given typeCodec: JsonValueCodec[Type] = hcloud.EnumCodec(
+      Type.values,
+      "uploaded",
+      "managed",
+    )

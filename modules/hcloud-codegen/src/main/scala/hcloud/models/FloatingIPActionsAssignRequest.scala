@@ -15,6 +15,6 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class FloatingIPActionsAssignRequest(
   /* [Server](#tag/servers) the [Floating IP](#tag/floating-ips) is assigned to.  `null` if not assigned.  */
-  @named("server") server: Long
+  @named("server") server: Option[Long]
 )
 

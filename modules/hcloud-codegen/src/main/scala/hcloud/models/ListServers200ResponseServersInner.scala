@@ -28,20 +28,20 @@ case class ListServers200ResponseServersInner(
   @named("private_net") privateNet: Seq[ListServers200ResponseServersInnerPrivateNetInner],
   @named("server_type") serverType: ListServerTypes200ResponseServerTypesInner,
   @named("location") location: ListServers200ResponseServersInnerLocation,
-  @named("image") image: ListServers200ResponseServersInnerImage,
-  @named("iso") iso: ListServers200ResponseServersInnerIso,
+  @named("image") image: Option[ListServers200ResponseServersInnerImage],
+  @named("iso") iso: Option[ListServers200ResponseServersInnerIso],
   /* True if rescue mode is enabled. Server will then boot into rescue system on next reboot. */
   @named("rescue_enabled") rescueEnabled: Boolean,
   /* True if Server has been locked and is not available to user. */
   @named("locked") locked: Boolean,
   /* Time window (UTC) in which the backup will run, or null if the backups are not enabled. */
-  @named("backup_window") backupWindow: String,
+  @named("backup_window") backupWindow: Option[String],
   /* Outbound Traffic for the current billing period in bytes. */
-  @named("outgoing_traffic") outgoingTraffic: Long,
+  @named("outgoing_traffic") outgoingTraffic: Option[Long],
   /* Inbound Traffic for the current billing period in bytes. */
-  @named("ingoing_traffic") ingoingTraffic: Long,
+  @named("ingoing_traffic") ingoingTraffic: Option[Long],
   /* Free Traffic for the current billing period in bytes. */
-  @named("included_traffic") includedTraffic: Long,
+  @named("included_traffic") includedTraffic: Option[Long],
   @named("protection") protection: ListServers200ResponseServersInnerProtection,
   /* User-defined labels (`key/value` pairs) for the Resource. For more information, see \"[Labels](#description/labels)\".  */
   @named("labels") labels: Map[String, String],
@@ -65,24 +65,24 @@ object ListServers200ResponseServersInnerEnums:
     case `migrating`
     case `rebuilding`
     case `unknown`
+    case `unknown_default_open_api`
 
   object Status:
     import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given statusCodec: JsonValueCodec[Status] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "running" => "running"
-            case "initializing" => "initializing"
-            case "starting" => "starting"
-            case "stopping" => "stopping"
-            case "off" => "off"
-            case "deleting" => "deleting"
-            case "migrating" => "migrating"
-            case "rebuilding" => "rebuilding"
-            case "unknown" => "unknown"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec.withUnknownCase(
+      Status.values,
+      Status.`unknown_default_open_api`,
+      "running",
+      "initializing",
+      "starting",
+      "stopping",
+      "off",
+      "deleting",
+      "migrating",
+      "rebuilding",
+      "unknown",
+      "unknown_default_open_api",
+    )
 end ListServers200ResponseServersInnerEnums

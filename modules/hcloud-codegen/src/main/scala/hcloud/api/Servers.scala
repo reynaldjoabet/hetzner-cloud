@@ -21,13 +21,10 @@ import hcloud.models.ListServers200Response
 import hcloud.models.ServerErrorResponse
 import hcloud.models.UpdateServerRequest
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormSerializable
 import hcloud.FormStyleFormat
-import hcloud.HeaderSerializable
+import hcloud.ParamEncoding
 import hcloud.ApiKeyLocation
 import hcloud.PathStyleFormat
-import hcloud.PathSerializable
-import hcloud.CookieSerializable
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -72,7 +69,7 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    */
   def createServer(createServerRequest: CreateServerRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], CreateServerResponse]] =
     val requestURL =
-      uri"$baseUrl/servers"
+      ParamEncoding.url(baseUrl, "servers")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -95,13 +92,12 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * @param id ID of the Server.
    */
   def deleteServer(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], DeleteServer200Response]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}"
+      ParamEncoding.url(baseUrl, "servers", idPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[DeleteServer200Response])
 
@@ -119,13 +115,12 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * @param id ID of the Server.
    */
   def getServer(id: Long)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], GetServer200Response]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}"
+      ParamEncoding.url(baseUrl, "servers", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[GetServer200Response])
 
@@ -146,18 +141,17 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * @param end End of period to get Metrics for (must be in [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) format).
    * @param step Resolution of results in seconds.
    */
-  def getServerMetrics(id: Long, `type`: Seq[String], start: String, end: String, step: Option[String] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], GetLoadBalancerMetrics200Response]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+  def getServerMetrics(id: Long, `type`: Seq[GetServerMetricsEnums.Type], start: String, end: String, step: Option[String] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], GetLoadBalancerMetrics200Response]] =
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}/metrics"
-        .addParams(FormSerializable.serialize("type", `type`, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("start", start, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("end", end, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("step", step, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "servers", idPathParam, "metrics")
+        .addQuerySegments(ParamEncoding.query("type", `type`, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("start", start, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("end", end, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("step", step, FormStyleFormat.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[GetLoadBalancerMetrics200Response])
 
@@ -181,19 +175,18 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * @param page Page number to return. For more information, see \"[Pagination](#description/pagination)\".
    * @param perPage Maximum number of entries returned per page. For more information, see \"[Pagination](#description/pagination)\".
    */
-  def listServers(name: Option[String] = scala.None, labelSelector: Option[String] = scala.None, sort: Seq[String], status: Seq[String], page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ListServers200Response]] =
+  def listServers(name: Option[String] = scala.None, labelSelector: Option[String] = scala.None, sort: Seq[ListServersEnums.Sort] = Seq.empty, status: Seq[ListServersEnums.Status] = Seq.empty, page: Option[Long] = scala.None, perPage: Option[Long] = scala.None)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ListServers200Response]] =
     val requestURL =
-      uri"$baseUrl/servers"
-        .addParams(FormSerializable.serialize("name", name, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("label_selector", labelSelector, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("sort", sort, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("status", status, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("page", page, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("per_page", perPage, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "servers")
+        .addQuerySegments(ParamEncoding.query("name", name, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("status", status, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ListServers200Response])
 
@@ -212,9 +205,9 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
    * @param updateServerRequest 
    */
   def updateServer(id: Long, updateServerRequest: UpdateServerRequest)(using Auth <:< hcloud.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], GetServer200Response]] =
-    val idPathParam = PathSerializable.serialize("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/servers/${idPathParam}"
+      ParamEncoding.url(baseUrl, "servers", idPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
@@ -224,3 +217,78 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
       .response(asJson[GetServer200Response])
 
 end Servers
+
+/** Inline enum parameters of getServerMetrics. */
+object GetServerMetricsEnums:
+  enum Type:
+    case `cpu`
+    case `disk`
+    case `network`
+
+  object Type:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given typeCodec: JsonValueCodec[Type] = hcloud.EnumCodec(
+      Type.values,
+      "cpu",
+      "disk",
+      "network",
+    )
+
+/** Inline enum parameters of listServers. */
+object ListServersEnums:
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+    case `created`
+    case `created:asc`
+    case `created:desc`
+
+  object Sort:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(
+      Sort.values,
+      "id",
+      "id:asc",
+      "id:desc",
+      "name",
+      "name:asc",
+      "name:desc",
+      "created",
+      "created:asc",
+      "created:desc",
+    )
+  enum Status:
+    case `running`
+    case `initializing`
+    case `starting`
+    case `stopping`
+    case `off`
+    case `deleting`
+    case `migrating`
+    case `rebuilding`
+    case `unknown`
+
+  object Status:
+    import com.github.plokhotnyuk.jsoniter_scala.macros.*
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec(
+      Status.values,
+      "running",
+      "initializing",
+      "starting",
+      "stopping",
+      "off",
+      "deleting",
+      "migrating",
+      "rebuilding",
+      "unknown",
+    )
