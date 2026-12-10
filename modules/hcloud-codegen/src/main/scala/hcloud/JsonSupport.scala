@@ -28,6 +28,7 @@ object JsonSupport extends AdditionalTypeSerializers:
   inline def deriveJsonCodec[A](using inline config: CodecMakerConfig): JsonValueCodec[A] =
     JsonCodecMaker.make(config)
 
+  given longOrStringCodec: JsonValueCodec[Long | String] = PrimitiveUnionCodec[Long | String](PrimitiveUnionCodec.long, PrimitiveUnionCodec.string)
   given changeProtectionRequestCodec: JsonValueCodec[ChangeProtectionRequest] = deriveJsonCodec
   given primaryIPUpdateRequestCodec: JsonValueCodec[PrimaryIPUpdateRequest] = deriveJsonCodec
   given updateServerRequestCodec: JsonValueCodec[UpdateServerRequest] = deriveJsonCodec

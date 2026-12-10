@@ -20,7 +20,7 @@ case class PrimaryIPCreateRequest(
   @named("type") `type`: PrimaryIPCreateRequestEnums.Type,
   /* User-defined labels (`key/value` pairs) for the Resource. For more information, see \"[Labels](#description/labels)\".  */
   @named("labels") labels: Option[Map[String, String]] = scala.None,
-  @named("location") location: Option[PrimaryIPCreateRequestLocation] = scala.None,
+  @named("location") location: Option[String | Long] = scala.None,
   /* Type of resource to assign the [Primary IP](#tag/primary-ips) to.  Omitted if the [Primary IP](#tag/primary-ips) should not get assigned.  */
   @named("assignee_type") assigneeType: Option[PrimaryIPCreateRequestEnums.AssigneeType] = scala.None,
   /* ID of resource to assign the [Primary IP](#tag/primary-ips) to.  Omitted if the [Primary IP](#tag/primary-ips) should not get assigned.  */

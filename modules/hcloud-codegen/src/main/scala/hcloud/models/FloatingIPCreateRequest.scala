@@ -18,7 +18,7 @@ case class FloatingIPCreateRequest(
   @named("type") `type`: FloatingIPCreateRequestEnums.Type,
   /* [Server](#tag/servers) the [Floating IP](#tag/floating-ips) is assigned to.  `null` if not assigned.  */
   @named("server") server: Option[Long] = scala.None,
-  @named("home_location") homeLocation: Option[FloatingIPCreateRequestHomeLocation] = scala.None,
+  @named("home_location") homeLocation: Option[String | Long] = scala.None,
   /* Description of the Resource. */
   @named("description") description: Option[String] = scala.None,
   /* Name of the Resource. Must be unique per Project.  A name will be generated if none is given.  */
