@@ -62,7 +62,6 @@ object ListServers200ResponseServersInnerImageEnums:
     case `unknown_default_open_api`
 
   object Type:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given typeCodec: JsonValueCodec[Type] = hcloud.EnumCodec.withUnknownCase(
@@ -81,7 +80,6 @@ object ListServers200ResponseServersInnerImageEnums:
     case `unknown_default_open_api`
 
   object Status:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec.withUnknownCase(
@@ -104,7 +102,6 @@ object ListServers200ResponseServersInnerImageEnums:
     case `unknown_default_open_api`
 
   object OsFlavor:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given osFlavorCodec: JsonValueCodec[OsFlavor] = hcloud.EnumCodec.withUnknownCase(
@@ -126,7 +123,6 @@ object ListServers200ResponseServersInnerImageEnums:
     case `unknown_default_open_api`
 
   object Architecture:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given architectureCodec: JsonValueCodec[Architecture] = hcloud.EnumCodec.withUnknownCase(

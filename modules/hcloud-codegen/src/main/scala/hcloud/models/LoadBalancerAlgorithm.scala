@@ -29,7 +29,6 @@ object LoadBalancerAlgorithmEnums:
     case `unknown_default_open_api`
 
   object Type:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given typeCodec: JsonValueCodec[Type] = hcloud.EnumCodec.withUnknownCase(

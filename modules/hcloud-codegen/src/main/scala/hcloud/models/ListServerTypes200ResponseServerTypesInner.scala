@@ -48,7 +48,6 @@ object ListServerTypes200ResponseServerTypesInnerEnums:
     case `unknown_default_open_api`
 
   object StorageType:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given storageTypeCodec: JsonValueCodec[StorageType] = hcloud.EnumCodec.withUnknownCase(
@@ -64,7 +63,6 @@ object ListServerTypes200ResponseServerTypesInnerEnums:
     case `unknown_default_open_api`
 
   object CpuType:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given cpuTypeCodec: JsonValueCodec[CpuType] = hcloud.EnumCodec.withUnknownCase(
@@ -80,7 +78,6 @@ object ListServerTypes200ResponseServerTypesInnerEnums:
     case `unknown_default_open_api`
 
   object Architecture:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given architectureCodec: JsonValueCodec[Architecture] = hcloud.EnumCodec.withUnknownCase(

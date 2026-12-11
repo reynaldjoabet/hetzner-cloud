@@ -11,33 +11,6 @@
  */
 package hcloud.models
 
-import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
-case class LoadBalancerService(
-  @named("protocol") protocol: LoadBalancerServiceEnums.Protocol,
-  /* Port the Load Balancer listens on. */
-  @named("listen_port") listenPort: Int,
-  /* Port the Load Balancer will balance to. */
-  @named("destination_port") destinationPort: Int,
-  /* Is Proxyprotocol enabled or not. */
-  @named("proxyprotocol") proxyprotocol: Boolean,
-  @named("health_check") healthCheck: LoadBalancerServiceHealthCheck,
-  @named("http") http: LoadBalancerServiceHTTPSConfig
-)
 
-object LoadBalancerServiceEnums:
-  enum Protocol:
-    case `https`
-    case `unknown_default_open_api`
-
-  object Protocol:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given protocolCodec: JsonValueCodec[Protocol] = hcloud.EnumCodec.withUnknownCase(
-      Protocol.values,
-      Protocol.`unknown_default_open_api`,
-      "https",
-      "unknown_default_open_api",
-    )
-end LoadBalancerServiceEnums
+type LoadBalancerService = LoadBalancerServiceTCP | LoadBalancerServiceHTTPProtocol | LoadBalancerServiceHTTPSProtocol

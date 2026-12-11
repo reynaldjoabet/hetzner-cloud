@@ -35,7 +35,6 @@ object RuleEnums:
     case `unknown_default_open_api`
 
   object Direction:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given directionCodec: JsonValueCodec[Direction] = hcloud.EnumCodec.withUnknownCase(
@@ -54,7 +53,6 @@ object RuleEnums:
     case `unknown_default_open_api`
 
   object Protocol:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given protocolCodec: JsonValueCodec[Protocol] = hcloud.EnumCodec.withUnknownCase(

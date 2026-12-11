@@ -235,11 +235,11 @@ object HetznerCloud extends App {
     timeout = 5,
     http = Some(loadBalancerServiceHealthCheckHttp)
   )
-  val loadBalancerService = LoadBalancerService(
+  val loadBalancerService = LoadBalancerServiceHTTPSProtocol(
     destinationPort = 80,
     healthCheck = loadBalancerHealthCheck,
     listenPort = 80,
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "MYSESSIONID",
@@ -455,31 +455,23 @@ object HetznerCloud extends App {
     volumes = Some(List(123))
   )
 
-  // LoadBalancerTarget's fields all became mandatory (no more Option wrapper):
-  // the response always includes every field now, using placeholder/empty
-  // values (a dummy server/ip/labelSelector, an empty Seq) for whichever
-  // ones don't apply to this target's `type`, rather than omitting them.
-  val loadBalancerTarget = LoadBalancerTarget(
-    `type` = LoadBalancerTargetEnums.Type.`server`,
+  // LoadBalancerTarget is a union with one class per target `type`, so each
+  // target only has the fields that apply to it.
+  val loadBalancerTarget = LoadBalancerTargetTypeServer(
+    `type` = LoadBalancerTargetTypeServerEnums.Type.`server`,
     healthStatus = Seq(
       LoadBalancerTargetHealthStatusInner(
         listenPort = 80,
         status = LoadBalancerTargetHealthStatusInnerEnums.Status.`healthy`
       )
     ),
-    ip = LoadBalancerTargetIP(""), // not applicable for type = server
-    labelSelector = LoadBalancerTargetLabelSelector(""), // not applicable for type = server
     server = LoadBalancerTargetServer(id = 123456, ip = "10.0.1.1"),
-    targets = Seq.empty,
     usePrivateIp = true
   )
 
-  val loadBalancerTarget2 = LoadBalancerTarget(
-    `type` = LoadBalancerTargetEnums.Type.`label_selector`,
-    healthStatus = Seq.empty, // per-target health status lives under `targets` instead
-    ip = LoadBalancerTargetIP(""), // not applicable for type = label_selector
+  val loadBalancerTarget2 = LoadBalancerTargetTypeLabelSelector(
+    `type` = LoadBalancerTargetTypeLabelSelectorEnums.Type.`label_selector`,
     labelSelector = LoadBalancerTargetLabelSelector("env=production"),
-    server = LoadBalancerTargetServer(id = 0, ip = "0.0.0.0"), // not applicable for type = label_selector
     targets = Seq(
       LoadBalancerTargetTarget(
         healthStatus = Seq(
@@ -507,27 +499,20 @@ object HetznerCloud extends App {
     usePrivateIp = false
   )
 
-  val loadBalancerTarget3 = LoadBalancerTarget(
-    `type` = LoadBalancerTargetEnums.Type.`ip`,
+  val loadBalancerTarget3 = LoadBalancerTargetTypeIP(
+    `type` = LoadBalancerTargetTypeIPEnums.Type.`ip`,
     healthStatus = Seq(
       LoadBalancerTargetHealthStatusInner(
         listenPort = 80,
         status = LoadBalancerTargetHealthStatusInnerEnums.Status.`healthy`
       )
     ),
-    ip = LoadBalancerTargetIP("203.0.113.1"),
-    labelSelector = LoadBalancerTargetLabelSelector(""), // not applicable for type = ip
-    server = LoadBalancerTargetServer(id = 0, ip = "0.0.0.0"), // not applicable for type = ip
-    targets = Seq.empty,
-    usePrivateIp = false
+    ip = LoadBalancerTargetIP("203.0.113.1")
   )
 
-  val cp = LoadBalancerTarget(
-    `type` = LoadBalancerTargetEnums.Type.`label_selector`,
-    healthStatus = Seq.empty,
-    ip = LoadBalancerTargetIP(""),
+  val cp = LoadBalancerTargetTypeLabelSelector(
+    `type` = LoadBalancerTargetTypeLabelSelectorEnums.Type.`label_selector`,
     labelSelector = LoadBalancerTargetLabelSelector("vm-type=cp"),
-    server = LoadBalancerTargetServer(id = 0, ip = "0.0.0.0"),
     targets = Seq.empty,
     usePrivateIp = true
   )
@@ -559,8 +544,8 @@ object HetznerCloud extends App {
     timeout = 5,
     http = None
   )
-  val apiService = LoadBalancerService(
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+  val apiService = LoadBalancerServiceHTTPSProtocol(
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     listenPort = 6443,
     destinationPort = 6443,
     healthCheck = healthCheck,
@@ -574,8 +559,8 @@ object HetznerCloud extends App {
       stickySessions = false
     )
   )
-  val httpService = LoadBalancerService(
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+  val httpService = LoadBalancerServiceHTTPSProtocol(
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     listenPort = 80,
     destinationPort = 30080,
     healthCheck = healthCheck2,
@@ -589,8 +574,8 @@ object HetznerCloud extends App {
       stickySessions = false
     )
   )
-  val httpsService = LoadBalancerService(
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+  val httpsService = LoadBalancerServiceHTTPSProtocol(
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     listenPort = 443,
     destinationPort = 30443,
     healthCheck = healthCheck2,
@@ -700,7 +685,7 @@ object HetznerCloud extends App {
     publicInterface = Some(true),
     services = Some(
       Seq(
-        LoadBalancerService(
+        LoadBalancerServiceHTTPSProtocol(
           destinationPort = 80,
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
@@ -719,7 +704,7 @@ object HetznerCloud extends App {
             )
           ),
           listenPort = 80,
-          protocol = LoadBalancerServiceEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -747,7 +732,7 @@ object HetznerCloud extends App {
     publicInterface = Some(false),
     services = Some(
       Seq(
-        LoadBalancerService(
+        LoadBalancerServiceHTTPSProtocol(
           destinationPort = 5432,
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
@@ -758,7 +743,7 @@ object HetznerCloud extends App {
             http = None
           ),
           listenPort = 5432,
-          protocol = LoadBalancerServiceEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -885,7 +870,7 @@ object HetznerCloud extends App {
     publicInterface = Some(true),
     services = Some(
       Seq(
-        LoadBalancerService(
+        LoadBalancerServiceHTTPSProtocol(
           destinationPort = 80,
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
@@ -904,7 +889,7 @@ object HetznerCloud extends App {
             )
           ),
           listenPort = 80,
-          protocol = LoadBalancerServiceEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -944,7 +929,7 @@ object HetznerCloud extends App {
     publicInterface = Some(true),
     services = Some(
       Seq(
-        LoadBalancerService(
+        LoadBalancerServiceHTTPSProtocol(
           destinationPort = 80,
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
@@ -963,7 +948,7 @@ object HetznerCloud extends App {
             )
           ),
           listenPort = 80,
-          protocol = LoadBalancerServiceEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -1285,7 +1270,7 @@ object HetznerCloud extends App {
     publicInterface = Some(true),
     services = Some(
       Seq(
-        LoadBalancerService(
+        LoadBalancerServiceHTTPSProtocol(
           destinationPort = 80,
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
@@ -1304,7 +1289,7 @@ object HetznerCloud extends App {
             )
           ),
           listenPort = 80,
-          protocol = LoadBalancerServiceEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -1692,7 +1677,7 @@ object HetznerCloud extends App {
     publicInterface = Some(false),
     services = Some(
       Seq(
-        LoadBalancerService(
+        LoadBalancerServiceHTTPSProtocol(
           destinationPort = 6443,
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
@@ -1703,7 +1688,7 @@ object HetznerCloud extends App {
             http = None
           ),
           listenPort = 6443,
-          protocol = LoadBalancerServiceEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -1714,7 +1699,7 @@ object HetznerCloud extends App {
             stickySessions = false
           )
         ),
-        LoadBalancerService(
+        LoadBalancerServiceHTTPSProtocol(
           destinationPort = 22,
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
@@ -1725,7 +1710,7 @@ object HetznerCloud extends App {
             http = None
           ),
           listenPort = 22,
-          protocol = LoadBalancerServiceEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -1768,7 +1753,7 @@ object HetznerCloud extends App {
     publicInterface = Some(false),
     services = Some(
       Seq(
-        LoadBalancerService(
+        LoadBalancerServiceHTTPSProtocol(
           destinationPort = 6443,
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
@@ -1779,7 +1764,7 @@ object HetznerCloud extends App {
             http = None
           ),
           listenPort = 6443,
-          protocol = LoadBalancerServiceEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -1790,7 +1775,7 @@ object HetznerCloud extends App {
             stickySessions = false
           )
         ),
-        LoadBalancerService(
+        LoadBalancerServiceHTTPSProtocol(
           destinationPort = 22,
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
@@ -1801,7 +1786,7 @@ object HetznerCloud extends App {
             http = None
           ),
           listenPort = 22,
-          protocol = LoadBalancerServiceEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -1852,7 +1837,7 @@ object HetznerCloud extends App {
     volumes = None
   )
 
-  val managementlbk8sservice = LoadBalancerService(
+  val managementlbk8sservice = LoadBalancerServiceHTTPSProtocol(
     destinationPort = 6443,
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
@@ -1863,7 +1848,7 @@ object HetznerCloud extends App {
       http = None
     ),
     listenPort = 6443,
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -1875,7 +1860,7 @@ object HetznerCloud extends App {
     )
   )
 
-  val managementlbsshservice = LoadBalancerService(
+  val managementlbsshservice = LoadBalancerServiceHTTPSProtocol(
     destinationPort = 22,
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
@@ -1886,7 +1871,7 @@ object HetznerCloud extends App {
       http = None
     ),
     listenPort = 22,
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -1898,7 +1883,7 @@ object HetznerCloud extends App {
     )
   )
 
-  val managementlbregisterservice = LoadBalancerService(
+  val managementlbregisterservice = LoadBalancerServiceHTTPSProtocol(
     destinationPort = 9345,
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
@@ -1909,7 +1894,7 @@ object HetznerCloud extends App {
       http = None
     ),
     listenPort = 9345,
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -1921,7 +1906,7 @@ object HetznerCloud extends App {
     )
   )
 
-  val managementlbservice = LoadBalancerService(
+  val managementlbservice = LoadBalancerServiceHTTPSProtocol(
     destinationPort = 8080,
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
@@ -1932,7 +1917,7 @@ object HetznerCloud extends App {
       http = None
     ),
     listenPort = 8080,
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -2076,7 +2061,7 @@ runcmd:
     usePrivateIp = Some(true)
   )
 
-  val rancherManagementlbk8sService = LoadBalancerService(
+  val rancherManagementlbk8sService = LoadBalancerServiceHTTPSProtocol(
     destinationPort = 6443,
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
@@ -2087,7 +2072,7 @@ runcmd:
       http = None
     ),
     listenPort = 6443,
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -2099,7 +2084,7 @@ runcmd:
     )
   )
 
-  val rancherManagementlbhttpService = LoadBalancerService(
+  val rancherManagementlbhttpService = LoadBalancerServiceHTTPSProtocol(
     destinationPort = 80,
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
@@ -2110,7 +2095,7 @@ runcmd:
       http = None
     ),
     listenPort = 80,
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -2122,7 +2107,7 @@ runcmd:
     )
   )
 
-  val rancherManagementlbhttpsService = LoadBalancerService(
+  val rancherManagementlbhttpsService = LoadBalancerServiceHTTPSProtocol(
     destinationPort = 443,
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
@@ -2133,7 +2118,7 @@ runcmd:
       http = None
     ),
     listenPort = 443,
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -2252,8 +2237,8 @@ runcmd:
   )
 
 // 2. HTTPS Service with SSL and Auto-Redirect
-  val productionHttpsService = LoadBalancerService(
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+  val productionHttpsService = LoadBalancerServiceHTTPSProtocol(
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     listenPort = 443,
     destinationPort = 80, // Internal traffic stays on 80
     healthCheck = prodHealthCheck,
@@ -2363,8 +2348,8 @@ runcmd:
 
   // Example: High-performance TCP with Proxy Protocol
 
-  val apiService2 = LoadBalancerService(
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+  val apiService2 = LoadBalancerServiceHTTPSProtocol(
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     listenPort = 443,
     destinationPort = 443,
     proxyprotocol =
@@ -2513,8 +2498,8 @@ runcmd:
 // 		Service B (HTTPS App): Listens on port 443 for the actual website traffic.
 // 		Service C (API): Listens on port 8443 for a specific mobile API.
 
-  val prodHttpRedirectService = LoadBalancerService(
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+  val prodHttpRedirectService = LoadBalancerServiceHTTPSProtocol(
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     listenPort = 80,
     destinationPort = 80,
     healthCheck = LoadBalancerServiceHealthCheck(
@@ -2544,8 +2529,8 @@ runcmd:
     )
   )
 
-  val prodHttpsAppService = LoadBalancerService(
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+  val prodHttpsAppService = LoadBalancerServiceHTTPSProtocol(
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     listenPort = 443,
     destinationPort = 80,
     healthCheck = LoadBalancerServiceHealthCheck(
@@ -2575,8 +2560,8 @@ runcmd:
     )
   )
 
-  val prodApiService = LoadBalancerService(
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+  val prodApiService = LoadBalancerServiceHTTPSProtocol(
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     listenPort = 8443,
     destinationPort = 8443,
     healthCheck = LoadBalancerServiceHealthCheck(
@@ -2658,7 +2643,7 @@ runcmd:
     publicInterface = Some(false),
     services = Some(
       Seq(
-        LoadBalancerService(
+        LoadBalancerServiceHTTPSProtocol(
           destinationPort = 6443,
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
@@ -2669,7 +2654,7 @@ runcmd:
             http = None
           ),
           listenPort = 6443,
-          protocol = LoadBalancerServiceEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -2788,7 +2773,7 @@ runcmd:
     publicInterface = Some(false),
     services = Some(
       Seq(
-        LoadBalancerService(
+        LoadBalancerServiceHTTPSProtocol(
           destinationPort = 6443,
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
@@ -2799,7 +2784,7 @@ runcmd:
             http = None
           ),
           listenPort = 6443,
-          protocol = LoadBalancerServiceEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -2825,7 +2810,7 @@ runcmd:
     ipRange = Some("10.0.0.0/16")
   )
 
-  val kubelbservice = LoadBalancerService(
+  val kubelbservice = LoadBalancerServiceHTTPSProtocol(
     destinationPort = 6443,
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
@@ -2836,7 +2821,7 @@ runcmd:
       http = None
     ),
     listenPort = 6443,
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -2848,7 +2833,7 @@ runcmd:
     )
   )
 
-  val kubelbservicehttp = LoadBalancerService(
+  val kubelbservicehttp = LoadBalancerServiceHTTPSProtocol(
     destinationPort = 80,
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
@@ -2859,7 +2844,7 @@ runcmd:
       http = None
     ),
     listenPort = 80,
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -2881,14 +2866,10 @@ runcmd:
     )
   )
 
-  val dedicatedServerTarget = LoadBalancerTarget(
-    `type` = LoadBalancerTargetEnums.Type.ip,
+  val dedicatedServerTarget = LoadBalancerTargetTypeIP(
+    `type` = LoadBalancerTargetTypeIPEnums.Type.ip,
     ip = LoadBalancerTargetIP(ip = "10.0.20.55"), // The IP of your bare-metal server
-    healthStatus = Seq.empty,
-    labelSelector = LoadBalancerTargetLabelSelector(""), // not applicable for type = ip
-    server = LoadBalancerTargetServer(id = 0, ip = "0.0.0.0"), // not applicable for type = ip
-    targets = Seq.empty,
-    usePrivateIp = false
+    healthStatus = Seq.empty
   )
 
 // Adding it to a Load Balancer
@@ -2915,7 +2896,7 @@ runcmd:
     publicInterface = Some(false),
     services = Some(
       Seq(
-        LoadBalancerService(
+        LoadBalancerServiceHTTPSProtocol(
           destinationPort = 80,
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
@@ -2926,7 +2907,7 @@ runcmd:
             http = None
           ),
           listenPort = 80,
-          protocol = LoadBalancerServiceEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -3010,7 +2991,7 @@ runcmd:
     )
   )
 
-  val ingressDefaultServiceHttp = LoadBalancerService(
+  val ingressDefaultServiceHttp = LoadBalancerServiceHTTPSProtocol(
     destinationPort = 8080,
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
@@ -3021,7 +3002,7 @@ runcmd:
       http = None
     ),
     listenPort = 80,
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     proxyprotocol = true,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -3033,7 +3014,7 @@ runcmd:
     )
   )
 
-  val ingressDefaultServiceHttps = LoadBalancerService(
+  val ingressDefaultServiceHttps = LoadBalancerServiceHTTPSProtocol(
     destinationPort = 8080,
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
@@ -3044,7 +3025,7 @@ runcmd:
       http = None
     ),
     listenPort = 443,
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     proxyprotocol = true,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -3071,7 +3052,7 @@ runcmd:
     publicInterface = Some(false),
     services = Some(
       Seq(
-        LoadBalancerService(
+        LoadBalancerServiceHTTPSProtocol(
           destinationPort = 6443,
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
@@ -3082,7 +3063,7 @@ runcmd:
             http = None
           ),
           listenPort = 6443,
-          protocol = LoadBalancerServiceEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -3137,7 +3118,7 @@ runcmd:
     publicInterface = Some(false),
     services = Some(
       Seq(
-        LoadBalancerService(
+        LoadBalancerServiceHTTPSProtocol(
           destinationPort = 6443,
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
@@ -3148,7 +3129,7 @@ runcmd:
             http = None
           ),
           listenPort = 6443,
-          protocol = LoadBalancerServiceEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -3191,7 +3172,7 @@ runcmd:
     publicInterface = Some(false),
     services = Some(
       Seq(
-        LoadBalancerService(
+        LoadBalancerServiceHTTPSProtocol(
           destinationPort = 443,
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
@@ -3202,7 +3183,7 @@ runcmd:
             http = None
           ),
           listenPort = 443,
-          protocol = LoadBalancerServiceEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -3256,7 +3237,7 @@ runcmd:
     usePrivateIp = Some(true)
   )
 
-  val apiLoadBalancerService6443 = LoadBalancerService(
+  val apiLoadBalancerService6443 = LoadBalancerServiceHTTPSProtocol(
     destinationPort = 6443,
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
@@ -3267,7 +3248,7 @@ runcmd:
       http = None
     ),
     listenPort = 6443,
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -3279,7 +3260,7 @@ runcmd:
     )
   )
 
-  val apiLoadBalancerService80 = LoadBalancerService(
+  val apiLoadBalancerService80 = LoadBalancerServiceHTTPSProtocol(
     destinationPort = 80,
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
@@ -3290,7 +3271,7 @@ runcmd:
       http = None
     ),
     listenPort = 80,
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -3302,7 +3283,7 @@ runcmd:
     )
   )
 
-  val ingressLoadBalancerService443 = LoadBalancerService(
+  val ingressLoadBalancerService443 = LoadBalancerServiceHTTPSProtocol(
     destinationPort = 443,
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
@@ -3313,7 +3294,7 @@ runcmd:
       http = None
     ),
     listenPort = 443,
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -3325,7 +3306,7 @@ runcmd:
     )
   )
 
-  val ingressLoadBalancerService22623 = LoadBalancerService(
+  val ingressLoadBalancerService22623 = LoadBalancerServiceHTTPSProtocol(
     destinationPort = 22623,
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
@@ -3336,7 +3317,7 @@ runcmd:
       http = None
     ),
     listenPort = 22623,
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -3393,7 +3374,7 @@ runcmd:
     publicInterface = Some(false),
     services = Some(
       Seq(
-        LoadBalancerService(
+        LoadBalancerServiceHTTPSProtocol(
           destinationPort = 6443,
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
@@ -3404,7 +3385,7 @@ runcmd:
             http = None
           ),
           listenPort = 6443,
-          protocol = LoadBalancerServiceEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -3469,7 +3450,7 @@ runcmd:
     usePrivateIp = Some(true)
   )
 
-  val masterLoadBalancerService6443 = LoadBalancerService(
+  val masterLoadBalancerService6443 = LoadBalancerServiceHTTPSProtocol(
     destinationPort = 6443,
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
@@ -3480,7 +3461,7 @@ runcmd:
       http = None
     ),
     listenPort = 6443,
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -3733,7 +3714,7 @@ runcmd:
     publicInterface = Some(true),
     services = Some(
       Seq(
-        LoadBalancerService(
+        LoadBalancerServiceHTTPSProtocol(
           destinationPort = 80,
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
@@ -3752,7 +3733,7 @@ runcmd:
             )
           ),
           listenPort = 80,
-          protocol = LoadBalancerServiceEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -3844,7 +3825,7 @@ runcmd:
     usePrivateIp = Some(false)
   )
 
-  val webLoadBalancerService = LoadBalancerService(
+  val webLoadBalancerService = LoadBalancerServiceHTTPSProtocol(
     destinationPort = 80,
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
@@ -3863,7 +3844,7 @@ runcmd:
       )
     ),
     listenPort = 80,
-    protocol = LoadBalancerServiceEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",

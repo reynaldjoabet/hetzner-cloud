@@ -23,6 +23,7 @@ import hcloud.models.UpdateServerRequest
 import hcloud.JsonSupport.{*, given}
 import hcloud.FormStyleFormat
 import hcloud.ParamEncoding
+import hcloud.ParamSerializer
 import hcloud.ApiKeyLocation
 import hcloud.PathStyleFormat
 import hcloud.Helpers.*
@@ -226,7 +227,6 @@ object GetServerMetricsEnums:
     case `network`
 
   object Type:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given typeCodec: JsonValueCodec[Type] = hcloud.EnumCodec(
@@ -250,7 +250,6 @@ object ListServersEnums:
     case `created:desc`
 
   object Sort:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(
@@ -277,7 +276,6 @@ object ListServersEnums:
     case `unknown`
 
   object Status:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec(

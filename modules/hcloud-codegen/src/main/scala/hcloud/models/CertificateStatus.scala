@@ -32,7 +32,6 @@ object CertificateStatusEnums:
     case `unknown_default_open_api`
 
   object Issuance:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given issuanceCodec: JsonValueCodec[Issuance] = hcloud.EnumCodec.withUnknownCase(
@@ -51,7 +50,6 @@ object CertificateStatusEnums:
     case `unknown_default_open_api`
 
   object Renewal:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given renewalCodec: JsonValueCodec[Renewal] = hcloud.EnumCodec.withUnknownCase(

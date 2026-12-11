@@ -18,6 +18,7 @@ import hcloud.models.ServerErrorResponse
 import hcloud.JsonSupport.{*, given}
 import hcloud.FormStyleFormat
 import hcloud.ParamEncoding
+import hcloud.ParamSerializer
 import hcloud.ApiKeyLocation
 import hcloud.PathStyleFormat
 import hcloud.Helpers.*

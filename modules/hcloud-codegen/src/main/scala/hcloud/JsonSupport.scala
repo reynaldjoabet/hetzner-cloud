@@ -28,7 +28,30 @@ object JsonSupport extends AdditionalTypeSerializers:
   inline def deriveJsonCodec[A](using inline config: CodecMakerConfig): JsonValueCodec[A] =
     JsonCodecMaker.make(config)
 
+  /** A codec of numbers that are JSON strings (`type: string, format: decimal`). */
+  inline def deriveStringNumbersCodec[A]: JsonValueCodec[A] = JsonCodecMaker.make(CodecMakerConfig.withIsStringified(true))
+
+  given loadBalancerServiceCodec: JsonValueCodec[LoadBalancerService] = ObjectUnionCodec[LoadBalancerService](
+    discriminators = Seq(ObjectUnionCodec.Discriminator("protocol", Map("tcp" -> "LoadBalancerServiceTCP", "http" -> "LoadBalancerServiceHTTPProtocol", "https" -> "LoadBalancerServiceHTTPSProtocol", "LoadBalancerServiceTCP" -> "LoadBalancerServiceTCP", "LoadBalancerServiceHTTPProtocol" -> "LoadBalancerServiceHTTPProtocol", "LoadBalancerServiceHTTPSProtocol" -> "LoadBalancerServiceHTTPSProtocol"))),
+    objects = Seq(
+      ObjectUnionCodec.objectOf[LoadBalancerServiceTCP]("LoadBalancerServiceTCP", loadBalancerServiceTCPCodec, required = Seq("destination_port", "health_check", "listen_port", "protocol", "proxyprotocol"), optional = Seq()),
+      ObjectUnionCodec.objectOf[LoadBalancerServiceHTTPProtocol]("LoadBalancerServiceHTTPProtocol", loadBalancerServiceHTTPProtocolCodec, required = Seq("destination_port", "health_check", "listen_port", "protocol", "proxyprotocol", "http"), optional = Seq()),
+      ObjectUnionCodec.objectOf[LoadBalancerServiceHTTPSProtocol]("LoadBalancerServiceHTTPSProtocol", loadBalancerServiceHTTPSProtocolCodec, required = Seq("destination_port", "health_check", "listen_port", "protocol", "proxyprotocol", "http"), optional = Seq())),
+    values = Seq())
+  given loadBalancerTargetCodec: JsonValueCodec[LoadBalancerTarget] = ObjectUnionCodec[LoadBalancerTarget](
+    discriminators = Seq(ObjectUnionCodec.Discriminator("type", Map("server" -> "LoadBalancerTargetTypeServer", "label_selector" -> "LoadBalancerTargetTypeLabelSelector", "ip" -> "LoadBalancerTargetTypeIP", "LoadBalancerTargetTypeServer" -> "LoadBalancerTargetTypeServer", "LoadBalancerTargetTypeLabelSelector" -> "LoadBalancerTargetTypeLabelSelector", "LoadBalancerTargetTypeIP" -> "LoadBalancerTargetTypeIP"))),
+    objects = Seq(
+      ObjectUnionCodec.objectOf[LoadBalancerTargetTypeServer]("LoadBalancerTargetTypeServer", loadBalancerTargetTypeServerCodec, required = Seq("type", "health_status", "server", "use_private_ip"), optional = Seq()),
+      ObjectUnionCodec.objectOf[LoadBalancerTargetTypeLabelSelector]("LoadBalancerTargetTypeLabelSelector", loadBalancerTargetTypeLabelSelectorCodec, required = Seq("type", "label_selector", "targets", "use_private_ip"), optional = Seq()),
+      ObjectUnionCodec.objectOf[LoadBalancerTargetTypeIP]("LoadBalancerTargetTypeIP", loadBalancerTargetTypeIPCodec, required = Seq("type", "health_status", "ip"), optional = Seq())),
+    values = Seq())
   given longOrStringCodec: JsonValueCodec[Long | String] = PrimitiveUnionCodec[Long | String](PrimitiveUnionCodec.long, PrimitiveUnionCodec.string)
+  given zoneCodec: JsonValueCodec[Zone] = ObjectUnionCodec[Zone](
+    discriminators = Seq(ObjectUnionCodec.Discriminator("mode", Map("primary" -> "PrimaryZone", "secondary" -> "SecondaryZone", "Primary_Zone" -> "PrimaryZone", "Secondary_Zone" -> "SecondaryZone"))),
+    objects = Seq(
+      ObjectUnionCodec.objectOf[PrimaryZone]("PrimaryZone", primaryZoneCodec, required = Seq("authoritative_nameservers", "created", "id", "labels", "name", "protection", "record_count", "registrar", "status", "ttl", "mode"), optional = Seq("primary_nameservers")),
+      ObjectUnionCodec.objectOf[SecondaryZone]("SecondaryZone", secondaryZoneCodec, required = Seq("authoritative_nameservers", "created", "id", "labels", "name", "protection", "record_count", "registrar", "status", "ttl", "mode"), optional = Seq("primary_nameservers"))),
+    values = Seq())
   given changeProtectionRequestCodec: JsonValueCodec[ChangeProtectionRequest] = deriveJsonCodec
   given primaryIPUpdateRequestCodec: JsonValueCodec[PrimaryIPUpdateRequest] = deriveJsonCodec
   given updateServerRequestCodec: JsonValueCodec[UpdateServerRequest] = deriveJsonCodec
@@ -37,9 +60,12 @@ object JsonSupport extends AdditionalTypeSerializers:
   given listZoneRrsets200ResponseCodec: JsonValueCodec[ListZoneRrsets200Response] = deriveJsonCodec
   given attachToNetworkRequestCodec: JsonValueCodec[AttachToNetworkRequest] = deriveJsonCodec
   given primaryIPCreateRequestCodec: JsonValueCodec[PrimaryIPCreateRequest] = deriveJsonCodec
+  given loadBalancerServiceTCPCodec: JsonValueCodec[LoadBalancerServiceTCP] = deriveJsonCodec
+  given loadBalancerServiceHTTPSProtocolCodec: JsonValueCodec[LoadBalancerServiceHTTPSProtocol] = deriveJsonCodec
   given updatePlacementGroupRequestCodec: JsonValueCodec[UpdatePlacementGroupRequest] = deriveJsonCodec
   given primaryIPActionsAssignRequestCodec: JsonValueCodec[PrimaryIPActionsAssignRequest] = deriveJsonCodec
   given deleteRouteRequestCodec: JsonValueCodec[DeleteRouteRequest] = deriveJsonCodec
+  given loadBalancerTargetTypeServerCodec: JsonValueCodec[LoadBalancerTargetTypeServer] = deriveJsonCodec
   given addToPlacementGroupRequestCodec: JsonValueCodec[AddToPlacementGroupRequest] = deriveJsonCodec
   given updateVolumeRequestCodec: JsonValueCodec[UpdateVolumeRequest] = deriveJsonCodec
   given primaryIPActionsChangeDNSPtrRequestCodec: JsonValueCodec[PrimaryIPActionsChangeDNSPtrRequest] = deriveJsonCodec
@@ -79,6 +105,7 @@ object JsonSupport extends AdditionalTypeSerializers:
   given createVolumeRequestCodec: JsonValueCodec[CreateVolumeRequest] = deriveJsonCodec
   given removeZoneRrsetRecordsRequestCodec: JsonValueCodec[RemoveZoneRrsetRecordsRequest] = deriveJsonCodec
   given floatingIPCreateRequestCodec: JsonValueCodec[FloatingIPCreateRequest] = deriveJsonCodec
+  given loadBalancerTargetTypeIPCodec: JsonValueCodec[LoadBalancerTargetTypeIP] = deriveJsonCodec
   given networkUpdateRequestCodec: JsonValueCodec[NetworkUpdateRequest] = deriveJsonCodec
   given listServerTypes200ResponseCodec: JsonValueCodec[ListServerTypes200Response] = deriveJsonCodec
   given getIso200ResponseCodec: JsonValueCodec[GetIso200Response] = deriveJsonCodec
@@ -100,6 +127,7 @@ object JsonSupport extends AdditionalTypeSerializers:
   given networkCreateRequestCodec: JsonValueCodec[NetworkCreateRequest] = deriveJsonCodec
   given updateZoneRrsetRecordsRequestCodec: JsonValueCodec[UpdateZoneRrsetRecordsRequest] = deriveJsonCodec
   given placementGroupResponseCodec: JsonValueCodec[PlacementGroupResponse] = deriveJsonCodec
+  given loadBalancerServiceHTTPProtocolCodec: JsonValueCodec[LoadBalancerServiceHTTPProtocol] = deriveJsonCodec
   given createImageRequestCodec: JsonValueCodec[CreateImageRequest] = deriveJsonCodec
   given getVolume200ResponseCodec: JsonValueCodec[GetVolume200Response] = deriveJsonCodec
   given deleteSubnetRequestCodec: JsonValueCodec[DeleteSubnetRequest] = deriveJsonCodec
@@ -125,6 +153,7 @@ object JsonSupport extends AdditionalTypeSerializers:
   given getServer200ResponseCodec: JsonValueCodec[GetServer200Response] = deriveJsonCodec
   given createZoneRequestRrsetsInnerCodec: JsonValueCodec[CreateZoneRequestRrsetsInner] = deriveJsonCodec
   given listFloatingIpActions200ResponseCodec: JsonValueCodec[ListFloatingIpActions200Response] = deriveJsonCodec
+  given loadBalancerTargetTypeLabelSelectorCodec: JsonValueCodec[LoadBalancerTargetTypeLabelSelector] = deriveJsonCodec
   given listLoadBalancerTypes200ResponseCodec: JsonValueCodec[ListLoadBalancerTypes200Response] = deriveJsonCodec
   given createPlacementGroupRequestCodec: JsonValueCodec[CreatePlacementGroupRequest] = deriveJsonCodec
   given detachFromNetworkRequestCodec: JsonValueCodec[DetachFromNetworkRequest] = deriveJsonCodec
@@ -153,6 +182,7 @@ object JsonSupport extends AdditionalTypeSerializers:
   given getPricing200ResponseCodec: JsonValueCodec[GetPricing200Response] = deriveJsonCodec
   given addRouteRequestCodec: JsonValueCodec[AddRouteRequest] = deriveJsonCodec
   given updateLoadBalancerServiceCodec: JsonValueCodec[UpdateLoadBalancerService] = deriveJsonCodec
+  given primaryZoneCodec: JsonValueCodec[PrimaryZone] = deriveJsonCodec
   given firewallResponse1Codec: JsonValueCodec[FirewallResponse1] = deriveJsonCodec
   given createLoadBalancerRequestCodec: JsonValueCodec[CreateLoadBalancerRequest] = deriveJsonCodec
   given updateSshKeyRequestCodec: JsonValueCodec[UpdateSshKeyRequest] = deriveJsonCodec
@@ -162,6 +192,7 @@ object JsonSupport extends AdditionalTypeSerializers:
   given deleteServer200ResponseCodec: JsonValueCodec[DeleteServer200Response] = deriveJsonCodec
   given certificateResponseCodec: JsonValueCodec[CertificateResponse] = deriveJsonCodec
   given updateCertificateRequestCodec: JsonValueCodec[UpdateCertificateRequest] = deriveJsonCodec
+  given secondaryZoneCodec: JsonValueCodec[SecondaryZone] = deriveJsonCodec
   given deleteLoadBalancer201ResponseCodec: JsonValueCodec[DeleteLoadBalancer201Response] = deriveJsonCodec
   given createServerResponseCodec: JsonValueCodec[CreateServerResponse] = deriveJsonCodec
   given createCertificateResponseCodec: JsonValueCodec[CreateCertificateResponse] = deriveJsonCodec

@@ -20,6 +20,7 @@ import hcloud.models.UpdateSshKeyRequest
 import hcloud.JsonSupport.{*, given}
 import hcloud.FormStyleFormat
 import hcloud.ParamEncoding
+import hcloud.ParamSerializer
 import hcloud.ApiKeyLocation
 import hcloud.PathStyleFormat
 import hcloud.Helpers.*
@@ -193,7 +194,6 @@ object ListSshKeysEnums:
     case `name:desc`
 
   object Sort:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(

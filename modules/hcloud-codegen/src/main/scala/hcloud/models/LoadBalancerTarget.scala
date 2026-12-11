@@ -11,38 +11,6 @@
  */
 package hcloud.models
 
-import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
-case class LoadBalancerTarget(
-  @named("type") `type`: LoadBalancerTargetEnums.Type,
-  @named("server") server: LoadBalancerTargetServer,
-  /* List of health statuses of the services on this target. Only present for target types \"server\" and \"ip\". */
-  @named("health_status") healthStatus: Seq[LoadBalancerTargetHealthStatusInner],
-  /* Use the private network IP instead of the public IP. Only present for target types \"server\" and \"label_selector\". */
-  @named("use_private_ip") usePrivateIp: Boolean,
-  @named("label_selector") labelSelector: LoadBalancerTargetLabelSelector,
-  /* List of resolved label selector target Servers. */
-  @named("targets") targets: Seq[LoadBalancerTargetTarget],
-  @named("ip") ip: LoadBalancerTargetIP
-)
 
-object LoadBalancerTargetEnums:
-  enum Type:
-    case `server`
-    case `label_selector`
-    case `ip`
-    case `unknown_default_open_api`
-
-  object Type:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given typeCodec: JsonValueCodec[Type] = hcloud.EnumCodec.withUnknownCase(
-      Type.values,
-      Type.`unknown_default_open_api`,
-      "server",
-      "label_selector",
-      "ip",
-      "unknown_default_open_api",
-    )
-end LoadBalancerTargetEnums
+type LoadBalancerTarget = LoadBalancerTargetTypeServer | LoadBalancerTargetTypeLabelSelector | LoadBalancerTargetTypeIP

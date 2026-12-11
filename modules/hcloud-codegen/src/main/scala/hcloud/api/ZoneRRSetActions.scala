@@ -23,6 +23,7 @@ import hcloud.models.UpdateZoneRrsetRecordsRequest
 import hcloud.JsonSupport.{*, given}
 import hcloud.FormStyleFormat
 import hcloud.ParamEncoding
+import hcloud.ParamSerializer
 import hcloud.ApiKeyLocation
 import hcloud.PathStyleFormat
 import hcloud.Helpers.*
@@ -257,7 +258,6 @@ object AddZoneRrsetRecordsEnums:
     case `TXT`
 
   object RrType:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
@@ -301,7 +301,6 @@ object ChangeZoneRrsetProtectionEnums:
     case `TXT`
 
   object RrType:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
@@ -345,7 +344,6 @@ object ChangeZoneRrsetTtlEnums:
     case `TXT`
 
   object RrType:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
@@ -389,7 +387,6 @@ object RemoveZoneRrsetRecordsEnums:
     case `TXT`
 
   object RrType:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
@@ -433,7 +430,6 @@ object SetZoneRrsetRecordsEnums:
     case `TXT`
 
   object RrType:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
@@ -477,7 +473,6 @@ object UpdateZoneRrsetRecordsEnums:
     case `TXT`
 
   object RrType:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
     given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
