@@ -126,11 +126,10 @@ import hcloud.models.ActionResponse
 import hcloud.models.ClientErrorResponse
 import hcloud.models.ServerErrorResponse
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormStyleFormat
 import hcloud.ParamEncoding
 import hcloud.ParamSerializer
 import hcloud.ApiKeyLocation
-import hcloud.PathStyleFormat
+import hcloud.ParamStyle
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -174,7 +173,7 @@ case class Actions[Auth <: hcloud.Authorization] private (baseUrl: String, authC
   def getAction(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "actions", idPathParam)
 
@@ -203,7 +202,7 @@ case class Actions[Auth <: hcloud.Authorization] private (baseUrl: String, authC
     val requestURL =
       ParamEncoding
         .url(baseUrl, "actions")
-        .addQuerySegments(ParamEncoding.query("id", id, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("id", id, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)

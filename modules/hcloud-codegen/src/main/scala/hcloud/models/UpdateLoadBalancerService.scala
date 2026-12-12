@@ -127,7 +127,7 @@ case class UpdateLoadBalancerService(
     /* Port the Load Balancer listens on. */
     @named("listen_port") listenPort: Int,
     /* Protocol of the Load Balancer. */
-    @named("protocol") protocol: Option[UpdateLoadBalancerServiceEnums.Protocol] = scala.None,
+    @named("protocol") protocol: Option[UpdateLoadBalancerService.Protocol] = scala.None,
     /* Port the Load Balancer will balance to. */
     @named("destination_port") destinationPort: Option[Int] = scala.None,
     /* Is Proxyprotocol enabled or not. */
@@ -136,7 +136,7 @@ case class UpdateLoadBalancerService(
     @named("http") http: Option[LoadBalancerServiceHTTP1] = scala.None
 )
 
-object UpdateLoadBalancerServiceEnums:
+object UpdateLoadBalancerService:
   enum Protocol:
     case `tcp`
     case `http`
@@ -155,4 +155,4 @@ object UpdateLoadBalancerServiceEnums:
       "https",
       "unknown_default_open_api"
     )
-end UpdateLoadBalancerServiceEnums
+end UpdateLoadBalancerService

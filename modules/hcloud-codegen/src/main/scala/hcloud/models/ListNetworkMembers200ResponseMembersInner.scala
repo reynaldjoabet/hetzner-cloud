@@ -125,20 +125,20 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class ListNetworkMembers200ResponseMembersInner(
     /* Type of the resource attached to the [Network](#tag/networks).  */
-    @named("type") `type`: ListNetworkMembers200ResponseMembersInnerEnums.Type,
+    @named("type") `type`: ListNetworkMembers200ResponseMembersInner.Type,
     /* ID of the attached resource. */
     @named("id") id: Long,
     /* IP address of the resource within the [Network](#tag/networks). */
     @named("ip") ip: String,
     /* Status of the resource within the [Network](#tag/networks).  */
-    @named("status") status: ListNetworkMembers200ResponseMembersInnerEnums.Status,
+    @named("status") status: ListNetworkMembers200ResponseMembersInner.Status,
     /* Additional IP addresses of the resource within the [Network](#tag/networks). */
     @named("alias_ips") aliasIps: Seq[String],
     /* IP range of the subnet the resource is attached to.  Uses CIDR notation.  */
     @named("subnet") subnet: String
 )
 
-object ListNetworkMembers200ResponseMembersInnerEnums:
+object ListNetworkMembers200ResponseMembersInner:
   enum Type:
     case `server`
     case `load_balancer`
@@ -177,4 +177,4 @@ object ListNetworkMembers200ResponseMembersInnerEnums:
       "error",
       "unknown_default_open_api"
     )
-end ListNetworkMembers200ResponseMembersInnerEnums
+end ListNetworkMembers200ResponseMembersInner

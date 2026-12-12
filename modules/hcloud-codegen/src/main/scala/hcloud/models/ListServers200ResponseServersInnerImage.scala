@@ -130,9 +130,9 @@ case class ListServers200ResponseServersInnerImage(
     /* ID of the [Image](#tag/images). */
     @named("id") id: Long,
     /* Type of the Image. */
-    @named("type") `type`: ListServers200ResponseServersInnerImageEnums.Type,
+    @named("type") `type`: ListServers200ResponseServersInnerImage.Type,
     /* Status of the Image. */
-    @named("status") status: ListServers200ResponseServersInnerImageEnums.Status,
+    @named("status") status: ListServers200ResponseServersInnerImage.Status,
     /* Unique identifier of the Image. This value is only set for system Images. */
     @named("name") name: Option[String],
     /* Description of the Image. */
@@ -147,7 +147,7 @@ case class ListServers200ResponseServersInnerImage(
     /* ID of Server the Image is bound to. Only set for Images of type `backup`. */
     @named("bound_to") boundTo: Option[Long],
     /* Flavor of operating system contained in the Image. */
-    @named("os_flavor") osFlavor: ListServers200ResponseServersInnerImageEnums.OsFlavor,
+    @named("os_flavor") osFlavor: ListServers200ResponseServersInnerImage.OsFlavor,
     /* Operating system version. */
     @named("os_version") osVersion: Option[String],
     @named("protection") protection: ListFloatingIps200ResponseFloatingIpsInnerProtection,
@@ -157,12 +157,12 @@ case class ListServers200ResponseServersInnerImage(
     /* User-defined labels (`key/value` pairs) for the Resource. For more information, see \"[Labels](#description/labels)\".  */
     @named("labels") labels: Map[String, String],
     /* CPU architecture compatible with the Image.  */
-    @named("architecture") architecture: ListServers200ResponseServersInnerImageEnums.Architecture,
+    @named("architecture") architecture: ListServers200ResponseServersInnerImage.Architecture,
     /* Indicates that rapid deploy of the Image is available. */
     @named("rapid_deploy") rapidDeploy: Option[Boolean] = scala.None
 )
 
-object ListServers200ResponseServersInnerImageEnums:
+object ListServers200ResponseServersInnerImage:
   enum Type:
     case `system`
     case `app`
@@ -245,4 +245,4 @@ object ListServers200ResponseServersInnerImageEnums:
       "arm",
       "unknown_default_open_api"
     )
-end ListServers200ResponseServersInnerImageEnums
+end ListServers200ResponseServersInnerImage

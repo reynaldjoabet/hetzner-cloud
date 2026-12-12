@@ -125,12 +125,12 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class PrimaryIPActionsAssignRequest(
     /* Type of resource assigning the Primary IP to. */
-    @named("assignee_type") assigneeType: PrimaryIPActionsAssignRequestEnums.AssigneeType,
+    @named("assignee_type") assigneeType: PrimaryIPActionsAssignRequest.AssigneeType,
     /* ID of a resource of type `assignee_type`. */
     @named("assignee_id") assigneeId: Long
 )
 
-object PrimaryIPActionsAssignRequestEnums:
+object PrimaryIPActionsAssignRequest:
   enum AssigneeType:
     case `server`
     case `unknown_default_open_api`
@@ -145,4 +145,4 @@ object PrimaryIPActionsAssignRequestEnums:
       "server",
       "unknown_default_open_api"
     )
-end PrimaryIPActionsAssignRequestEnums
+end PrimaryIPActionsAssignRequest

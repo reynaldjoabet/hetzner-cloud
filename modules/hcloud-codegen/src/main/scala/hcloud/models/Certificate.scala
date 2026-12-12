@@ -146,11 +146,11 @@ case class Certificate(
     /* Resources currently using the Certificate. */
     @named("used_by") usedBy: Seq[CertificateUsedByInner],
     /* Type of the Certificate. */
-    @named("type") `type`: Option[CertificateEnums.Type] = scala.None,
+    @named("type") `type`: Option[Certificate.Type] = scala.None,
     @named("status") status: Option[CertificateStatus] = scala.None
 )
 
-object CertificateEnums:
+object Certificate:
   enum Type:
     case `uploaded`
     case `managed`
@@ -167,4 +167,4 @@ object CertificateEnums:
       "managed",
       "unknown_default_open_api"
     )
-end CertificateEnums
+end Certificate

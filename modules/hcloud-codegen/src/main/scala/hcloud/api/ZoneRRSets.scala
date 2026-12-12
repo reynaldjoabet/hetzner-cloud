@@ -130,11 +130,10 @@ import hcloud.models.ListZoneRrsets200Response
 import hcloud.models.ServerErrorResponse
 import hcloud.models.UpdateZoneRrsetRequest
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormStyleFormat
 import hcloud.ParamEncoding
 import hcloud.ParamSerializer
 import hcloud.ApiKeyLocation
-import hcloud.PathStyleFormat
+import hcloud.ParamStyle
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -181,7 +180,7 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
   def createZoneRrset(idOrName: String, createZoneRequestRrsetsInner: CreateZoneRequestRrsetsInner)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], CreateZoneRrset201Response]] =
-    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "rrsets")
 
@@ -209,9 +208,9 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
   def deleteZoneRrset(idOrName: String, rrName: String, rrType: DeleteZoneRrsetEnums.RrType)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
-    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, PathStyleFormat.SIMPLE, false)
-    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
+    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, ParamStyle.SIMPLE, false)
+    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "rrsets", rrNamePathParam, rrTypePathParam)
 
@@ -237,9 +236,9 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
   def getZoneRrset(idOrName: String, rrName: String, rrType: GetZoneRrsetEnums.RrType)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], GetZoneRrset200Response]] =
-    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
-    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, PathStyleFormat.SIMPLE, false)
-    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
+    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, ParamStyle.SIMPLE, false)
+    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "rrsets", rrNamePathParam, rrTypePathParam)
 
@@ -289,16 +288,16 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
   )(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ListZoneRrsets200Response]] =
-    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding
         .url(baseUrl, "zones", idOrNamePathParam, "rrsets")
-        .addQuerySegments(ParamEncoding.query("name", name, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("type", `type`, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("type", `type`, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -328,9 +327,9 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
   )(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], GetZoneRrset200Response]] =
-    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
-    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, PathStyleFormat.SIMPLE, false)
-    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
+    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, ParamStyle.SIMPLE, false)
+    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "rrsets", rrNamePathParam, rrTypePathParam)
 

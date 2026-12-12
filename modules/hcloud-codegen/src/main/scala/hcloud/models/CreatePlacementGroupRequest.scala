@@ -127,12 +127,12 @@ case class CreatePlacementGroupRequest(
     /* Name of the Placement Group. */
     @named("name") name: String,
     /* Define the Placement Group Type. */
-    @named("type") `type`: CreatePlacementGroupRequestEnums.Type,
+    @named("type") `type`: CreatePlacementGroupRequest.Type,
     /* User-defined labels (`key/value` pairs) for the Resource. For more information, see \"[Labels](#description/labels)\".  */
     @named("labels") labels: Option[Map[String, String]] = scala.None
 )
 
-object CreatePlacementGroupRequestEnums:
+object CreatePlacementGroupRequest:
   enum Type:
     case `spread`
     case `unknown_default_open_api`
@@ -147,4 +147,4 @@ object CreatePlacementGroupRequestEnums:
       "spread",
       "unknown_default_open_api"
     )
-end CreatePlacementGroupRequestEnums
+end CreatePlacementGroupRequest

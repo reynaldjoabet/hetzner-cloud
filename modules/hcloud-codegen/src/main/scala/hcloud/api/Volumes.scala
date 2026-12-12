@@ -129,11 +129,10 @@ import hcloud.models.ListVolumes200Response
 import hcloud.models.ServerErrorResponse
 import hcloud.models.UpdateVolumeRequest
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormStyleFormat
 import hcloud.ParamEncoding
 import hcloud.ParamSerializer
 import hcloud.ApiKeyLocation
-import hcloud.PathStyleFormat
+import hcloud.ParamStyle
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -209,7 +208,7 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
   def deleteVolume(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], Unit]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "volumes", idPathParam)
 
@@ -231,7 +230,7 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
   def getVolume(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], GetVolume200Response]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "volumes", idPathParam)
 
@@ -278,12 +277,12 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
     val requestURL =
       ParamEncoding
         .url(baseUrl, "volumes")
-        .addQuerySegments(ParamEncoding.query("status", status, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("name", name, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -304,7 +303,7 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
   def updateVolume(id: Long, updateVolumeRequest: UpdateVolumeRequest)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], GetVolume200Response]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "volumes", idPathParam)
 

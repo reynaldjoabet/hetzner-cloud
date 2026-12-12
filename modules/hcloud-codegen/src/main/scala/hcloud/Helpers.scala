@@ -133,18 +133,28 @@ enum ApiKeyLocation:
   case QUERY
   case NOAPIKEY
 
-/** The styles of query parameters and form fields, with the name the OpenAPI spec gives each. */
-enum FormStyleFormat(val specName: String):
-  case FORM extends FormStyleFormat("form")
-  case SPACEDELIMITED extends FormStyleFormat("spaceDelimited")
-  case PIPEDELIMITED extends FormStyleFormat("pipeDelimited")
-  case DEEPOBJECT extends FormStyleFormat("deepObject")
+/** The `style` of a parameter, or of a form or multipart field (OpenAPI 3.1, Style Values), with the name the spec
+  * gives it. Which styles a location allows is checked when the client is compiled, and again by ParamSerializer for a
+  * call written by hand.
+  */
+enum ParamStyle(val specName: String):
+  case MATRIX extends ParamStyle("matrix")
+  case LABEL extends ParamStyle("label")
+  case FORM extends ParamStyle("form")
+  case SIMPLE extends ParamStyle("simple")
+  case SPACEDELIMITED extends ParamStyle("spaceDelimited")
+  case PIPEDELIMITED extends ParamStyle("pipeDelimited")
+  case DEEPOBJECT extends ParamStyle("deepObject")
 
-/** The styles of path parameters. */
-enum PathStyleFormat(val specName: String):
-  case SIMPLE extends PathStyleFormat("simple")
-  case LABEL extends PathStyleFormat("label")
-  case MATRIX extends PathStyleFormat("matrix")
+object ParamStyle:
+  /** The styles of a path parameter. */
+  val inPath: Seq[ParamStyle] = Seq(MATRIX, LABEL, SIMPLE)
+
+  /** The styles of a query parameter. */
+  val inQuery: Seq[ParamStyle] = Seq(FORM, SPACEDELIMITED, PIPEDELIMITED, DEEPOBJECT)
+
+  /** The styles of a form or multipart field: a query's (OpenAPI 3.1, Encoding Object). */
+  val inFormField: Seq[ParamStyle] = inQuery
 
 object Helpers:
   extension (request: sttp.client4.Request[?])
@@ -175,7 +185,7 @@ object Helpers:
             case ApiKeyLocation.QUERY =>
               request.copy(uri =
                 request.uri.addQuerySegments(
-                  ParamSerializer.query(keyParamName, ParamValue.Scalar(apiKey), FormStyleFormat.FORM, true)
+                  ParamSerializer.query(keyParamName, ParamValue.Scalar(apiKey), ParamStyle.FORM, true)
                 )
               )
             case ApiKeyLocation.NOAPIKEY =>

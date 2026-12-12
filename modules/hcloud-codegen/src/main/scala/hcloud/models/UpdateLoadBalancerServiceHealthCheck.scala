@@ -127,7 +127,7 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
   */
 case class UpdateLoadBalancerServiceHealthCheck(
     /* Type of the health check. */
-    @named("protocol") protocol: Option[UpdateLoadBalancerServiceHealthCheckEnums.Protocol] = scala.None,
+    @named("protocol") protocol: Option[UpdateLoadBalancerServiceHealthCheck.Protocol] = scala.None,
     /* Port the health check will be performed on. */
     @named("port") port: Option[Int] = scala.None,
     /* Time interval in seconds health checks are performed. */
@@ -139,7 +139,7 @@ case class UpdateLoadBalancerServiceHealthCheck(
     @named("http") http: Option[LoadBalancerServiceHealthCheck1Http] = scala.None
 )
 
-object UpdateLoadBalancerServiceHealthCheckEnums:
+object UpdateLoadBalancerServiceHealthCheck:
   enum Protocol:
     case `tcp`
     case `http`
@@ -156,4 +156,4 @@ object UpdateLoadBalancerServiceHealthCheckEnums:
       "http",
       "unknown_default_open_api"
     )
-end UpdateLoadBalancerServiceHealthCheckEnums
+end UpdateLoadBalancerServiceHealthCheck

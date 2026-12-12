@@ -3,7 +3,7 @@ package clients
 import cats.effect.IO
 import configs.ActionPollConfig
 import hcloud.models.Action
-import hcloud.models.ActionEnums
+import hcloud.models.Action
 import support.CanEqualInstances.given
 
 import scala.concurrent.duration.FiniteDuration
@@ -28,15 +28,15 @@ object ActionPoller {
           case Left(err)     => IO.pure(Left(err))
           case Right(action) =>
             action.status match {
-              case ActionEnums.Status.success =>
+              case Action.Status.success =>
                 IO.pure(Right(action))
-              case ActionEnums.Status.error =>
+              case Action.Status.error =>
                 val code = action.error.map(_.code).getOrElse("unknown")
                 val message = action.error.map(_.message).getOrElse("Action failed")
                 IO.pure(Left(HetznerError.ActionFailed(actionId, code, message)))
               // A status the spec does not list (decoded as unknown_default_open_api) is most
               // likely a new in-progress state: keep polling; the timeout still bounds it.
-              case ActionEnums.Status.running | ActionEnums.Status.unknown_default_open_api =>
+              case Action.Status.running | Action.Status.unknown_default_open_api =>
                 IO.monotonic.flatMap { now =>
                   if ((now - start) >= config.timeout) {
                     IO.pure(

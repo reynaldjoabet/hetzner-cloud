@@ -139,11 +139,11 @@ case class ListServerTypes200ResponseServerTypesInner(
     /* Price per [Location](#tag/locations). */
     @named("prices") prices: Seq[ListLoadBalancerTypes200ResponseLoadBalancerTypesInnerPricesInner],
     /* Type of Server boot drive. Local has higher speed. Network has better availability. */
-    @named("storage_type") storageType: ListServerTypes200ResponseServerTypesInnerEnums.StorageType,
+    @named("storage_type") storageType: ListServerTypes200ResponseServerTypesInner.StorageType,
     /* Type of cpu. */
-    @named("cpu_type") cpuType: ListServerTypes200ResponseServerTypesInnerEnums.CpuType,
+    @named("cpu_type") cpuType: ListServerTypes200ResponseServerTypesInner.CpuType,
     /* CPU architecture of the Server Type.  */
-    @named("architecture") architecture: ListServerTypes200ResponseServerTypesInnerEnums.Architecture,
+    @named("architecture") architecture: ListServerTypes200ResponseServerTypesInner.Architecture,
     /* Supported [Location](#tag/locations) and per [Location](#tag/locations) details for the [Server Type](#tag/server-types).  A [Server Type](#tag/server-types) is:  - only supported in the [Location](#tag/locations) that are listed.  - deprecated in the [Location](#tag/locations) when the `deprecation` property is set.  - permanently unavailable in the [Location](#tag/locations) when the `deprecation.unavailable_after` date is in the past.  - temporarily unavailable in the [Location](#tag/locations) when the `deprecation.available` is false.  */
     @named("locations") locations: Seq[ListServerTypes200ResponseServerTypesInnerLocationsInner],
     /* Category of Server Type. */
@@ -151,7 +151,7 @@ case class ListServerTypes200ResponseServerTypesInner(
     @named("deprecation") deprecation: Option[DeprecationInfo1] = scala.None
 )
 
-object ListServerTypes200ResponseServerTypesInnerEnums:
+object ListServerTypes200ResponseServerTypesInner:
   enum StorageType:
     case `local`
     case `network`
@@ -200,4 +200,4 @@ object ListServerTypes200ResponseServerTypesInnerEnums:
       "arm",
       "unknown_default_open_api"
     )
-end ListServerTypes200ResponseServerTypesInnerEnums
+end ListServerTypes200ResponseServerTypesInner

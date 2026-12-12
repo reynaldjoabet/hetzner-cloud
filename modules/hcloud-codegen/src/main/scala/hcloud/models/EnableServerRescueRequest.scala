@@ -125,12 +125,12 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class EnableServerRescueRequest(
     /* Type of rescue system to boot. */
-    @named("type") `type`: Option[EnableServerRescueRequestEnums.Type] = scala.None,
+    @named("type") `type`: Option[EnableServerRescueRequest.Type] = scala.None,
     /* Array of SSH key IDs which should be injected into the rescue system. */
     @named("ssh_keys") sshKeys: Option[Seq[Long]] = scala.None
 )
 
-object EnableServerRescueRequestEnums:
+object EnableServerRescueRequest:
   enum Type:
     case `linux64`
     case `unknown_default_open_api`
@@ -145,4 +145,4 @@ object EnableServerRescueRequestEnums:
       "linux64",
       "unknown_default_open_api"
     )
-end EnableServerRescueRequestEnums
+end EnableServerRescueRequest

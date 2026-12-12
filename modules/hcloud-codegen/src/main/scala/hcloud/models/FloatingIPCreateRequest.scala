@@ -125,7 +125,7 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class FloatingIPCreateRequest(
     /* The Floating IP type. */
-    @named("type") `type`: FloatingIPCreateRequestEnums.Type,
+    @named("type") `type`: FloatingIPCreateRequest.Type,
     /* [Server](#tag/servers) the [Floating IP](#tag/floating-ips) is assigned to.  `null` if not assigned.  */
     @named("server") server: Option[Long] = scala.None,
     @named("home_location") homeLocation: Option[String | Long] = scala.None,
@@ -137,7 +137,7 @@ case class FloatingIPCreateRequest(
     @named("labels") labels: Option[Map[String, String]] = scala.None
 )
 
-object FloatingIPCreateRequestEnums:
+object FloatingIPCreateRequest:
   enum Type:
     case `ipv4`
     case `ipv6`
@@ -154,4 +154,4 @@ object FloatingIPCreateRequestEnums:
       "ipv6",
       "unknown_default_open_api"
     )
-end FloatingIPCreateRequestEnums
+end FloatingIPCreateRequest

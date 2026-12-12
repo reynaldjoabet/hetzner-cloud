@@ -127,12 +127,12 @@ case class UpdateImageRequest(
     /* New description of Image. */
     @named("description") description: Option[String] = scala.None,
     /* Destination Image type to convert to. */
-    @named("type") `type`: Option[UpdateImageRequestEnums.Type] = scala.None,
+    @named("type") `type`: Option[UpdateImageRequest.Type] = scala.None,
     /* User-defined labels (`key/value` pairs) for the Resource.  Note that the set of [Labels](#description/labels) provided in the request will overwrite the existing one.  For more information, see \"[Labels](#description/labels)\".  */
     @named("labels") labels: Option[Map[String, String]] = scala.None
 )
 
-object UpdateImageRequestEnums:
+object UpdateImageRequest:
   enum Type:
     case `snapshot`
     case `unknown_default_open_api`
@@ -147,4 +147,4 @@ object UpdateImageRequestEnums:
       "snapshot",
       "unknown_default_open_api"
     )
-end UpdateImageRequestEnums
+end UpdateImageRequest

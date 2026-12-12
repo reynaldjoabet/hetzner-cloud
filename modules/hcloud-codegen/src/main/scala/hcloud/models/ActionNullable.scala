@@ -130,7 +130,7 @@ case class ActionNullable(
     /* Command executed in the Action. */
     @named("command") command: String,
     /* Status of the Action. */
-    @named("status") status: ActionNullableEnums.Status,
+    @named("status") status: ActionNullable.Status,
     /* Point in time when the Action was started (in [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) format). */
     @named("started") started: OffsetDateTime,
     /* Point in time when the Action was finished (in [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) format). Only set if the Action is finished otherwise null. */
@@ -142,7 +142,7 @@ case class ActionNullable(
     @named("error") error: Option[ActionError]
 )
 
-object ActionNullableEnums:
+object ActionNullable:
   enum Status:
     case `running`
     case `success`
@@ -161,4 +161,4 @@ object ActionNullableEnums:
       "error",
       "unknown_default_open_api"
     )
-end ActionNullableEnums
+end ActionNullable

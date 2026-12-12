@@ -130,7 +130,7 @@ case class Action(
     /* Command executed in the Action. */
     @named("command") command: String,
     /* Status of the Action. */
-    @named("status") status: ActionEnums.Status,
+    @named("status") status: Action.Status,
     /* Point in time when the Action was started (in [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) format). */
     @named("started") started: OffsetDateTime,
     /* Point in time when the Action was finished (in [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) format). Only set if the Action is finished otherwise null. */
@@ -142,7 +142,7 @@ case class Action(
     @named("error") error: Option[ActionError]
 )
 
-object ActionEnums:
+object Action:
   enum Status:
     case `running`
     case `success`
@@ -161,4 +161,4 @@ object ActionEnums:
       "error",
       "unknown_default_open_api"
     )
-end ActionEnums
+end Action

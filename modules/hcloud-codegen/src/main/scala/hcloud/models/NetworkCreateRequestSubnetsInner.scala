@@ -125,7 +125,7 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class NetworkCreateRequestSubnetsInner(
     /* Type of subnet.  */
-    @named("type") `type`: NetworkCreateRequestSubnetsInnerEnums.Type,
+    @named("type") `type`: NetworkCreateRequestSubnetsInner.Type,
     /* Name of the [Network Zone](#tag/network-zones).  The [Location](#tag/locations) contains the `network_zone` property it belongs to.  */
     @named("network_zone") networkZone: String,
     /* IP range of the subnet.  Uses CIDR notation.  Must be a subnet of the parent [Networks](#tag/networks) `ip_range`.  Must not overlap with any other subnets or with any destinations in routes.  Minimum network size is /30. We highly recommend that you pick a larger subnet with a /24 netmask.  */
@@ -134,7 +134,7 @@ case class NetworkCreateRequestSubnetsInner(
     @named("vswitch_id") vswitchId: Option[Long] = scala.None
 )
 
-object NetworkCreateRequestSubnetsInnerEnums:
+object NetworkCreateRequestSubnetsInner:
   enum Type:
     case `cloud`
     case `server`
@@ -153,4 +153,4 @@ object NetworkCreateRequestSubnetsInnerEnums:
       "vswitch",
       "unknown_default_open_api"
     )
-end NetworkCreateRequestSubnetsInnerEnums
+end NetworkCreateRequestSubnetsInner

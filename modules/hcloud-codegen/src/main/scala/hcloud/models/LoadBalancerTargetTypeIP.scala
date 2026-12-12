@@ -124,13 +124,13 @@ package hcloud.models
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class LoadBalancerTargetTypeIP(
-    @named("type") `type`: LoadBalancerTargetTypeIPEnums.Type,
+    @named("type") `type`: LoadBalancerTargetTypeIP.Type,
     @named("ip") ip: LoadBalancerTargetIP,
     /* List of health statuses of the services on this target. Only present for target types \"server\" and \"ip\". */
     @named("health_status") healthStatus: Seq[LoadBalancerTargetHealthStatusInner]
 )
 
-object LoadBalancerTargetTypeIPEnums:
+object LoadBalancerTargetTypeIP:
   enum Type:
     case `ip`
     case `unknown_default_open_api`
@@ -145,4 +145,4 @@ object LoadBalancerTargetTypeIPEnums:
       "ip",
       "unknown_default_open_api"
     )
-end LoadBalancerTargetTypeIPEnums
+end LoadBalancerTargetTypeIP

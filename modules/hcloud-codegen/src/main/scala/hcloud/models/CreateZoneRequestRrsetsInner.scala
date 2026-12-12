@@ -127,7 +127,7 @@ case class CreateZoneRequestRrsetsInner(
     /* Name of the [RRSet](#tag/zone-rrsets).  The name must be in lower case, and must not end with a dot or the [Zone](#tag/zones) name. Names containing non-ASCII characters must be transcribed to [Punycode](https://wikipedia.org/wiki/Punycode) representation with ACE prefix, e.g. `xn--4bi` (✉️).  For the [Zone](#tag/zones) apex, use `@`.  */
     @named("name") name: String,
     /* Type of the [RRSet](#tag/zone-rrsets).  */
-    @named("type") `type`: CreateZoneRequestRrsetsInnerEnums.Type,
+    @named("type") `type`: CreateZoneRequestRrsetsInner.Type,
     /* Records of the [RRSet](#tag/zone-rrsets).  Must not be empty and must only contain distinct record values. The order of records returned in responses is not guaranteed to be consistent.  */
     @named("records") records: Seq[Record],
     /* Time To Live (TTL) of the [RRSet](#tag/zone-rrsets).  Must be in between 60s and 2147483647s.  If not set, the [Zone's](#tag/zones) Default TTL is used.  */
@@ -136,7 +136,7 @@ case class CreateZoneRequestRrsetsInner(
     @named("labels") labels: Option[Map[String, String]] = scala.None
 )
 
-object CreateZoneRequestRrsetsInnerEnums:
+object CreateZoneRequestRrsetsInner:
   enum Type:
     case `A`
     case `AAAA`
@@ -181,4 +181,4 @@ object CreateZoneRequestRrsetsInnerEnums:
       "TXT",
       "unknown_default_open_api"
     )
-end CreateZoneRequestRrsetsInnerEnums
+end CreateZoneRequestRrsetsInner

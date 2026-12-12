@@ -124,7 +124,7 @@ package hcloud.models
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class LoadBalancerTargetTypeLabelSelector(
-    @named("type") `type`: LoadBalancerTargetTypeLabelSelectorEnums.Type,
+    @named("type") `type`: LoadBalancerTargetTypeLabelSelector.Type,
     @named("label_selector") labelSelector: LoadBalancerTargetLabelSelector,
     /* List of resolved label selector target Servers. */
     @named("targets") targets: Seq[LoadBalancerTargetTarget],
@@ -132,7 +132,7 @@ case class LoadBalancerTargetTypeLabelSelector(
     @named("use_private_ip") usePrivateIp: Boolean
 )
 
-object LoadBalancerTargetTypeLabelSelectorEnums:
+object LoadBalancerTargetTypeLabelSelector:
   enum Type:
     case `label_selector`
     case `unknown_default_open_api`
@@ -147,4 +147,4 @@ object LoadBalancerTargetTypeLabelSelectorEnums:
       "label_selector",
       "unknown_default_open_api"
     )
-end LoadBalancerTargetTypeLabelSelectorEnums
+end LoadBalancerTargetTypeLabelSelector

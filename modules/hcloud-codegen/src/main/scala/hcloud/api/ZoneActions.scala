@@ -130,11 +130,10 @@ import hcloud.models.ClientErrorResponse
 import hcloud.models.ImportZoneZonefileRequest
 import hcloud.models.ServerErrorResponse
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormStyleFormat
 import hcloud.ParamEncoding
 import hcloud.ParamSerializer
 import hcloud.ApiKeyLocation
-import hcloud.PathStyleFormat
+import hcloud.ParamStyle
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -184,7 +183,7 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
   )(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "actions", "change_primary_nameservers")
 
@@ -209,7 +208,7 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
   def changeZoneProtection(idOrName: String, changeZoneProtectionRequest: ChangeZoneProtectionRequest)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "actions", "change_protection")
 
@@ -237,7 +236,7 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
   def changeZoneTtl(idOrName: String, changeZoneTtlRequest: ChangeZoneTtlRequest)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "actions", "change_ttl")
 
@@ -265,8 +264,8 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
   def getZoneAction(idOrName: String, actionId: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
-    val actionIdPathParam = ParamEncoding.path("action_id", actionId, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
+    val actionIdPathParam = ParamEncoding.path("action_id", actionId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "actions", actionIdPathParam)
 
@@ -288,7 +287,7 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
   def getZonesAction(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "zones", "actions", idPathParam)
 
@@ -315,7 +314,7 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
   def importZoneZonefile(idOrName: String, importZoneZonefileRequest: ImportZoneZonefileRequest)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "actions", "import_zonefile")
 
@@ -357,14 +356,14 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
   )(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
-    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding
         .url(baseUrl, "zones", idOrNamePathParam, "actions")
-        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("status", status, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -405,11 +404,11 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
     val requestURL =
       ParamEncoding
         .url(baseUrl, "zones", "actions")
-        .addQuerySegments(ParamEncoding.query("id", id, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("status", status, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("id", id, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)

@@ -129,7 +129,7 @@ case class RRSet(
     /* Name of the [RRSet](#tag/zone-rrsets).  The name must be in lower case, and must not end with a dot or the [Zone](#tag/zones) name. Names containing non-ASCII characters must be transcribed to [Punycode](https://wikipedia.org/wiki/Punycode) representation with ACE prefix, e.g. `xn--4bi` (✉️).  For the [Zone](#tag/zones) apex, use `@`.  */
     @named("name") name: String,
     /* Type of the [RRSet](#tag/zone-rrsets).  */
-    @named("type") `type`: RRSetEnums.Type,
+    @named("type") `type`: RRSet.Type,
     /* Time To Live (TTL) of the [RRSet](#tag/zone-rrsets).  Must be in between 60s and 2147483647s.  If not set, the [Zone's](#tag/zones) Default TTL is used.  */
     @named("ttl") ttl: Option[Int],
     /* User-defined labels (`key/value` pairs) for the Resource. For more information, see \"[Labels](#description/labels)\".  */
@@ -141,7 +141,7 @@ case class RRSet(
     @named("zone") zone: Long
 )
 
-object RRSetEnums:
+object RRSet:
   enum Type:
     case `A`
     case `AAAA`
@@ -186,4 +186,4 @@ object RRSetEnums:
       "TXT",
       "unknown_default_open_api"
     )
-end RRSetEnums
+end RRSet

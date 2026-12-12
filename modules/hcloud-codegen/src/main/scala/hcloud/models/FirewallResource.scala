@@ -125,12 +125,12 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class FirewallResource(
     /* Type of the resource. */
-    @named("type") `type`: FirewallResourceEnums.Type,
+    @named("type") `type`: FirewallResource.Type,
     @named("server") server: Option[FirewallResourceServer] = scala.None,
     @named("label_selector") labelSelector: Option[FirewallResponseAppliedToInnerLabelSelector] = scala.None
 )
 
-object FirewallResourceEnums:
+object FirewallResource:
   enum Type:
     case `server`
     case `label_selector`
@@ -147,4 +147,4 @@ object FirewallResourceEnums:
       "label_selector",
       "unknown_default_open_api"
     )
-end FirewallResourceEnums
+end FirewallResource

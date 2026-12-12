@@ -130,7 +130,7 @@ case class ListServers200ResponseServersInner(
     /* Name of the Server (must be unique per Project and a valid hostname as per RFC 1123). */
     @named("name") name: String,
     /* Status of the Server. */
-    @named("status") status: ListServers200ResponseServersInnerEnums.Status,
+    @named("status") status: ListServers200ResponseServersInner.Status,
     /* Point in time when the Resource was created (in [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) format). */
     @named("created") created: OffsetDateTime,
     @named("public_net") publicNet: ListServers200ResponseServersInnerPublicNet,
@@ -164,7 +164,7 @@ case class ListServers200ResponseServersInner(
     @named("placement_group") placementGroup: Option[PlacementGroupNullable] = scala.None
 )
 
-object ListServers200ResponseServersInnerEnums:
+object ListServers200ResponseServersInner:
   enum Status:
     case `running`
     case `initializing`
@@ -195,4 +195,4 @@ object ListServers200ResponseServersInnerEnums:
       "unknown",
       "unknown_default_open_api"
     )
-end ListServers200ResponseServersInnerEnums
+end ListServers200ResponseServersInner

@@ -125,7 +125,7 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class AddLoadBalancerServiceRequest(
     /* Protocol of the Load Balancer. */
-    @named("protocol") protocol: AddLoadBalancerServiceRequestEnums.Protocol,
+    @named("protocol") protocol: AddLoadBalancerServiceRequest.Protocol,
     /* Port the Load Balancer listens on. */
     @named("listen_port") listenPort: Int,
     /* Port the Load Balancer will balance to. */
@@ -136,7 +136,7 @@ case class AddLoadBalancerServiceRequest(
     @named("http") http: Option[LoadBalancerServiceHTTP] = scala.None
 )
 
-object AddLoadBalancerServiceRequestEnums:
+object AddLoadBalancerServiceRequest:
   enum Protocol:
     case `tcp`
     case `http`
@@ -155,4 +155,4 @@ object AddLoadBalancerServiceRequestEnums:
       "https",
       "unknown_default_open_api"
     )
-end AddLoadBalancerServiceRequestEnums
+end AddLoadBalancerServiceRequest

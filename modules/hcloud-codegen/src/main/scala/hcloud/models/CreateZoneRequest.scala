@@ -127,7 +127,7 @@ case class CreateZoneRequest(
     /* Name of the [Zone](#tag/zones).  All names with [well-known public suffixes](https://publicsuffix.org/) (e.g. `.de`, `.com`, `.co.uk`) are supported. Subdomains are not supported.  The name must be in lower case and must not end with a dot. [Internationalized domain names](https://en.wikipedia.org/wiki/Internationalized_domain_name) must be transcribed to [Punycode](https://wikipedia.org/wiki/Punycode) representation with ACE prefix, e.g. `xn--mnchen-3ya.de` (`münchen.de`).  */
     @named("name") name: String,
     /* Mode of the [Zone](#tag/zones).  For more information, see [Zone Modes](#tag/zones/zone-modes).  */
-    @named("mode") mode: CreateZoneRequestEnums.Mode,
+    @named("mode") mode: CreateZoneRequest.Mode,
     /* Default Time To Live (TTL) of the [Zone](#tag/zones).  Must be in between 60s and 2147483647s.  This TTL is used for [RRSets](#tag/zone-rrsets) that do not explicitly define a TTL.  */
     @named("ttl") ttl: Option[Int] = scala.None,
     /* User-defined labels (`key/value` pairs) for the Resource. For more information, see \"[Labels](#description/labels)\".  */
@@ -140,7 +140,7 @@ case class CreateZoneRequest(
     @named("zonefile") zonefile: Option[String] = scala.None
 )
 
-object CreateZoneRequestEnums:
+object CreateZoneRequest:
   enum Mode:
     case `primary`
     case `secondary`
@@ -157,4 +157,4 @@ object CreateZoneRequestEnums:
       "secondary",
       "unknown_default_open_api"
     )
-end CreateZoneRequestEnums
+end CreateZoneRequest

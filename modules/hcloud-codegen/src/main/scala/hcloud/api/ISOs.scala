@@ -126,11 +126,10 @@ import hcloud.models.GetIso200Response
 import hcloud.models.ListIsos200Response
 import hcloud.models.ServerErrorResponse
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormStyleFormat
 import hcloud.ParamEncoding
 import hcloud.ParamSerializer
 import hcloud.ApiKeyLocation
-import hcloud.PathStyleFormat
+import hcloud.ParamStyle
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -174,7 +173,7 @@ case class ISOs[Auth <: hcloud.Authorization] private (baseUrl: String, authConf
   def getIso(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], GetIso200Response]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "isos", idPathParam)
 
@@ -220,14 +219,14 @@ case class ISOs[Auth <: hcloud.Authorization] private (baseUrl: String, authConf
     val requestURL =
       ParamEncoding
         .url(baseUrl, "isos")
-        .addQuerySegments(ParamEncoding.query("name", name, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("architecture", architecture, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("architecture", architecture, ParamStyle.FORM, true))
         .addQuerySegments(
-          ParamEncoding.query("include_architecture_wildcard", includeArchitectureWildcard, FormStyleFormat.FORM, true)
+          ParamEncoding.query("include_architecture_wildcard", includeArchitectureWildcard, ParamStyle.FORM, true)
         )
-        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)

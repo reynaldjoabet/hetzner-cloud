@@ -127,10 +127,10 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
   */
 case class LoadBalancerAlgorithm(
     /* Type of the algorithm. */
-    @named("type") `type`: LoadBalancerAlgorithmEnums.Type
+    @named("type") `type`: LoadBalancerAlgorithm.Type
 )
 
-object LoadBalancerAlgorithmEnums:
+object LoadBalancerAlgorithm:
   enum Type:
     case `round_robin`
     case `least_connections`
@@ -147,4 +147,4 @@ object LoadBalancerAlgorithmEnums:
       "least_connections",
       "unknown_default_open_api"
     )
-end LoadBalancerAlgorithmEnums
+end LoadBalancerAlgorithm

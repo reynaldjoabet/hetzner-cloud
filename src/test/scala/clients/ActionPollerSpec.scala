@@ -4,7 +4,7 @@ import cats.effect.IO
 import cats.effect.Ref
 import configs.ActionPollConfig
 import hcloud.models.Action
-import hcloud.models.ActionEnums
+import hcloud.models.Action
 import hcloud.models.ActionError
 
 import java.time.OffsetDateTime
@@ -12,7 +12,7 @@ import scala.concurrent.duration.*
 
 class ActionPollerSpec extends munit.CatsEffectSuite {
 
-  private def action(status: ActionEnums.Status, error: Option[ActionError] = None): Action =
+  private def action(status: Action.Status, error: Option[ActionError] = None): Action =
     Action(
       id = 1L,
       command = "test_command",
@@ -29,10 +29,10 @@ class ActionPollerSpec extends munit.CatsEffectSuite {
 
   test("returns immediately once the action reaches success") {
     val getAction: Long => IO[Either[HetznerError, Action]] =
-      _ => IO.pure(Right(action(ActionEnums.Status.success)))
+      _ => IO.pure(Right(action(Action.Status.success)))
 
     ActionPoller.poll(fastConfig)(getAction)(1L).map {
-      case Right(a) => assertEquals(a.status, ActionEnums.Status.success)
+      case Right(a) => assertEquals(a.status, Action.Status.success)
       case Left(e)  => fail(s"expected success, got $e")
     }
   }
@@ -42,12 +42,12 @@ class ActionPollerSpec extends munit.CatsEffectSuite {
       calls <- Ref.of[IO, Int](0)
       getAction: (Long => IO[Either[HetznerError, Action]]) = _ =>
         calls.getAndUpdate(_ + 1).map { n =>
-          if (n < 3) Right(action(ActionEnums.Status.running)) else Right(action(ActionEnums.Status.success))
+          if (n < 3) Right(action(Action.Status.running)) else Right(action(Action.Status.success))
         }
       result <- ActionPoller.poll(fastConfig)(getAction)(1L)
       n <- calls.get
     } yield {
-      assertEquals(result.map(_.status), Right(ActionEnums.Status.success))
+      assertEquals(result.map(_.status), Right(Action.Status.success))
       assertEquals(n, 4)
     }
   }
@@ -57,13 +57,13 @@ class ActionPollerSpec extends munit.CatsEffectSuite {
       calls <- Ref.of[IO, Int](0)
       getAction: (Long => IO[Either[HetznerError, Action]]) = _ =>
         calls.getAndUpdate(_ + 1).map { n =>
-          if (n < 2) Right(action(ActionEnums.Status.unknown_default_open_api))
-          else Right(action(ActionEnums.Status.success))
+          if (n < 2) Right(action(Action.Status.unknown_default_open_api))
+          else Right(action(Action.Status.success))
         }
       result <- ActionPoller.poll(fastConfig)(getAction)(1L)
       n <- calls.get
     } yield {
-      assertEquals(result.map(_.status), Right(ActionEnums.Status.success))
+      assertEquals(result.map(_.status), Right(Action.Status.success))
       assertEquals(n, 3)
     }
   }
@@ -71,7 +71,7 @@ class ActionPollerSpec extends munit.CatsEffectSuite {
   test("maps a status = error action to ActionFailed with the action's error details") {
     val err = ActionError(code = "action_failed", message = "something went wrong")
     val getAction: Long => IO[Either[HetznerError, Action]] =
-      _ => IO.pure(Right(action(ActionEnums.Status.error, Some(err))))
+      _ => IO.pure(Right(action(Action.Status.error, Some(err))))
 
     ActionPoller.poll(fastConfig)(getAction)(42L).map {
       case Left(HetznerError.ActionFailed(actionId, code, message)) =>
@@ -93,7 +93,7 @@ class ActionPollerSpec extends munit.CatsEffectSuite {
 
   test("times out if the action never leaves running") {
     val getAction: Long => IO[Either[HetznerError, Action]] =
-      _ => IO.pure(Right(action(ActionEnums.Status.running)))
+      _ => IO.pure(Right(action(Action.Status.running)))
 
     ActionPoller.poll(fastConfig)(getAction)(7L).map {
       case Left(HetznerError.ActionTimedOut(actionId, _)) => assertEquals(actionId, 7L)

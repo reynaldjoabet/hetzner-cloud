@@ -125,7 +125,7 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class ListNetworks200ResponseNetworksInnerSubnetsInner(
     /* Type of subnet.  */
-    @named("type") `type`: ListNetworks200ResponseNetworksInnerSubnetsInnerEnums.Type,
+    @named("type") `type`: ListNetworks200ResponseNetworksInnerSubnetsInner.Type,
     /* Name of the [Network Zone](#tag/network-zones).  The [Location](#tag/locations) contains the `network_zone` property it belongs to.  */
     @named("network_zone") networkZone: String,
     /* Gateway for [Servers](#tag/servers) attached to this subnet.  For subnets of type `server` this is always the first IP of the subnets IP range.  */
@@ -136,7 +136,7 @@ case class ListNetworks200ResponseNetworksInnerSubnetsInner(
     @named("vswitch_id") vswitchId: Option[Long] = scala.None
 )
 
-object ListNetworks200ResponseNetworksInnerSubnetsInnerEnums:
+object ListNetworks200ResponseNetworksInnerSubnetsInner:
   enum Type:
     case `cloud`
     case `server`
@@ -155,4 +155,4 @@ object ListNetworks200ResponseNetworksInnerSubnetsInnerEnums:
       "vswitch",
       "unknown_default_open_api"
     )
-end ListNetworks200ResponseNetworksInnerSubnetsInnerEnums
+end ListNetworks200ResponseNetworksInnerSubnetsInner

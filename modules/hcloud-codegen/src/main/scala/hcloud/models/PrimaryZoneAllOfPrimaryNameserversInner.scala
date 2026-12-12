@@ -135,11 +135,10 @@ case class PrimaryZoneAllOfPrimaryNameserversInner(
     /* [Transaction signature (TSIG)](https://en.wikipedia.org/wiki/TSIG) key to use for the zone transfer. Must be base64 encoded.  */
     @named("tsig_key") tsigKey: Option[String] = scala.None,
     /* [Transaction signature (TSIG)](https://en.wikipedia.org/wiki/TSIG) algorithm used to generate the TSIG key.  */
-    @named("tsig_algorithm") tsigAlgorithm: Option[PrimaryZoneAllOfPrimaryNameserversInnerEnums.TsigAlgorithm] =
-      scala.None
+    @named("tsig_algorithm") tsigAlgorithm: Option[PrimaryZoneAllOfPrimaryNameserversInner.TsigAlgorithm] = scala.None
 )
 
-object PrimaryZoneAllOfPrimaryNameserversInnerEnums:
+object PrimaryZoneAllOfPrimaryNameserversInner:
   enum TsigAlgorithm:
     case `hmac-md5`
     case `hmac-sha1`
@@ -158,4 +157,4 @@ object PrimaryZoneAllOfPrimaryNameserversInnerEnums:
       "hmac-sha256",
       "unknown_default_open_api"
     )
-end PrimaryZoneAllOfPrimaryNameserversInnerEnums
+end PrimaryZoneAllOfPrimaryNameserversInner

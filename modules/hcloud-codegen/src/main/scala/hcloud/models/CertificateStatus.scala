@@ -127,13 +127,13 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
   */
 case class CertificateStatus(
     /* Status of the issuance process of the Certificate. */
-    @named("issuance") issuance: Option[CertificateStatusEnums.Issuance] = scala.None,
+    @named("issuance") issuance: Option[CertificateStatus.Issuance] = scala.None,
     /* Status of the renewal process of the Certificate. */
-    @named("renewal") renewal: Option[CertificateStatusEnums.Renewal] = scala.None,
+    @named("renewal") renewal: Option[CertificateStatus.Renewal] = scala.None,
     @named("error") error: Option[CertificateStatusError] = scala.None
 )
 
-object CertificateStatusEnums:
+object CertificateStatus:
   enum Issuance:
     case `pending`
     case `completed`
@@ -172,4 +172,4 @@ object CertificateStatusEnums:
       "unavailable",
       "unknown_default_open_api"
     )
-end CertificateStatusEnums
+end CertificateStatus

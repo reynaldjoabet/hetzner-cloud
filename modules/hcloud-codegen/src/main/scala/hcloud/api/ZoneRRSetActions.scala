@@ -131,11 +131,10 @@ import hcloud.models.ServerErrorResponse
 import hcloud.models.SetZoneRrsetRecordsRequest
 import hcloud.models.UpdateZoneRrsetRecordsRequest
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormStyleFormat
 import hcloud.ParamEncoding
 import hcloud.ParamSerializer
 import hcloud.ApiKeyLocation
-import hcloud.PathStyleFormat
+import hcloud.ParamStyle
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -197,9 +196,9 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
   )(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
-    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, PathStyleFormat.SIMPLE, false)
-    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
+    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, ParamStyle.SIMPLE, false)
+    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(
         baseUrl,
@@ -242,9 +241,9 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
   )(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
-    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, PathStyleFormat.SIMPLE, false)
-    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
+    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, ParamStyle.SIMPLE, false)
+    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(
         baseUrl,
@@ -287,9 +286,9 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
   )(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
-    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, PathStyleFormat.SIMPLE, false)
-    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
+    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, ParamStyle.SIMPLE, false)
+    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(
         baseUrl,
@@ -334,9 +333,9 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
   )(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
-    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, PathStyleFormat.SIMPLE, false)
-    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
+    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, ParamStyle.SIMPLE, false)
+    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(
         baseUrl,
@@ -379,9 +378,9 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
   )(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
-    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, PathStyleFormat.SIMPLE, false)
-    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
+    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, ParamStyle.SIMPLE, false)
+    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(
         baseUrl,
@@ -424,9 +423,9 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
   )(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, PathStyleFormat.SIMPLE, false)
-    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, PathStyleFormat.SIMPLE, false)
-    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, PathStyleFormat.SIMPLE, false)
+    val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
+    val rrNamePathParam = ParamEncoding.path("rr_name", rrName, ParamStyle.SIMPLE, false)
+    val rrTypePathParam = ParamEncoding.path("rr_type", rrType, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(
         baseUrl,

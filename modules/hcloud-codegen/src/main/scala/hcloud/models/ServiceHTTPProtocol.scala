@@ -124,7 +124,7 @@ package hcloud.models
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class ServiceHTTPProtocol(
-    @named("protocol") protocol: ServiceHTTPProtocolEnums.Protocol,
+    @named("protocol") protocol: ServiceHTTPProtocol.Protocol,
     /* Port the Load Balancer listens on. */
     @named("listen_port") listenPort: Int,
     /* Port the Load Balancer will balance to. */
@@ -135,7 +135,7 @@ case class ServiceHTTPProtocol(
     @named("http") http: LoadBalancerServiceHTTPConfig
 )
 
-object ServiceHTTPProtocolEnums:
+object ServiceHTTPProtocol:
   enum Protocol:
     case `http`
     case `unknown_default_open_api`
@@ -150,4 +150,4 @@ object ServiceHTTPProtocolEnums:
       "http",
       "unknown_default_open_api"
     )
-end ServiceHTTPProtocolEnums
+end ServiceHTTPProtocol

@@ -125,11 +125,11 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class FirewallResponseAppliedToInnerAppliedToResourcesInner(
     /* Type of resource. */
-    @named("type") `type`: Option[FirewallResponseAppliedToInnerAppliedToResourcesInnerEnums.Type] = scala.None,
+    @named("type") `type`: Option[FirewallResponseAppliedToInnerAppliedToResourcesInner.Type] = scala.None,
     @named("server") server: Option[FirewallResponseAppliedToInnerServer] = scala.None
 )
 
-object FirewallResponseAppliedToInnerAppliedToResourcesInnerEnums:
+object FirewallResponseAppliedToInnerAppliedToResourcesInner:
   enum Type:
     case `server`
     case `unknown_default_open_api`
@@ -144,4 +144,4 @@ object FirewallResponseAppliedToInnerAppliedToResourcesInnerEnums:
       "server",
       "unknown_default_open_api"
     )
-end FirewallResponseAppliedToInnerAppliedToResourcesInnerEnums
+end FirewallResponseAppliedToInnerAppliedToResourcesInner

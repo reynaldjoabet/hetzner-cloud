@@ -128,9 +128,9 @@ case class ListImages200ResponseImagesInner(
     /* ID of the [Image](#tag/images). */
     @named("id") id: Long,
     /* Type of the Image. */
-    @named("type") `type`: ListImages200ResponseImagesInnerEnums.Type,
+    @named("type") `type`: ListImages200ResponseImagesInner.Type,
     /* Status of the Image. */
-    @named("status") status: ListImages200ResponseImagesInnerEnums.Status,
+    @named("status") status: ListImages200ResponseImagesInner.Status,
     /* Unique identifier of the Image. This value is only set for system Images. */
     @named("name") name: Option[String],
     /* Description of the Image. */
@@ -145,7 +145,7 @@ case class ListImages200ResponseImagesInner(
     /* ID of Server the Image is bound to. Only set for Images of type `backup`. */
     @named("bound_to") boundTo: Option[Long],
     /* Flavor of operating system contained in the Image. */
-    @named("os_flavor") osFlavor: ListImages200ResponseImagesInnerEnums.OsFlavor,
+    @named("os_flavor") osFlavor: ListImages200ResponseImagesInner.OsFlavor,
     /* Operating system version. */
     @named("os_version") osVersion: Option[String],
     @named("protection") protection: ListFloatingIps200ResponseFloatingIpsInnerProtection,
@@ -155,12 +155,12 @@ case class ListImages200ResponseImagesInner(
     /* User-defined labels (`key/value` pairs) for the Resource. For more information, see \"[Labels](#description/labels)\".  */
     @named("labels") labels: Map[String, String],
     /* CPU architecture compatible with the Image.  */
-    @named("architecture") architecture: ListImages200ResponseImagesInnerEnums.Architecture,
+    @named("architecture") architecture: ListImages200ResponseImagesInner.Architecture,
     /* Indicates that rapid deploy of the Image is available. */
     @named("rapid_deploy") rapidDeploy: Option[Boolean] = scala.None
 )
 
-object ListImages200ResponseImagesInnerEnums:
+object ListImages200ResponseImagesInner:
   enum Type:
     case `system`
     case `app`
@@ -243,4 +243,4 @@ object ListImages200ResponseImagesInnerEnums:
       "arm",
       "unknown_default_open_api"
     )
-end ListImages200ResponseImagesInnerEnums
+end ListImages200ResponseImagesInner

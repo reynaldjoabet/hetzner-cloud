@@ -127,13 +127,13 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
   */
 case class RemoveTargetRequest(
     /* Type of the resource. */
-    @named("type") `type`: RemoveTargetRequestEnums.Type,
+    @named("type") `type`: RemoveTargetRequest.Type,
     @named("server") server: Option[LoadBalancerTargetServer1] = scala.None,
     @named("label_selector") labelSelector: Option[LoadBalancerTargetLabelSelector] = scala.None,
     @named("ip") ip: Option[LoadBalancerTargetIP] = scala.None
 )
 
-object RemoveTargetRequestEnums:
+object RemoveTargetRequest:
   enum Type:
     case `server`
     case `label_selector`
@@ -152,4 +152,4 @@ object RemoveTargetRequestEnums:
       "ip",
       "unknown_default_open_api"
     )
-end RemoveTargetRequestEnums
+end RemoveTargetRequest

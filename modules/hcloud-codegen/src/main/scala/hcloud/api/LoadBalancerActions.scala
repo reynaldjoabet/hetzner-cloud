@@ -137,11 +137,10 @@ import hcloud.models.RemoveTargetRequest
 import hcloud.models.ServerErrorResponse
 import hcloud.models.UpdateLoadBalancerService
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormStyleFormat
 import hcloud.ParamEncoding
 import hcloud.ParamSerializer
 import hcloud.ApiKeyLocation
-import hcloud.PathStyleFormat
+import hcloud.ParamStyle
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -196,7 +195,7 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   def addLoadBalancerService(id: Long, addLoadBalancerServiceRequest: AddLoadBalancerServiceRequest)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "add_service")
 
@@ -232,7 +231,7 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   def addLoadBalancerTarget(id: Long, createLoadBalancerRequestTargetsInner: CreateLoadBalancerRequestTargetsInner)(
       using Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "add_target")
 
@@ -260,7 +259,7 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   def attachLoadBalancerToNetwork(id: Long, attachLoadBalancerToNetworkRequest: AttachLoadBalancerToNetworkRequest)(
       using Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "attach_to_network")
 
@@ -285,7 +284,7 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   def changeLoadBalancerAlgorithm(id: Long, loadBalancerAlgorithm: LoadBalancerAlgorithm)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "change_algorithm")
 
@@ -314,7 +313,7 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   def changeLoadBalancerDnsPtr(id: Long, changeLoadbalancerDnsPtrRequest: ChangeLoadbalancerDnsPtrRequest)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "change_dns_ptr")
 
@@ -339,7 +338,7 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   def changeLoadBalancerProtection(id: Long, changeLoadBalancerProtectionRequest: ChangeLoadBalancerProtectionRequest)(
       using Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "change_protection")
 
@@ -366,7 +365,7 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   def changeLoadBalancerType(id: Long, changeTypeRequest: ChangeTypeRequest)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "change_type")
 
@@ -391,7 +390,7 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   def deleteLoadBalancerService(id: Long, deleteLoadBalancerServiceRequest: DeleteLoadBalancerServiceRequest)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "delete_service")
 
@@ -419,7 +418,7 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   )(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "detach_from_network")
 
@@ -446,7 +445,7 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   def disableLoadBalancerPublicInterface(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "disable_public_interface")
 
@@ -469,7 +468,7 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   def enableLoadBalancerPublicInterface(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "enable_public_interface")
 
@@ -495,8 +494,8 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   def getLoadBalancerAction(id: Long, actionId: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
-    val actionIdPathParam = ParamEncoding.path("action_id", actionId, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
+    val actionIdPathParam = ParamEncoding.path("action_id", actionId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", actionIdPathParam)
 
@@ -518,7 +517,7 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   def getLoadBalancersAction(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "load_balancers", "actions", idPathParam)
 
@@ -558,14 +557,14 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   )(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding
         .url(baseUrl, "load_balancers", idPathParam, "actions")
-        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("status", status, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -607,11 +606,11 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
     val requestURL =
       ParamEncoding
         .url(baseUrl, "load_balancers", "actions")
-        .addQuerySegments(ParamEncoding.query("id", id, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("status", status, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("id", id, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -632,7 +631,7 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   def removeLoadBalancerTarget(id: Long, removeTargetRequest: RemoveTargetRequest)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "remove_target")
 
@@ -658,7 +657,7 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   def updateLoadBalancerService(id: Long, updateLoadBalancerService: UpdateLoadBalancerService)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "update_service")
 

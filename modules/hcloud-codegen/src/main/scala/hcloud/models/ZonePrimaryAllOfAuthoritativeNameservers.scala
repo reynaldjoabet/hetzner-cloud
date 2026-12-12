@@ -132,12 +132,11 @@ case class ZonePrimaryAllOfAuthoritativeNameservers(
     /* Point in time (in [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) format) when the DNS zone delegation was last checked.  */
     @named("delegation_last_check") delegationLastCheck: Option[OffsetDateTime],
     /* Status of the delegation.  */
-    @named("delegation_status") delegationStatus: Option[
-      ZonePrimaryAllOfAuthoritativeNameserversEnums.DelegationStatus
-    ] = scala.None
+    @named("delegation_status") delegationStatus: Option[ZonePrimaryAllOfAuthoritativeNameservers.DelegationStatus] =
+      scala.None
 )
 
-object ZonePrimaryAllOfAuthoritativeNameserversEnums:
+object ZonePrimaryAllOfAuthoritativeNameservers:
   enum DelegationStatus:
     case `valid`
     case `partially-valid`
@@ -162,4 +161,4 @@ object ZonePrimaryAllOfAuthoritativeNameserversEnums:
       "unknown",
       "unknown_default_open_api"
     )
-end ZonePrimaryAllOfAuthoritativeNameserversEnums
+end ZonePrimaryAllOfAuthoritativeNameservers

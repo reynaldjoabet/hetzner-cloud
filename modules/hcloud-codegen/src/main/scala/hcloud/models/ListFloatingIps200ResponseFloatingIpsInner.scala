@@ -134,7 +134,7 @@ case class ListFloatingIps200ResponseFloatingIpsInner(
     /* IP address. */
     @named("ip") ip: String,
     /* The Floating IP type. */
-    @named("type") `type`: ListFloatingIps200ResponseFloatingIpsInnerEnums.Type,
+    @named("type") `type`: ListFloatingIps200ResponseFloatingIpsInner.Type,
     /* [Server](#tag/servers) the [Floating IP](#tag/floating-ips) is assigned to.  `null` if not assigned.  */
     @named("server") server: Option[Long],
     /* List of reverse DNS entries for the [Floating IP](#tag/floating-ips).  */
@@ -149,7 +149,7 @@ case class ListFloatingIps200ResponseFloatingIpsInner(
     @named("created") created: OffsetDateTime
 )
 
-object ListFloatingIps200ResponseFloatingIpsInnerEnums:
+object ListFloatingIps200ResponseFloatingIpsInner:
   enum Type:
     case `ipv4`
     case `ipv6`
@@ -166,4 +166,4 @@ object ListFloatingIps200ResponseFloatingIpsInnerEnums:
       "ipv6",
       "unknown_default_open_api"
     )
-end ListFloatingIps200ResponseFloatingIpsInnerEnums
+end ListFloatingIps200ResponseFloatingIpsInner

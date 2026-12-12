@@ -143,12 +143,12 @@ case class ListVolumes200ResponseVolumesInner(
     /* User-defined labels (`key/value` pairs) for the Resource. For more information, see \"[Labels](#description/labels)\".  */
     @named("labels") labels: Map[String, String],
     /* Status of the Volume. */
-    @named("status") status: ListVolumes200ResponseVolumesInnerEnums.Status,
+    @named("status") status: ListVolumes200ResponseVolumesInner.Status,
     /* Filesystem of the Volume if formatted on creation, null if not formatted on creation. */
     @named("format") format: Option[String]
 )
 
-object ListVolumes200ResponseVolumesInnerEnums:
+object ListVolumes200ResponseVolumesInner:
   enum Status:
     case `available`
     case `creating`
@@ -165,4 +165,4 @@ object ListVolumes200ResponseVolumesInnerEnums:
       "creating",
       "unknown_default_open_api"
     )
-end ListVolumes200ResponseVolumesInnerEnums
+end ListVolumes200ResponseVolumesInner

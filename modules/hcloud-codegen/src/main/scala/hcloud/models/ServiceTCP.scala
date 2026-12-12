@@ -124,7 +124,7 @@ package hcloud.models
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class ServiceTCP(
-    @named("protocol") protocol: ServiceTCPEnums.Protocol,
+    @named("protocol") protocol: ServiceTCP.Protocol,
     /* Port the Load Balancer listens on. */
     @named("listen_port") listenPort: Int,
     /* Port the Load Balancer will balance to. */
@@ -134,7 +134,7 @@ case class ServiceTCP(
     @named("health_check") healthCheck: LoadBalancerServiceHealthCheck1
 )
 
-object ServiceTCPEnums:
+object ServiceTCP:
   enum Protocol:
     case `tcp`
     case `unknown_default_open_api`
@@ -149,4 +149,4 @@ object ServiceTCPEnums:
       "tcp",
       "unknown_default_open_api"
     )
-end ServiceTCPEnums
+end ServiceTCP

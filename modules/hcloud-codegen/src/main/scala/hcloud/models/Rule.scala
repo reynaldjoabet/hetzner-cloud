@@ -125,9 +125,9 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class Rule(
     /* Traffic direction in which the rule should be applied to.  Use `source_ips` for direction `in` and `destination_ips` for direction `out` to specify IPs.  */
-    @named("direction") direction: RuleEnums.Direction,
+    @named("direction") direction: Rule.Direction,
     /* Network protocol to apply the rule for. */
-    @named("protocol") protocol: RuleEnums.Protocol,
+    @named("protocol") protocol: Rule.Protocol,
     /* Description of the rule. */
     @named("description") description: Option[String] = scala.None,
     /* List of permitted IPv4/IPv6 addresses for incoming traffic.  The `direction` must be set to `in`.  IPs must be provided in [CIDR block notation](https://wikipedia.org/wiki/CIDR). You can specify 100 CIDR blocks at most.  The CIDR blocks may refer to networks (with empty host bits) or single hosts. For example, a network could be defined with `10.0.1.0/24` or `2001:db8:ff00:42::/64`, and a single host with `10.0.1.1/32` or `2001:db8:ff00:42::8329/128`.  Use `0.0.0.0/0` to allow any IPv4 addresses and `::/0` to allow any IPv6 addresses.  IPv6 CIDRs will be transformed to their canonical form according to [RFC5952](https://datatracker.ietf.org/doc/html/rfc5952#section-4).  */
@@ -138,7 +138,7 @@ case class Rule(
     @named("port") port: Option[String] = scala.None
 )
 
-object RuleEnums:
+object Rule:
   enum Direction:
     case `in`
     case `out`
@@ -177,4 +177,4 @@ object RuleEnums:
       "gre",
       "unknown_default_open_api"
     )
-end RuleEnums
+end Rule

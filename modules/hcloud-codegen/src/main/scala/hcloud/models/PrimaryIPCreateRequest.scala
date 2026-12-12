@@ -127,19 +127,19 @@ case class PrimaryIPCreateRequest(
     /* Name of the Resource. Must be unique per Project. */
     @named("name") name: String,
     /* [Primary IP](#tag/primary-ips) type. */
-    @named("type") `type`: PrimaryIPCreateRequestEnums.Type,
+    @named("type") `type`: PrimaryIPCreateRequest.Type,
     /* User-defined labels (`key/value` pairs) for the Resource. For more information, see \"[Labels](#description/labels)\".  */
     @named("labels") labels: Option[Map[String, String]] = scala.None,
     @named("location") location: Option[String | Long] = scala.None,
     /* Type of resource to assign the [Primary IP](#tag/primary-ips) to.  Omitted if the [Primary IP](#tag/primary-ips) should not get assigned.  */
-    @named("assignee_type") assigneeType: Option[PrimaryIPCreateRequestEnums.AssigneeType] = scala.None,
+    @named("assignee_type") assigneeType: Option[PrimaryIPCreateRequest.AssigneeType] = scala.None,
     /* ID of resource to assign the [Primary IP](#tag/primary-ips) to.  Omitted if the [Primary IP](#tag/primary-ips) should not get assigned.  */
     @named("assignee_id") assigneeId: Option[Long] = scala.None,
     /* Auto deletion state.  If enabled the [Primary IP](#tag/primary-ips) will be deleted once the assigned resource gets deleted.  */
     @named("auto_delete") autoDelete: Option[Boolean] = scala.None
 )
 
-object PrimaryIPCreateRequestEnums:
+object PrimaryIPCreateRequest:
   enum Type:
     case `ipv4`
     case `ipv6`
@@ -172,4 +172,4 @@ object PrimaryIPCreateRequestEnums:
       "unassigned",
       "unknown_default_open_api"
     )
-end PrimaryIPCreateRequestEnums
+end PrimaryIPCreateRequest

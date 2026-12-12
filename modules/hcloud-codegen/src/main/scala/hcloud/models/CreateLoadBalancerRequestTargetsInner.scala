@@ -125,7 +125,7 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class CreateLoadBalancerRequestTargetsInner(
     /* Type of the resource. */
-    @named("type") `type`: CreateLoadBalancerRequestTargetsInnerEnums.Type,
+    @named("type") `type`: CreateLoadBalancerRequestTargetsInner.Type,
     @named("server") server: Option[LoadBalancerTargetServer1] = scala.None,
     @named("label_selector") labelSelector: Option[LoadBalancerTargetLabelSelector] = scala.None,
     @named("ip") ip: Option[LoadBalancerTargetIP] = scala.None,
@@ -133,7 +133,7 @@ case class CreateLoadBalancerRequestTargetsInner(
     @named("use_private_ip") usePrivateIp: Option[Boolean] = scala.None
 )
 
-object CreateLoadBalancerRequestTargetsInnerEnums:
+object CreateLoadBalancerRequestTargetsInner:
   enum Type:
     case `server`
     case `label_selector`
@@ -152,4 +152,4 @@ object CreateLoadBalancerRequestTargetsInnerEnums:
       "ip",
       "unknown_default_open_api"
     )
-end CreateLoadBalancerRequestTargetsInnerEnums
+end CreateLoadBalancerRequestTargetsInner

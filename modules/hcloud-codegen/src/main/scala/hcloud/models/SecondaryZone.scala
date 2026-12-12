@@ -137,19 +137,19 @@ case class SecondaryZone(
     /* Default Time To Live (TTL) of the [Zone](#tag/zones).  Must be in between 60s and 2147483647s.  This TTL is used for [RRSets](#tag/zone-rrsets) that do not explicitly define a TTL.  */
     @named("ttl") ttl: Int,
     /* Status of the [Zone](#tag/zones).  */
-    @named("status") status: SecondaryZoneEnums.Status,
+    @named("status") status: SecondaryZone.Status,
     /* Number of resource records (RR) within the [Zone](#tag/zones). */
     @named("record_count") recordCount: Int,
     @named("authoritative_nameservers") authoritativeNameservers: PrimaryZoneAllOfAuthoritativeNameservers,
     /* Registrar of the domain. */
-    @named("registrar") registrar: SecondaryZoneEnums.Registrar,
+    @named("registrar") registrar: SecondaryZone.Registrar,
     /* Mode of the [Zone](#tag/zones).  For more information, see [Zone Modes](#tag/zones/zone-modes).  */
-    @named("mode") mode: SecondaryZoneEnums.Mode,
+    @named("mode") mode: SecondaryZone.Mode,
     /* Primary nameservers of the [Zone](#tag/zones).  Only set if [Zone](#tag/zones) is in [secondary mode](#tag/zones/zone-modes), otherwise empty.  */
     @named("primary_nameservers") primaryNameservers: Option[Seq[PrimaryZoneAllOfPrimaryNameserversInner]] = scala.None
 )
 
-object SecondaryZoneEnums:
+object SecondaryZone:
   enum Status:
     case `ok`
     case `updating`
@@ -200,4 +200,4 @@ object SecondaryZoneEnums:
       "secondary",
       "unknown_default_open_api"
     )
-end SecondaryZoneEnums
+end SecondaryZone

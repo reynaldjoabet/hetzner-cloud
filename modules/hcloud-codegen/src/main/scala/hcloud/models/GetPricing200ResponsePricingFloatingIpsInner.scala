@@ -125,12 +125,12 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class GetPricing200ResponsePricingFloatingIpsInner(
     /* Type of [Floating IP](#tag/floating-ips) the price is for. */
-    @named("type") `type`: GetPricing200ResponsePricingFloatingIpsInnerEnums.Type,
+    @named("type") `type`: GetPricing200ResponsePricingFloatingIpsInner.Type,
     /* Price of the [Floating IP](#tag/floating-ips) type per [Location](#tag/locations). */
     @named("prices") prices: Seq[GetPricing200ResponsePricingFloatingIpsInnerPricesInner]
 )
 
-object GetPricing200ResponsePricingFloatingIpsInnerEnums:
+object GetPricing200ResponsePricingFloatingIpsInner:
   enum Type:
     case `ipv4`
     case `ipv6`
@@ -147,4 +147,4 @@ object GetPricing200ResponsePricingFloatingIpsInnerEnums:
       "ipv6",
       "unknown_default_open_api"
     )
-end GetPricing200ResponsePricingFloatingIpsInnerEnums
+end GetPricing200ResponsePricingFloatingIpsInner

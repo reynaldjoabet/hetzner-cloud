@@ -129,7 +129,7 @@ case class CreateCertificateRequest(
     /* User-defined labels (`key/value` pairs) for the Resource. For more information, see \"[Labels](#description/labels)\".  */
     @named("labels") labels: Option[Map[String, String]] = scala.None,
     /* Choose between uploading a Certificate in PEM format or requesting a managed *Let's Encrypt* Certificate. */
-    @named("type") `type`: Option[CreateCertificateRequestEnums.Type] = scala.None,
+    @named("type") `type`: Option[CreateCertificateRequest.Type] = scala.None,
     /* Certificate and chain in PEM format, in order so that each record directly certifies the one preceding. Required for type `uploaded` Certificates. */
     @named("certificate") certificate: Option[String] = scala.None,
     /* Certificate key in PEM format. Required for type `uploaded` Certificates. */
@@ -138,7 +138,7 @@ case class CreateCertificateRequest(
     @named("domain_names") domainNames: Option[Seq[String]] = scala.None
 )
 
-object CreateCertificateRequestEnums:
+object CreateCertificateRequest:
   enum Type:
     case `uploaded`
     case `managed`
@@ -155,4 +155,4 @@ object CreateCertificateRequestEnums:
       "managed",
       "unknown_default_open_api"
     )
-end CreateCertificateRequestEnums
+end CreateCertificateRequest

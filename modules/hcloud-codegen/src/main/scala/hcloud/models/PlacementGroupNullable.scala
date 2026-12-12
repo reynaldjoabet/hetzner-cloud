@@ -134,14 +134,14 @@ case class PlacementGroupNullable(
     /* User-defined labels (`key/value` pairs) for the Resource. For more information, see \"[Labels](#description/labels)\".  */
     @named("labels") labels: Map[String, String],
     /* Type of Placement Group.  */
-    @named("type") `type`: PlacementGroupNullableEnums.Type,
+    @named("type") `type`: PlacementGroupNullable.Type,
     /* Point in time when the Resource was created (in [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) format). */
     @named("created") created: OffsetDateTime,
     /* Array of IDs of Servers that are part of this Placement Group. */
     @named("servers") servers: Seq[Long]
 )
 
-object PlacementGroupNullableEnums:
+object PlacementGroupNullable:
   enum Type:
     case `spread`
     case `unknown_default_open_api`
@@ -156,4 +156,4 @@ object PlacementGroupNullableEnums:
       "spread",
       "unknown_default_open_api"
     )
-end PlacementGroupNullableEnums
+end PlacementGroupNullable

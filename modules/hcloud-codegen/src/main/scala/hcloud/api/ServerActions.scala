@@ -142,11 +142,10 @@ import hcloud.models.ResetServerPassword201Response
 import hcloud.models.ServerChangeDnsPtrRequest
 import hcloud.models.ServerErrorResponse
 import hcloud.JsonSupport.{*, given}
-import hcloud.FormStyleFormat
 import hcloud.ParamEncoding
 import hcloud.ParamSerializer
 import hcloud.ApiKeyLocation
-import hcloud.PathStyleFormat
+import hcloud.ParamStyle
 import hcloud.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -200,7 +199,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def addServerToPlacementGroup(id: Long, addToPlacementGroupRequest: AddToPlacementGroupRequest)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "add_to_placement_group")
 
@@ -227,7 +226,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def attachServerIso(id: Long, attachServerIsoRequest: AttachServerIsoRequest)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "attach_iso")
 
@@ -260,7 +259,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def attachServerToNetwork(id: Long, attachToNetworkRequest: AttachToNetworkRequest)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "attach_to_network")
 
@@ -287,7 +286,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def changeServerAliasIps(id: Long, changeServerAliasIpsRequest: ChangeServerAliasIpsRequest)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "change_alias_ips")
 
@@ -316,7 +315,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def changeServerDnsPtr(id: Long, serverChangeDnsPtrRequest: ServerChangeDnsPtrRequest)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "change_dns_ptr")
 
@@ -341,7 +340,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def changeServerProtection(id: Long, changeServerProtectionRequest: ChangeServerProtectionRequest)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "change_protection")
 
@@ -372,7 +371,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def changeServerType(id: Long, changeServerTypeRequest: ChangeServerTypeRequest)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "change_type")
 
@@ -404,7 +403,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def createServerImage(id: Long, createImageRequest: CreateImageRequest)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], CreateServerImage201Response]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "create_image")
 
@@ -429,7 +428,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def detachServerFromNetwork(id: Long, detachFromNetworkRequest: DetachFromNetworkRequest)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "detach_from_network")
 
@@ -454,7 +453,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def detachServerIso(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "detach_iso")
 
@@ -477,7 +476,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def disableServerBackup(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "disable_backup")
 
@@ -501,7 +500,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def disableServerRescue(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "disable_rescue")
 
@@ -525,7 +524,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def enableServerBackup(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "enable_backup")
 
@@ -553,7 +552,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def enableServerRescue(id: Long, enableServerRescueRequest: EnableServerRescueRequest)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], EnableServerRescue201Response]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "enable_rescue")
 
@@ -581,8 +580,8 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def getServerAction(id: Long, actionId: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
-    val actionIdPathParam = ParamEncoding.path("action_id", actionId, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
+    val actionIdPathParam = ParamEncoding.path("action_id", actionId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", actionIdPathParam)
 
@@ -604,7 +603,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def getServersAction(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", "actions", idPathParam)
 
@@ -644,14 +643,14 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   )(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding
         .url(baseUrl, "servers", idPathParam, "actions")
-        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("status", status, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -693,11 +692,11 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
     val requestURL =
       ParamEncoding
         .url(baseUrl, "servers", "actions")
-        .addQuerySegments(ParamEncoding.query("id", id, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("sort", sort, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("status", status, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("per_page", perPage, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("id", id, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("per_page", perPage, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -719,7 +718,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def poweroffServer(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "poweroff")
 
@@ -741,7 +740,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def poweronServer(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "poweron")
 
@@ -764,7 +763,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def rebootServer(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "reboot")
 
@@ -792,7 +791,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def rebuildServer(id: Long, rebuildServerRequest: RebuildServerRequest)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], RebuildServer201Response]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "rebuild")
 
@@ -816,7 +815,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def removeServerFromPlacementGroup(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "remove_from_placement_group")
 
@@ -840,7 +839,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def requestServerConsole(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], RequestServerConsole201Response]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "request_console")
 
@@ -864,7 +863,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def resetServer(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "reset")
 
@@ -889,7 +888,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def resetServerPassword(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ResetServerPassword201Response]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "reset_password")
 
@@ -914,7 +913,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   def shutdownServer(id: Long)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
-    val idPathParam = ParamEncoding.path("id", id, PathStyleFormat.SIMPLE, false)
+    val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "shutdown")
 

@@ -127,10 +127,10 @@ case class ServerPublicNetFirewall(
     /* ID of the [Firewall](#tag/firewalls). */
     @named("id") id: Option[Long] = scala.None,
     /* Status of the Firewall on the Server. */
-    @named("status") status: Option[ServerPublicNetFirewallEnums.Status] = scala.None
+    @named("status") status: Option[ServerPublicNetFirewall.Status] = scala.None
 )
 
-object ServerPublicNetFirewallEnums:
+object ServerPublicNetFirewall:
   enum Status:
     case `applied`
     case `pending`
@@ -147,4 +147,4 @@ object ServerPublicNetFirewallEnums:
       "pending",
       "unknown_default_open_api"
     )
-end ServerPublicNetFirewallEnums
+end ServerPublicNetFirewall

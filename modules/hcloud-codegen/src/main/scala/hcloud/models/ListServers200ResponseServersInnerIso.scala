@@ -133,13 +133,13 @@ case class ListServers200ResponseServersInnerIso(
     /* Description of the ISO. */
     @named("description") description: String,
     /* Type of the ISO. */
-    @named("type") `type`: Option[ListServers200ResponseServersInnerIsoEnums.Type],
+    @named("type") `type`: Option[ListServers200ResponseServersInnerIso.Type],
     @named("deprecation") deprecation: Option[DeprecationInfo],
     /* CPU architecture compatible with the ISO.  Null indicates no restriction on the architecture (wildcard).  */
-    @named("architecture") architecture: Option[ListServers200ResponseServersInnerIsoEnums.Architecture]
+    @named("architecture") architecture: Option[ListServers200ResponseServersInnerIso.Architecture]
 )
 
-object ListServers200ResponseServersInnerIsoEnums:
+object ListServers200ResponseServersInnerIso:
   enum Type:
     case `public`
     case `private`
@@ -172,4 +172,4 @@ object ListServers200ResponseServersInnerIsoEnums:
       "arm",
       "unknown_default_open_api"
     )
-end ListServers200ResponseServersInnerIsoEnums
+end ListServers200ResponseServersInnerIso

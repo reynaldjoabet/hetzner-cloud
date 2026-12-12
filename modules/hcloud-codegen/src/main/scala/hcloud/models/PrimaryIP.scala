@@ -142,16 +142,16 @@ case class PrimaryIP(
     @named("dns_ptr") dnsPtr: Seq[ListFloatingIps200ResponseFloatingIpsInnerDnsPtrInner],
     @named("protection") protection: ListFloatingIps200ResponseFloatingIpsInnerProtection,
     /* [Primary IP](#tag/primary-ips) type. */
-    @named("type") `type`: PrimaryIPEnums.Type,
+    @named("type") `type`: PrimaryIP.Type,
     /* Auto deletion state.  If enabled the [Primary IP](#tag/primary-ips) will be deleted once the assigned resource gets deleted.  */
     @named("auto_delete") autoDelete: Boolean,
     /* Type of resource the [Primary IP](#tag/primary-ips) is assigned to.  As of 23 September 2026 `unassigned` is returned if the [Primary IP](#tag/primary-ips) is not assigned.  */
-    @named("assignee_type") assigneeType: PrimaryIPEnums.AssigneeType,
+    @named("assignee_type") assigneeType: PrimaryIP.AssigneeType,
     /* ID of resource the [Primary IP](#tag/primary-ips) is assigned to.  `null` if the [Primary IP](#tag/primary-ips) is not assigned.  */
     @named("assignee_id") assigneeId: Option[Long]
 )
 
-object PrimaryIPEnums:
+object PrimaryIP:
   enum Type:
     case `ipv4`
     case `ipv6`
@@ -184,4 +184,4 @@ object PrimaryIPEnums:
       "unassigned",
       "unknown_default_open_api"
     )
-end PrimaryIPEnums
+end PrimaryIP

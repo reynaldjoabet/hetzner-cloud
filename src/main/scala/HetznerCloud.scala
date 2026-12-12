@@ -2,7 +2,7 @@ import clients.*
 import hcloud.api.*
 import hcloud.models.*
 import hcloud.models.*
-import hcloud.models.PrimaryZoneEnums.Mode
+import hcloud.models.PrimaryZone.Mode
 
 import java.time.OffsetDateTime
 import java.util.UUID
@@ -12,16 +12,16 @@ object HetznerCloud extends App {
 
   val webserverrules = List(
     Rule(
-      direction = RuleEnums.Direction.in,
-      protocol = RuleEnums.Protocol.tcp,
+      direction = Rule.Direction.in,
+      protocol = Rule.Protocol.tcp,
       description = Some("Allow http traffic"),
       destinationIps = None,
       port = Some("80"),
       sourceIps = None
     ),
     Rule(
-      direction = RuleEnums.Direction.out,
-      protocol = RuleEnums.Protocol.tcp,
+      direction = Rule.Direction.out,
+      protocol = Rule.Protocol.tcp,
       description = Some("Allow https traffic"),
       destinationIps = None,
       port = Some("443"),
@@ -33,8 +33,8 @@ object HetznerCloud extends App {
     CreateFirewallRequest(name = "web server", rules = Some(webserverrules))
 
   val sshrules = Rule(
-    direction = RuleEnums.Direction.in,
-    protocol = RuleEnums.Protocol.tcp,
+    direction = Rule.Direction.in,
+    protocol = Rule.Protocol.tcp,
     description = Some("Allow ssh traffic"),
     destinationIps = None,
     port = Some("22"),
@@ -45,8 +45,8 @@ object HetznerCloud extends App {
     CreateFirewallRequest(name = "ssh", rules = Some(List(sshrules)))
   val postgresrules = List(
     Rule(
-      direction = RuleEnums.Direction.in,
-      protocol = RuleEnums.Protocol.tcp,
+      direction = Rule.Direction.in,
+      protocol = Rule.Protocol.tcp,
       description = Some("Allow postgresql traffic"),
       destinationIps = None,
       port = Some("5432"),
@@ -59,8 +59,8 @@ object HetznerCloud extends App {
 
   val redisrules = List(
     Rule(
-      direction = RuleEnums.Direction.in,
-      protocol = RuleEnums.Protocol.tcp,
+      direction = Rule.Direction.in,
+      protocol = Rule.Protocol.tcp,
       description = Some("Allow redis traffic"),
       destinationIps = None,
       port = Some("6379"),
@@ -80,7 +80,7 @@ object HetznerCloud extends App {
   )
 
   val privateNetworkSubnet = NetworkCreateRequestSubnetsInner(
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.`cloud`,
+    `type` = NetworkCreateRequestSubnetsInner.Type.`cloud`,
     networkZone = "us-west",
     ipRange = Some("10.0.1.0/24"),
     vswitchId = None
@@ -92,16 +92,16 @@ object HetznerCloud extends App {
     Some(
       List(
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.icmp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.icmp,
           description = Some("Allow icmp traffic"),
           sourceIps = Some(Seq("0.0.0.0/0", "::/0")),
           destinationIps = None,
           port = None
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           description = Some("Allow http traffic"),
           sourceIps = Some(Seq("0.0.0.0/0", "::/0")),
           destinationIps = None,
@@ -155,7 +155,7 @@ object HetznerCloud extends App {
     notValidBefore = Some(OffsetDateTime.parse("2021-05-19T17:24:00+00:00")),
     usedBy = Seq(),
     status = None,
-    `type` = Some(CertificateEnums.Type.`uploaded`)
+    `type` = Some(Certificate.Type.`uploaded`)
   )
 
   val createCertificateRequest = CreateCertificateRequest(
@@ -168,7 +168,7 @@ object HetznerCloud extends App {
     privateKey = Some(
       "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDNXqPq7wbtvenq\nT2Lafxk3Z2K1rOqvXh5j3Z2K1rOqvXh5j3Z2K1rOqvXh5j3"
     ),
-    `type` = Some(CreateCertificateRequestEnums.Type.`uploaded`)
+    `type` = Some(CreateCertificateRequest.Type.`uploaded`)
   )
 
   val createFirewall = CreateFirewallRequest(
@@ -178,16 +178,16 @@ object HetznerCloud extends App {
     rules = Some(
       List(
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.icmp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.icmp,
           description = Some("Allow icmp traffic"),
           sourceIps = Some(Seq("0.0.0.0/0", "::/0")),
           destinationIps = None,
           port = None
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           description = Some("Allow http traffic"),
           sourceIps = Some(Seq("0.0.0.0/0", "::/0")),
           destinationIps = None,
@@ -198,7 +198,7 @@ object HetznerCloud extends App {
   )
 
   val createFloatingIpRequest = FloatingIPCreateRequest(
-    `type` = FloatingIPCreateRequestEnums.Type.ipv4,
+    `type` = FloatingIPCreateRequest.Type.ipv4,
     description = Some("My Floating IP"),
     homeLocation = None,
     labels = Some(Map("env" -> "production")),
@@ -209,15 +209,15 @@ object HetznerCloud extends App {
   val createImageFromServerRequest = CreateImageRequest(
     description = Some("My server image"),
     labels = Some(Map("env" -> "production", "team" -> "devops")),
-    `type` = Some(CreateImageRequestEnums.Type.`snapshot`)
+    `type` = Some(CreateImageRequest.Type.`snapshot`)
   )
 
   val loadBalancerAlgorithm = LoadBalancerAlgorithm(
-    `type` = LoadBalancerAlgorithmEnums.Type.`round_robin`
+    `type` = LoadBalancerAlgorithm.Type.`round_robin`
   )
 
   val loadBalancerAlgorithm2 = LoadBalancerAlgorithm(
-    `type` = LoadBalancerAlgorithmEnums.Type.`least_connections`
+    `type` = LoadBalancerAlgorithm.Type.`least_connections`
   )
 
   val loadBalancerServiceHealthCheckHttp = LoadBalancerServiceHealthCheckHttp(
@@ -231,7 +231,7 @@ object HetznerCloud extends App {
   val loadBalancerHealthCheck = LoadBalancerServiceHealthCheck(
     interval = 10,
     port = 80,
-    protocol = LoadBalancerServiceHealthCheckEnums.Protocol.http,
+    protocol = LoadBalancerServiceHealthCheck.Protocol.http,
     retries = 3,
     timeout = 5,
     http = Some(loadBalancerServiceHealthCheckHttp)
@@ -240,7 +240,7 @@ object HetznerCloud extends App {
     destinationPort = 80,
     healthCheck = loadBalancerHealthCheck,
     listenPort = 80,
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "MYSESSIONID",
@@ -262,7 +262,7 @@ object HetznerCloud extends App {
   )
 
   val loadBalancerAddTarget = CreateLoadBalancerRequestTargetsInner(
-    `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.`ip`,
+    `type` = CreateLoadBalancerRequestTargetsInner.Type.`ip`,
     ip = Some(LoadBalancerTargetIP(loadBalancerTargetIp.ip)),
     labelSelector = None,
     server = Some(LoadBalancerTargetServer1(resourceId.id)),
@@ -392,7 +392,7 @@ object HetznerCloud extends App {
     delegated = Seq("ns1.hetzner.com", "ns2.hetzner.com", "ns3.hetzner.com"),
     delegationLastCheck = Some(OffsetDateTime.parse("2024-06-01T12:00:00+00:00")),
     delegationStatus = Some(
-      PrimaryZoneAllOfAuthoritativeNameserversEnums.DelegationStatus.`valid`
+      PrimaryZoneAllOfAuthoritativeNameservers.DelegationStatus.`valid`
     )
   )
 
@@ -401,12 +401,12 @@ object HetznerCloud extends App {
     created = OffsetDateTime.parse("2024-06-01T12:00:00+00:00"),
     id = 123456,
     labels = Map("env" -> "production", "team" -> "devops"),
-    mode = PrimaryZoneEnums.Mode.primary,
+    mode = PrimaryZone.Mode.primary,
     name = "example.com",
     protection = ListFloatingIps200ResponseFloatingIpsInnerProtection(delete = false),
     recordCount = 42,
-    registrar = PrimaryZoneEnums.Registrar.`hetzner`,
-    status = PrimaryZoneEnums.Status.`ok`,
+    registrar = PrimaryZone.Registrar.`hetzner`,
+    status = PrimaryZone.Status.`ok`,
     ttl = 3600,
     primaryNameservers = None
   )
@@ -461,11 +461,11 @@ object HetznerCloud extends App {
   // LoadBalancerTarget is a union with one class per target `type`, so each
   // target only has the fields that apply to it.
   val loadBalancerTarget = LoadBalancerTargetTypeServer(
-    `type` = LoadBalancerTargetTypeServerEnums.Type.`server`,
+    `type` = LoadBalancerTargetTypeServer.Type.`server`,
     healthStatus = Seq(
       LoadBalancerTargetHealthStatusInner(
         listenPort = 80,
-        status = LoadBalancerTargetHealthStatusInnerEnums.Status.`healthy`
+        status = LoadBalancerTargetHealthStatusInner.Status.`healthy`
       )
     ),
     server = LoadBalancerTargetServer(id = 123456, ip = "10.0.1.1"),
@@ -473,14 +473,14 @@ object HetznerCloud extends App {
   )
 
   val loadBalancerTarget2 = LoadBalancerTargetTypeLabelSelector(
-    `type` = LoadBalancerTargetTypeLabelSelectorEnums.Type.`label_selector`,
+    `type` = LoadBalancerTargetTypeLabelSelector.Type.`label_selector`,
     labelSelector = LoadBalancerTargetLabelSelector("env=production"),
     targets = Seq(
       LoadBalancerTargetTarget(
         healthStatus = Seq(
           LoadBalancerTargetHealthStatusInner(
             listenPort = 80,
-            status = LoadBalancerTargetHealthStatusInnerEnums.Status.`healthy`
+            status = LoadBalancerTargetHealthStatusInner.Status.`healthy`
           )
         ),
         server = LoadBalancerTargetServer(id = 234567, ip = "10.0.1.2"),
@@ -491,7 +491,7 @@ object HetznerCloud extends App {
         healthStatus = Seq(
           LoadBalancerTargetHealthStatusInner(
             listenPort = 80,
-            status = LoadBalancerTargetHealthStatusInnerEnums.Status.`unhealthy`
+            status = LoadBalancerTargetHealthStatusInner.Status.`unhealthy`
           )
         ),
         server = LoadBalancerTargetServer(id = 345678, ip = "10.0.1.3"),
@@ -503,18 +503,18 @@ object HetznerCloud extends App {
   )
 
   val loadBalancerTarget3 = LoadBalancerTargetTypeIP(
-    `type` = LoadBalancerTargetTypeIPEnums.Type.`ip`,
+    `type` = LoadBalancerTargetTypeIP.Type.`ip`,
     healthStatus = Seq(
       LoadBalancerTargetHealthStatusInner(
         listenPort = 80,
-        status = LoadBalancerTargetHealthStatusInnerEnums.Status.`healthy`
+        status = LoadBalancerTargetHealthStatusInner.Status.`healthy`
       )
     ),
     ip = LoadBalancerTargetIP("203.0.113.1")
   )
 
   val cp = LoadBalancerTargetTypeLabelSelector(
-    `type` = LoadBalancerTargetTypeLabelSelectorEnums.Type.`label_selector`,
+    `type` = LoadBalancerTargetTypeLabelSelector.Type.`label_selector`,
     labelSelector = LoadBalancerTargetLabelSelector("vm-type=cp"),
     targets = Seq.empty,
     usePrivateIp = true
@@ -524,7 +524,7 @@ object HetznerCloud extends App {
     loadBalancerType = "lb11",
     name = "k8s-lb-" + scala.util.Random.alphanumeric.take(8).mkString,
     algorithm = Some(
-      LoadBalancerAlgorithm(LoadBalancerAlgorithmEnums.Type.`round_robin`)
+      LoadBalancerAlgorithm(LoadBalancerAlgorithm.Type.`round_robin`)
     ),
     location = Some("fsn1"),
     publicInterface = Some(true)
@@ -533,7 +533,7 @@ object HetznerCloud extends App {
   val healthCheck = LoadBalancerServiceHealthCheck(
     interval = 10,
     port = 6443,
-    protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+    protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
     retries = 3,
     timeout = 5,
     http = None
@@ -542,13 +542,13 @@ object HetznerCloud extends App {
   val healthCheck2 = LoadBalancerServiceHealthCheck(
     interval = 10,
     port = 80,
-    protocol = LoadBalancerServiceHealthCheckEnums.Protocol.http,
+    protocol = LoadBalancerServiceHealthCheck.Protocol.http,
     retries = 3,
     timeout = 5,
     http = None
   )
   val apiService = LoadBalancerServiceHTTPSProtocol(
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     listenPort = 6443,
     destinationPort = 6443,
     healthCheck = healthCheck,
@@ -563,7 +563,7 @@ object HetznerCloud extends App {
     )
   )
   val httpService = LoadBalancerServiceHTTPSProtocol(
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     listenPort = 80,
     destinationPort = 30080,
     healthCheck = healthCheck2,
@@ -578,7 +578,7 @@ object HetznerCloud extends App {
     )
   )
   val httpsService = LoadBalancerServiceHTTPSProtocol(
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     listenPort = 443,
     destinationPort = 30443,
     healthCheck = healthCheck2,
@@ -594,7 +594,7 @@ object HetznerCloud extends App {
   )
 
   val labelSelectorTarget = CreateLoadBalancerRequestTargetsInner(
-    `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.`label_selector`,
+    `type` = CreateLoadBalancerRequestTargetsInner.Type.`label_selector`,
     labelSelector = Some(LoadBalancerTargetLabelSelector("vm-type=cp")),
     usePrivateIp = Some(true)
   )
@@ -603,7 +603,7 @@ object HetznerCloud extends App {
     loadBalancerType = "lb11",
     name = "k8s-lb-" + scala.util.Random.alphanumeric.take(8).mkString,
     algorithm = Some(
-      LoadBalancerAlgorithm(LoadBalancerAlgorithmEnums.Type.`round_robin`)
+      LoadBalancerAlgorithm(LoadBalancerAlgorithm.Type.`round_robin`)
     ),
     location = Some("fsn1"),
     publicInterface = Some(true),
@@ -633,7 +633,7 @@ object HetznerCloud extends App {
     subnets = Some(
       List(
         NetworkCreateRequestSubnetsInner(
-          `type` = NetworkCreateRequestSubnetsInnerEnums.Type.`cloud`,
+          `type` = NetworkCreateRequestSubnetsInner.Type.`cloud`,
           networkZone = "fsn1",
           ipRange = Some("10.10.3.0/24"),
           vswitchId = None
@@ -679,7 +679,7 @@ object HetznerCloud extends App {
     loadBalancerType = "lb11",
     name = "public-load-balancer",
     algorithm = Some(
-      LoadBalancerAlgorithm(LoadBalancerAlgorithmEnums.Type.`round_robin`)
+      LoadBalancerAlgorithm(LoadBalancerAlgorithm.Type.`round_robin`)
     ),
     labels = Some(Map("environment" -> "production", "role" -> "public-lb")),
     location = Some("fsn1"),
@@ -693,7 +693,7 @@ object HetznerCloud extends App {
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
             port = 80,
-            protocol = LoadBalancerServiceHealthCheckEnums.Protocol.http,
+            protocol = LoadBalancerServiceHealthCheck.Protocol.http,
             retries = 3,
             timeout = 5,
             http = Some(
@@ -707,7 +707,7 @@ object HetznerCloud extends App {
             )
           ),
           listenPort = 80,
-          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -726,7 +726,7 @@ object HetznerCloud extends App {
     loadBalancerType = "lb11",
     name = "internal-load-balancer",
     algorithm = Some(
-      LoadBalancerAlgorithm(LoadBalancerAlgorithmEnums.Type.`least_connections`)
+      LoadBalancerAlgorithm(LoadBalancerAlgorithm.Type.`least_connections`)
     ),
     labels = Some(Map("environment" -> "production", "role" -> "internal-lb")),
     location = Some("fsn1"),
@@ -740,13 +740,13 @@ object HetznerCloud extends App {
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
             port = 5432,
-            protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+            protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
             retries = 3,
             timeout = 5,
             http = None
           ),
           listenPort = 5432,
-          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -833,24 +833,24 @@ object HetznerCloud extends App {
     rules = Some(
       List(
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           description = Some("Allow ssh traffic"),
           destinationIps = None,
           port = Some("22"),
           sourceIps = Some(List("0.0.0.0/0", "::/0"))
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           description = Some("Allow http traffic"),
           destinationIps = None,
           port = Some("80"),
           sourceIps = Some(List("0.0.0.0/0", "::/0"))
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           description = Some("Allow https traffic"),
           destinationIps = None,
           port = Some("443"),
@@ -864,7 +864,7 @@ object HetznerCloud extends App {
     loadBalancerType = "lb11",
     name = "website-lb",
     algorithm = Some(
-      LoadBalancerAlgorithm(LoadBalancerAlgorithmEnums.Type.`round_robin`)
+      LoadBalancerAlgorithm(LoadBalancerAlgorithm.Type.`round_robin`)
     ),
     labels = None,
     location = Some("nbg1"),
@@ -878,7 +878,7 @@ object HetznerCloud extends App {
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
             port = 80,
-            protocol = LoadBalancerServiceHealthCheckEnums.Protocol.http,
+            protocol = LoadBalancerServiceHealthCheck.Protocol.http,
             retries = 3,
             timeout = 5,
             http = Some(
@@ -892,7 +892,7 @@ object HetznerCloud extends App {
             )
           ),
           listenPort = 80,
-          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -908,7 +908,7 @@ object HetznerCloud extends App {
   )
 
   val mywebsitelbtarget = CreateLoadBalancerRequestTargetsInner(
-    `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.`server`,
+    `type` = CreateLoadBalancerRequestTargetsInner.Type.`server`,
     ip = None,
     labelSelector = None,
     server = Some(
@@ -923,7 +923,7 @@ object HetznerCloud extends App {
     loadBalancerType = "lb11",
     name = "website-lb",
     algorithm = Some(
-      LoadBalancerAlgorithm(LoadBalancerAlgorithmEnums.Type.`round_robin`)
+      LoadBalancerAlgorithm(LoadBalancerAlgorithm.Type.`round_robin`)
     ),
     labels = None,
     location = Some("nbg1"),
@@ -937,7 +937,7 @@ object HetznerCloud extends App {
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
             port = 80,
-            protocol = LoadBalancerServiceHealthCheckEnums.Protocol.http,
+            protocol = LoadBalancerServiceHealthCheck.Protocol.http,
             retries = 3,
             timeout = 5,
             http = Some(
@@ -951,7 +951,7 @@ object HetznerCloud extends App {
             )
           ),
           listenPort = 80,
-          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -1242,15 +1242,15 @@ object HetznerCloud extends App {
   val rules = Seq(
     // Allow HTTPS from anywhere
     Rule(
-      direction = RuleEnums.Direction.in,
-      protocol = RuleEnums.Protocol.tcp,
+      direction = Rule.Direction.in,
+      protocol = Rule.Protocol.tcp,
       port = Some("443"),
       sourceIps = Some(Seq("0.0.0.0/0", "::/0"))
     ),
     // Allow SSH only from a specific Management IP
     Rule(
-      direction = RuleEnums.Direction.in,
-      protocol = RuleEnums.Protocol.tcp,
+      direction = Rule.Direction.in,
+      protocol = Rule.Protocol.tcp,
       port = Some("22"),
       sourceIps = Some(Seq("1.2.3.4/32"))
     )
@@ -1264,7 +1264,7 @@ object HetznerCloud extends App {
     loadBalancerType = "lb11",
     name = "redundant-lb",
     algorithm = Some(
-      LoadBalancerAlgorithm(LoadBalancerAlgorithmEnums.Type.`round_robin`)
+      LoadBalancerAlgorithm(LoadBalancerAlgorithm.Type.`round_robin`)
     ),
     labels = Some(Map("environment" -> "production", "role" -> "redundant-lb")),
     location = Some("fsn1"),
@@ -1278,7 +1278,7 @@ object HetznerCloud extends App {
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
             port = 80,
-            protocol = LoadBalancerServiceHealthCheckEnums.Protocol.http,
+            protocol = LoadBalancerServiceHealthCheck.Protocol.http,
             retries = 3,
             timeout = 5,
             http = Some(
@@ -1292,7 +1292,7 @@ object HetznerCloud extends App {
             )
           ),
           listenPort = 80,
-          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -1367,42 +1367,42 @@ object HetznerCloud extends App {
 
   val subnet1 = NetworkCreateRequestSubnetsInner(
     networkZone = "fsn1",
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.`cloud`,
+    `type` = NetworkCreateRequestSubnetsInner.Type.`cloud`,
     ipRange = Some("192.168.0.0/24"),
     vswitchId = None
   )
 
   val subnet2 = NetworkCreateRequestSubnetsInner(
     networkZone = "fsn1",
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.`vswitch`,
+    `type` = NetworkCreateRequestSubnetsInner.Type.`vswitch`,
     ipRange = Some("192.168.1.0/24"),
     vswitchId = None
   )
 
   val subnet3 = NetworkCreateRequestSubnetsInner(
     networkZone = "fsn1",
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.`cloud`,
+    `type` = NetworkCreateRequestSubnetsInner.Type.`cloud`,
     ipRange = Some("192.168.2.0/24"),
     vswitchId = None
   )
 
   val subnet4 = NetworkCreateRequestSubnetsInner(
     networkZone = "fsn1",
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.`vswitch`,
+    `type` = NetworkCreateRequestSubnetsInner.Type.`vswitch`,
     ipRange = Some("192.168.3.0/24"),
     vswitchId = None
   )
 
   val subnet5 = NetworkCreateRequestSubnetsInner(
     networkZone = "fsn1",
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.`server`,
+    `type` = NetworkCreateRequestSubnetsInner.Type.`server`,
     ipRange = Some("192.168.4.0/24"),
     vswitchId = None
   )
 
   val subnet6 = NetworkCreateRequestSubnetsInner(
     networkZone = "fsn1",
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.`cloud`,
+    `type` = NetworkCreateRequestSubnetsInner.Type.`cloud`,
     ipRange = Some("192.168.5.0/24"),
     vswitchId = None
   )
@@ -1419,8 +1419,8 @@ object HetznerCloud extends App {
     rules = Some(
       List(
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.icmp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.icmp,
           description = Some("Allow ICMP traffic"),
           destinationIps = None,
           port = None,
@@ -1429,8 +1429,8 @@ object HetznerCloud extends App {
           )
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.udp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.udp,
           description = Some("Allow UDP traffic from VPC"),
           destinationIps = None,
           port = Some("any"),
@@ -1439,8 +1439,8 @@ object HetznerCloud extends App {
           )
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           description = Some("Allow TCP traffic from VPC"),
           destinationIps = None,
           port = Some("any"),
@@ -1449,8 +1449,8 @@ object HetznerCloud extends App {
           )
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           description = Some("Allow HTTP traffic from admins"),
           destinationIps = None,
           port = Some("80"),
@@ -1459,8 +1459,8 @@ object HetznerCloud extends App {
           )
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           description = Some("Allow HTTPS traffic from admins"),
           destinationIps = None,
           port = Some("443"),
@@ -1469,8 +1469,8 @@ object HetznerCloud extends App {
           )
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           description = Some("Allow kube-apiserver traffic"),
           destinationIps = None,
           port = Some("6443"),
@@ -1494,8 +1494,8 @@ object HetznerCloud extends App {
     rules = Some(
       List(
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.icmp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.icmp,
           description = Some("Allow ICMP traffic"),
           destinationIps = None,
           port = None,
@@ -1504,8 +1504,8 @@ object HetznerCloud extends App {
           )
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.udp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.udp,
           description = Some("Allow UDP traffic from VPC"),
           destinationIps = None,
           port = Some("any"),
@@ -1514,8 +1514,8 @@ object HetznerCloud extends App {
           )
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           description = Some("Allow TCP traffic from VPC"),
           destinationIps = None,
           port = Some("any"),
@@ -1524,8 +1524,8 @@ object HetznerCloud extends App {
           )
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           description = Some("Allow HTTP traffic from web whitelist"),
           destinationIps = None,
           port = Some("80"),
@@ -1534,8 +1534,8 @@ object HetznerCloud extends App {
           )
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           description = Some("Allow HTTPS traffic from web whitelist"),
           destinationIps = None,
           port = Some("443"),
@@ -1544,8 +1544,8 @@ object HetznerCloud extends App {
           )
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           description = Some("Allow cilium health traffic"),
           destinationIps = None,
           port = Some("4240"),
@@ -1569,8 +1569,8 @@ object HetznerCloud extends App {
     rules = Some(
       List(
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.icmp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.icmp,
           description = Some("Allow ICMP traffic"),
           destinationIps = None,
           port = None,
@@ -1579,8 +1579,8 @@ object HetznerCloud extends App {
           )
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.udp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.udp,
           description = Some("Allow UDP traffic from VPC"),
           destinationIps = None,
           port = Some("any"),
@@ -1589,8 +1589,8 @@ object HetznerCloud extends App {
           )
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           description = Some("Allow TCP traffic from VPC"),
           destinationIps = None,
           port = Some("any"),
@@ -1599,8 +1599,8 @@ object HetznerCloud extends App {
           )
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           description = Some("Allow cilium health traffic"),
           destinationIps = None,
           port = Some("4240"),
@@ -1624,8 +1624,8 @@ object HetznerCloud extends App {
     rules = Some(
       List(
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.icmp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.icmp,
           description = Some("Allow ICMP traffic"),
           destinationIps = None,
           port = None,
@@ -1634,8 +1634,8 @@ object HetznerCloud extends App {
           )
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.udp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.udp,
           description = Some("Allow UDP traffic from VPC"),
           destinationIps = None,
           port = Some("any"),
@@ -1644,8 +1644,8 @@ object HetznerCloud extends App {
           )
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           description = Some("Allow TCP traffic from VPC"),
           destinationIps = None,
           port = Some("any"),
@@ -1654,8 +1654,8 @@ object HetznerCloud extends App {
           )
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           description = Some("Allow cilium health traffic"),
           destinationIps = None,
           port = Some("4240"),
@@ -1671,7 +1671,7 @@ object HetznerCloud extends App {
     loadBalancerType = "lb11",
     name = "management-load-balancer",
     algorithm = Some(
-      LoadBalancerAlgorithm(LoadBalancerAlgorithmEnums.Type.`least_connections`)
+      LoadBalancerAlgorithm(LoadBalancerAlgorithm.Type.`least_connections`)
     ),
     labels = Some(Map("environment" -> "production", "role" -> "management-lb")),
     location = Some("fsn1"),
@@ -1685,13 +1685,13 @@ object HetznerCloud extends App {
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
             port = 6443,
-            protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+            protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
             retries = 3,
             timeout = 5,
             http = None
           ),
           listenPort = 6443,
-          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -1707,13 +1707,13 @@ object HetznerCloud extends App {
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
             port = 22,
-            protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+            protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
             retries = 3,
             timeout = 5,
             http = None
           ),
           listenPort = 22,
-          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -1735,7 +1735,7 @@ object HetznerCloud extends App {
   )
 
   val managementlbTarget = CreateLoadBalancerRequestTargetsInner(
-    `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.`server`,
+    `type` = CreateLoadBalancerRequestTargetsInner.Type.`server`,
     ip = None,
     labelSelector = None,
     server = Some(
@@ -1747,7 +1747,7 @@ object HetznerCloud extends App {
     loadBalancerType = "lb11",
     name = "management-load-balancer",
     algorithm = Some(
-      LoadBalancerAlgorithm(LoadBalancerAlgorithmEnums.Type.`least_connections`)
+      LoadBalancerAlgorithm(LoadBalancerAlgorithm.Type.`least_connections`)
     ),
     labels = Some(Map("environment" -> "production", "role" -> "management-lb")),
     location = Some("fsn1"),
@@ -1761,13 +1761,13 @@ object HetznerCloud extends App {
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
             port = 6443,
-            protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+            protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
             retries = 3,
             timeout = 5,
             http = None
           ),
           listenPort = 6443,
-          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -1783,13 +1783,13 @@ object HetznerCloud extends App {
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
             port = 22,
-            protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+            protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
             retries = 3,
             timeout = 5,
             http = None
           ),
           listenPort = 22,
-          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -1845,13 +1845,13 @@ object HetznerCloud extends App {
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
       port = 6443,
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
       retries = 3,
       timeout = 5,
       http = None
     ),
     listenPort = 6443,
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -1868,13 +1868,13 @@ object HetznerCloud extends App {
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
       port = 22,
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
       retries = 3,
       timeout = 5,
       http = None
     ),
     listenPort = 22,
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -1891,13 +1891,13 @@ object HetznerCloud extends App {
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
       port = 9345,
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
       retries = 3,
       timeout = 5,
       http = None
     ),
     listenPort = 9345,
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -1914,13 +1914,13 @@ object HetznerCloud extends App {
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
       port = 8080,
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
       retries = 3,
       timeout = 5,
       http = None
     ),
     listenPort = 8080,
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -2019,27 +2019,27 @@ runcmd:
 //This is the actual IP range the servers and Load Balancer will use for their private communication.
   val rancherManagementSubnet = NetworkCreateRequestSubnetsInner(
     networkZone = "fsn1",
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.`cloud`,
+    `type` = NetworkCreateRequestSubnetsInner.Type.`cloud`,
     ipRange = Some("172.16.0.0/24"),
     vswitchId = None
   )
   val rancherManagementSubnet2 = NetworkCreateRequestSubnetsInner(
     networkZone = "fsn1",
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.cloud,
+    `type` = NetworkCreateRequestSubnetsInner.Type.cloud,
     ipRange = Some("172.16.10.0/24"),
     vswitchId = None
   )
 
   val rancherManagementSubnet3 = NetworkCreateRequestSubnetsInner(
     networkZone = "fsn1",
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.`cloud`,
+    `type` = NetworkCreateRequestSubnetsInner.Type.`cloud`,
     ipRange = Some("172.16.20.0/24"),
     vswitchId = None
   )
 
   val rancherManagementSubnet4 = NetworkCreateRequestSubnetsInner(
     networkZone = "fsn1",
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.server,
+    `type` = NetworkCreateRequestSubnetsInner.Type.server,
     ipRange = Some("172.16.29.0/24"),
     vswitchId = None
   )
@@ -2055,7 +2055,7 @@ runcmd:
     )
 
   val rancherManagementTarget = CreateLoadBalancerRequestTargetsInner(
-    `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.`server`,
+    `type` = CreateLoadBalancerRequestTargetsInner.Type.`server`,
     ip = None,
     labelSelector = None,
     server = Some(
@@ -2069,13 +2069,13 @@ runcmd:
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
       port = 6443,
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
       retries = 3,
       timeout = 5,
       http = None
     ),
     listenPort = 6443,
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -2092,13 +2092,13 @@ runcmd:
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
       port = 80,
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
       retries = 3,
       timeout = 5,
       http = None
     ),
     listenPort = 80,
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -2115,13 +2115,13 @@ runcmd:
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
       port = 443,
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
       retries = 3,
       timeout = 5,
       http = None
     ),
     listenPort = 443,
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -2137,7 +2137,7 @@ runcmd:
     loadBalancerType = "lb11",
     name = "rancher-management-load-balancer",
     algorithm = Some(
-      LoadBalancerAlgorithm(LoadBalancerAlgorithmEnums.Type.`least_connections`)
+      LoadBalancerAlgorithm(LoadBalancerAlgorithm.Type.`least_connections`)
     ),
     labels = Some(
       Map("environment" -> "production", "role" -> "rancher-management-lb")
@@ -2185,7 +2185,7 @@ runcmd:
 // 1. Create a Placement Group to ensure hardware diversity
   val k8sPlacementGroup = CreatePlacementGroupRequest(
     name = "k8s-compute-spread",
-    `type` = CreatePlacementGroupRequestEnums.Type.spread, // Critical for HA
+    `type` = CreatePlacementGroupRequest.Type.spread, // Critical for HA
     labels = Some(Map("stack" -> "production", "tier" -> "control-plane"))
   )
 
@@ -2223,7 +2223,7 @@ runcmd:
 
 // 1. Production Health Check (Active monitoring)
   val prodHealthCheck = LoadBalancerServiceHealthCheck(
-    protocol = LoadBalancerServiceHealthCheckEnums.Protocol.http,
+    protocol = LoadBalancerServiceHealthCheck.Protocol.http,
     port = 80,
     interval = 15,
     timeout = 10,
@@ -2241,7 +2241,7 @@ runcmd:
 
 // 2. HTTPS Service with SSL and Auto-Redirect
   val productionHttpsService = LoadBalancerServiceHTTPSProtocol(
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     listenPort = 443,
     destinationPort = 80, // Internal traffic stays on 80
     healthCheck = prodHealthCheck,
@@ -2260,7 +2260,7 @@ runcmd:
     name = "prod-ingress-lb",
     loadBalancerType = "lb21", // Higher capacity
     algorithm = Some(
-      LoadBalancerAlgorithm(LoadBalancerAlgorithmEnums.Type.least_connections)
+      LoadBalancerAlgorithm(LoadBalancerAlgorithm.Type.least_connections)
     ),
     /* ID of the network the Load Balancer should be attached to on creation. */
     network = Some(123456),
@@ -2270,7 +2270,7 @@ runcmd:
     targets = Some(
       Seq(
         CreateLoadBalancerRequestTargetsInner(
-          `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.label_selector,
+          `type` = CreateLoadBalancerRequestTargetsInner.Type.label_selector,
           ip = None,
           server = Some(LoadBalancerTargetServer1(123456)),
           labelSelector = Some(LoadBalancerTargetLabelSelector("role=worker,environment=production")),
@@ -2285,7 +2285,7 @@ runcmd:
   // 1. The Secure Private Subnet
   val secureSubnet = NetworkCreateRequestSubnetsInner(
     /* Type of subnet.  - `cloud` - Used to connect cloud Servers and Load Balancers. - `server` - Same as the `cloud` type. **Deprecated**, use the `cloud` type instead. - `vswitch` - Used to [connect cloud Servers and Load Balancers with dedicated Servers](https://docs.hetzner.com/cloud/networks/connect-dedi-vswitch).  */
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.cloud,
+    `type` = NetworkCreateRequestSubnetsInner.Type.cloud,
     networkZone = "eu-central",
     ipRange = Some("10.0.1.0/24") // Dedicated subnet for databases
   )
@@ -2296,16 +2296,16 @@ runcmd:
     rules = Some(
       List(
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           port = Some("5432"),
           // ONLY allow traffic from the web-tier subnet, not the whole world
           sourceIps = Some(List("10.0.0.0/24")),
           description = Some("Allow PG access from web tier only")
         ),
         Rule(
-          direction = RuleEnums.Direction.out,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.out,
+          protocol = Rule.Protocol.tcp,
           destinationIps = Some(List("0.0.0.0/0")),
           description = Some("Allow updates")
         )
@@ -2317,12 +2317,12 @@ runcmd:
   val networkRegions = List(
     NetworkCreateRequestSubnetsInner(
       networkZone = "eu-central",
-      `type` = NetworkCreateRequestSubnetsInnerEnums.Type.cloud,
+      `type` = NetworkCreateRequestSubnetsInner.Type.cloud,
       ipRange = Some("10.0.1.0/24")
     ), // Germany
     NetworkCreateRequestSubnetsInner(
       networkZone = "us-east",
-      `type` = NetworkCreateRequestSubnetsInnerEnums.Type.cloud,
+      `type` = NetworkCreateRequestSubnetsInner.Type.cloud,
       ipRange = Some("10.0.2.0/24")
     ) // USA (Ashburn)
   )
@@ -2352,13 +2352,13 @@ runcmd:
   // Example: High-performance TCP with Proxy Protocol
 
   val apiService2 = LoadBalancerServiceHTTPSProtocol(
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     listenPort = 443,
     destinationPort = 443,
     proxyprotocol =
       true, // Passes original Client IP to the backend. Without this, your web server logs will show every single visitor as having the same IP address (the LB's private IP).
     healthCheck = LoadBalancerServiceHealthCheck(
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
       port = 443,
       interval = 10,
       timeout = 5,
@@ -2380,8 +2380,8 @@ runcmd:
       List(
         // 1. IKE (Internet Key Exchange) - Initial Handshake
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.udp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.udp,
           port = Some("500"),
           sourceIps = Some(List("0.0.0.0/0", "::/0")),
           description = Some("Allow IKE for VPN handshake")
@@ -2389,8 +2389,8 @@ runcmd:
 
         // 2. NAT-T (NAT Traversal) - Essential for clients behind routers
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.udp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.udp,
           port = Some("4500"),
           sourceIps = Some(List("0.0.0.0/0", "::/0")),
           description = Some("Allow IPsec NAT-Traversal")
@@ -2399,8 +2399,8 @@ runcmd:
         // 3. ESP (Encapsulating Security Payload) - The Encrypted Data
         // Note: No port is specified because ESP is its own protocol (Layer 3)
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.esp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.esp,
           port = None,
           sourceIps = Some(List("0.0.0.0/0", "::/0")),
           description = Some("Allow encrypted ESP traffic")
@@ -2408,8 +2408,8 @@ runcmd:
 
         // 4. SSH Management - Restricted to your specific IP for security
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           port = Some("22"),
           sourceIps = Some(List("203.0.113.1/32")), // Use your ACTUAL office/home IP
           description = Some("Secure Admin SSH access")
@@ -2432,7 +2432,7 @@ runcmd:
       List(
         NetworkCreateRequestSubnetsInner(
           networkZone = "eu-central",
-          `type` = NetworkCreateRequestSubnetsInnerEnums.Type.cloud,
+          `type` = NetworkCreateRequestSubnetsInner.Type.cloud,
           ipRange = Some("10.10.0.0/24")
         )
       )
@@ -2448,25 +2448,25 @@ runcmd:
       List(
         // 1. PUBLIC TIER
         NetworkCreateRequestSubnetsInner(
-          `type` = NetworkCreateRequestSubnetsInnerEnums.Type.cloud,
+          `type` = NetworkCreateRequestSubnetsInner.Type.cloud,
           networkZone = "eu-central",
           ipRange = Some("10.0.1.0/24")
         ),
         // 2. PRIVATE TIER (Larger range for scaling app nodes)
         NetworkCreateRequestSubnetsInner(
-          `type` = NetworkCreateRequestSubnetsInnerEnums.Type.cloud,
+          `type` = NetworkCreateRequestSubnetsInner.Type.cloud,
           networkZone = "eu-central",
           ipRange = Some("10.0.10.0/22")
         ),
         // 3. DATABASE TIER
         NetworkCreateRequestSubnetsInner(
-          `type` = NetworkCreateRequestSubnetsInnerEnums.Type.cloud,
+          `type` = NetworkCreateRequestSubnetsInner.Type.cloud,
           networkZone = "eu-central",
           ipRange = Some("10.0.20.0/24")
         ),
         // 4. MANAGEMENT TIER (Isolated admin access)
         NetworkCreateRequestSubnetsInner(
-          `type` = NetworkCreateRequestSubnetsInnerEnums.Type.cloud,
+          `type` = NetworkCreateRequestSubnetsInner.Type.cloud,
           networkZone = "eu-central",
           ipRange = Some("10.0.30.0/24")
         )
@@ -2479,15 +2479,15 @@ runcmd:
     rules = Some(
       List(
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           port = Some("5432"), // Postgres
           sourceIps = Some(List("10.0.10.0/22")), // ONLY App Tier
           description = Some("Allow PG access from App Tier only")
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           port = Some("6379"), // Redis
           sourceIps = Some(List("10.0.10.0/22")),
           description = Some("Allow Redis access from App Tier only")
@@ -2502,11 +2502,11 @@ runcmd:
 // 		Service C (API): Listens on port 8443 for a specific mobile API.
 
   val prodHttpRedirectService = LoadBalancerServiceHTTPSProtocol(
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     listenPort = 80,
     destinationPort = 80,
     healthCheck = LoadBalancerServiceHealthCheck(
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.http,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.http,
       port = 80,
       interval = 10,
       timeout = 5,
@@ -2533,11 +2533,11 @@ runcmd:
   )
 
   val prodHttpsAppService = LoadBalancerServiceHTTPSProtocol(
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     listenPort = 443,
     destinationPort = 80,
     healthCheck = LoadBalancerServiceHealthCheck(
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.http,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.http,
       port = 80,
       interval = 10,
       timeout = 5,
@@ -2564,11 +2564,11 @@ runcmd:
   )
 
   val prodApiService = LoadBalancerServiceHTTPSProtocol(
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     listenPort = 8443,
     destinationPort = 8443,
     healthCheck = LoadBalancerServiceHealthCheck(
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
       port = 8443,
       interval = 10,
       timeout = 5,
@@ -2589,7 +2589,7 @@ runcmd:
     name = "prod-multi-service-lb",
     loadBalancerType = "lb21",
     algorithm = Some(
-      LoadBalancerAlgorithm(LoadBalancerAlgorithmEnums.Type.least_connections)
+      LoadBalancerAlgorithm(LoadBalancerAlgorithm.Type.least_connections)
     ),
     network = Some(123456),
     publicInterface = Some(true),
@@ -2604,7 +2604,7 @@ runcmd:
     targets = Some(
       Seq(
         CreateLoadBalancerRequestTargetsInner(
-          `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.label_selector,
+          `type` = CreateLoadBalancerRequestTargetsInner.Type.label_selector,
           ip = None,
           server = Some(LoadBalancerTargetServer1(123456)),
           labelSelector = Some(LoadBalancerTargetLabelSelector("role=web,environment=production")),
@@ -2615,7 +2615,7 @@ runcmd:
   )
 
   val kubelbTarget = CreateLoadBalancerRequestTargetsInner(
-    `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.`server`,
+    `type` = CreateLoadBalancerRequestTargetsInner.Type.`server`,
     ip = None,
     labelSelector = None,
     server = Some(
@@ -2635,7 +2635,7 @@ runcmd:
     loadBalancerType = "lb11",
     name = "kube-load-balancer",
     algorithm = Some(
-      LoadBalancerAlgorithm(LoadBalancerAlgorithmEnums.Type.`least_connections`)
+      LoadBalancerAlgorithm(LoadBalancerAlgorithm.Type.`least_connections`)
     ),
     labels = Some(
       Map("environment" -> "production", "role" -> "kube-load-balancer")
@@ -2651,13 +2651,13 @@ runcmd:
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
             port = 6443,
-            protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+            protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
             retries = 3,
             timeout = 5,
             http = None
           ),
           listenPort = 6443,
-          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -2679,21 +2679,21 @@ runcmd:
 
   val kubeSubnetCommon = NetworkCreateRequestSubnetsInner(
     networkZone = "eu-central",
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.`cloud`,
+    `type` = NetworkCreateRequestSubnetsInner.Type.`cloud`,
     ipRange = Some("10.0.7.0/24"),
     vswitchId = None
   )
 
   val kubeSubnetServers = NetworkCreateRequestSubnetsInner(
     networkZone = "eu-central",
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.`cloud`,
+    `type` = NetworkCreateRequestSubnetsInner.Type.`cloud`,
     ipRange = Some("10.0.8.0/24"),
     vswitchId = None
   )
 
   val kubeSubnetWorkers = NetworkCreateRequestSubnetsInner(
     networkZone = "eu-central",
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.`cloud`,
+    `type` = NetworkCreateRequestSubnetsInner.Type.`cloud`,
     ipRange = Some("10.0.9.0/24"),
     vswitchId = None
   )
@@ -2703,56 +2703,56 @@ runcmd:
     rules = Some(
       List(
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.icmp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.icmp,
           sourceIps = Some(List("10.0.0.0/16")),
           description = Some("Allow ICMP within the VPC")
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           port = Some("443"),
           sourceIps = Some(List("10.0.0.0/16")),
           description = Some("Allow secure web traffic")
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           port = Some("80"),
           sourceIps = Some(List("10.0.0.0/16")),
           description = Some("Allow insecure web traffic")
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           port = Some("22"),
           sourceIps = Some(List("10.0.0.0/16")),
           description = Some("Allow SSH within the VPC")
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           port = Some("6443"),
           sourceIps = Some(List("10.0.0.0/16")),
           description = Some("Allow Kubernetes cluster internal communication")
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.udp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.udp,
           port = Some("8472"),
           sourceIps = Some(List("10.0.0.0/16")),
           description = Some("Allow Kubernetes VXLAN communication")
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           port = Some("10250"),
           sourceIps = Some(List("10.0.0.0/16")),
           description = Some("Allow Kubernetes kubelet API communication")
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.udp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.udp,
           port = Some("2379-2380"),
           sourceIps = Some(List("10.0.0.0/16")),
           description = Some("Allow Kubernetes etcd server communication")
@@ -2765,7 +2765,7 @@ runcmd:
     loadBalancerType = "lb11",
     name = "kube-lb",
     algorithm = Some(
-      LoadBalancerAlgorithm(LoadBalancerAlgorithmEnums.Type.`least_connections`)
+      LoadBalancerAlgorithm(LoadBalancerAlgorithm.Type.`least_connections`)
     ),
     labels = Some(
       Map("environment" -> "production", "role" -> "kube-lb")
@@ -2781,13 +2781,13 @@ runcmd:
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
             port = 6443,
-            protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+            protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
             retries = 3,
             timeout = 5,
             http = None
           ),
           listenPort = 6443,
-          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -2818,13 +2818,13 @@ runcmd:
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
       port = 6443,
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
       retries = 3,
       timeout = 5,
       http = None
     ),
     listenPort = 6443,
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -2841,13 +2841,13 @@ runcmd:
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
       port = 80,
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
       retries = 3,
       timeout = 5,
       http = None
     ),
     listenPort = 80,
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -2870,14 +2870,14 @@ runcmd:
   )
 
   val dedicatedServerTarget = LoadBalancerTargetTypeIP(
-    `type` = LoadBalancerTargetTypeIPEnums.Type.ip,
+    `type` = LoadBalancerTargetTypeIP.Type.ip,
     ip = LoadBalancerTargetIP(ip = "10.0.20.55"), // The IP of your bare-metal server
     healthStatus = Seq.empty
   )
 
 // Adding it to a Load Balancer
   val addTargetRequest = CreateLoadBalancerRequestTargetsInner(
-    `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.ip,
+    `type` = CreateLoadBalancerRequestTargetsInner.Type.ip,
     ip = Some(LoadBalancerTargetIP(ip = "10.0.20.55")),
     labelSelector = None,
     server = None,
@@ -2888,7 +2888,7 @@ runcmd:
     loadBalancerType = "lb11",
     name = "main-load-balancer",
     algorithm = Some(
-      LoadBalancerAlgorithm(LoadBalancerAlgorithmEnums.Type.`least_connections`)
+      LoadBalancerAlgorithm(LoadBalancerAlgorithm.Type.`least_connections`)
     ),
     labels = Some(
       Map("environment" -> "production", "role" -> "main-load-balancer")
@@ -2904,13 +2904,13 @@ runcmd:
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
             port = 80,
-            protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+            protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
             retries = 3,
             timeout = 5,
             http = None
           ),
           listenPort = 80,
-          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -2926,7 +2926,7 @@ runcmd:
     targets = Some(
       Seq(
         CreateLoadBalancerRequestTargetsInner(
-          `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.`server`,
+          `type` = CreateLoadBalancerRequestTargetsInner.Type.`server`,
           ip = None,
           labelSelector = None,
           server = Some(
@@ -2948,7 +2948,7 @@ runcmd:
 
   val mainSubnet = NetworkCreateRequestSubnetsInner(
     networkZone = "eu-central",
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.`cloud`,
+    `type` = NetworkCreateRequestSubnetsInner.Type.`cloud`,
     ipRange = Some("10.0.1.0/24"),
     vswitchId = None
   )
@@ -2966,8 +2966,8 @@ runcmd:
     rules = Some(
       List(
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           port = Some("80"),
           sourceIps = Some(
             List(
@@ -2999,13 +2999,13 @@ runcmd:
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
       port = 8080,
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
       retries = 3,
       timeout = 5,
       http = None
     ),
     listenPort = 80,
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     proxyprotocol = true,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -3022,13 +3022,13 @@ runcmd:
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
       port = 8080,
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
       retries = 3,
       timeout = 5,
       http = None
     ),
     listenPort = 443,
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     proxyprotocol = true,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -3044,7 +3044,7 @@ runcmd:
     loadBalancerType = "lb11",
     name = "k3s-api-load-balancer",
     algorithm = Some(
-      LoadBalancerAlgorithm(LoadBalancerAlgorithmEnums.Type.`least_connections`)
+      LoadBalancerAlgorithm(LoadBalancerAlgorithm.Type.`least_connections`)
     ),
     labels = Some(
       Map("environment" -> "production", "role" -> "k3s-api-lb")
@@ -3060,13 +3060,13 @@ runcmd:
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
             port = 6443,
-            protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+            protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
             retries = 3,
             timeout = 5,
             http = None
           ),
           listenPort = 6443,
-          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -3082,7 +3082,7 @@ runcmd:
     targets = Some(
       Seq(
         CreateLoadBalancerRequestTargetsInner(
-          `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.`server`,
+          `type` = CreateLoadBalancerRequestTargetsInner.Type.`server`,
           ip = None,
           labelSelector = None,
           server = Some(
@@ -3110,7 +3110,7 @@ runcmd:
     loadBalancerType = "lb11",
     name = "api-load-balancer",
     algorithm = Some(
-      LoadBalancerAlgorithm(LoadBalancerAlgorithmEnums.Type.`least_connections`)
+      LoadBalancerAlgorithm(LoadBalancerAlgorithm.Type.`least_connections`)
     ),
     labels = Some(
       Map("environment" -> "production", "role" -> "api-lb")
@@ -3126,13 +3126,13 @@ runcmd:
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
             port = 6443,
-            protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+            protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
             retries = 3,
             timeout = 5,
             http = None
           ),
           listenPort = 6443,
-          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -3148,7 +3148,7 @@ runcmd:
     targets = Some(
       Seq(
         CreateLoadBalancerRequestTargetsInner(
-          `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.`server`,
+          `type` = CreateLoadBalancerRequestTargetsInner.Type.`server`,
           ip = None,
           labelSelector = None,
           server = Some(
@@ -3164,7 +3164,7 @@ runcmd:
     loadBalancerType = "lb11",
     name = "ingress-load-balancer",
     algorithm = Some(
-      LoadBalancerAlgorithm(LoadBalancerAlgorithmEnums.Type.`least_connections`)
+      LoadBalancerAlgorithm(LoadBalancerAlgorithm.Type.`least_connections`)
     ),
     labels = Some(
       Map("environment" -> "production", "role" -> "ingress-lb")
@@ -3180,13 +3180,13 @@ runcmd:
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
             port = 443,
-            protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+            protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
             retries = 3,
             timeout = 5,
             http = None
           ),
           listenPort = 443,
-          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -3202,7 +3202,7 @@ runcmd:
     targets = Some(
       Seq(
         CreateLoadBalancerRequestTargetsInner(
-          `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.`server`,
+          `type` = CreateLoadBalancerRequestTargetsInner.Type.`server`,
           ip = None,
           labelSelector = None,
           server = Some(
@@ -3221,7 +3221,7 @@ runcmd:
   )
 
   val apiLoadBalancerTarget = CreateLoadBalancerRequestTargetsInner(
-    `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.label_selector,
+    `type` = CreateLoadBalancerRequestTargetsInner.Type.label_selector,
     ip = None,
     labelSelector = Some(LoadBalancerTargetLabelSelector("lb=api")),
     server = Some(
@@ -3231,7 +3231,7 @@ runcmd:
   )
 
   val ingressLoadBalancerTarget = CreateLoadBalancerRequestTargetsInner(
-    `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.label_selector,
+    `type` = CreateLoadBalancerRequestTargetsInner.Type.label_selector,
     ip = None,
     labelSelector = Some(LoadBalancerTargetLabelSelector("lb=ingress")),
     server = Some(
@@ -3245,13 +3245,13 @@ runcmd:
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
       port = 6443,
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
       retries = 3,
       timeout = 5,
       http = None
     ),
     listenPort = 6443,
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -3268,13 +3268,13 @@ runcmd:
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
       port = 80,
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
       retries = 3,
       timeout = 5,
       http = None
     ),
     listenPort = 80,
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -3291,13 +3291,13 @@ runcmd:
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
       port = 443,
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
       retries = 3,
       timeout = 5,
       http = None
     ),
     listenPort = 443,
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -3314,13 +3314,13 @@ runcmd:
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
       port = 22623,
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
       retries = 3,
       timeout = 5,
       http = None
     ),
     listenPort = 22623,
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -3366,7 +3366,7 @@ runcmd:
     loadBalancerType = "lb11",
     name = "kube-master-lb",
     algorithm = Some(
-      LoadBalancerAlgorithm(LoadBalancerAlgorithmEnums.Type.`least_connections`)
+      LoadBalancerAlgorithm(LoadBalancerAlgorithm.Type.`least_connections`)
     ),
     labels = Some(
       Map("environment" -> "production", "role" -> "kube-master-lb")
@@ -3382,13 +3382,13 @@ runcmd:
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
             port = 6443,
-            protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+            protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
             retries = 3,
             timeout = 5,
             http = None
           ),
           listenPort = 6443,
-          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -3404,7 +3404,7 @@ runcmd:
     targets = Some(
       Seq(
         CreateLoadBalancerRequestTargetsInner(
-          `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.`server`,
+          `type` = CreateLoadBalancerRequestTargetsInner.Type.`server`,
           ip = None,
           labelSelector = None,
           server = Some(
@@ -3421,17 +3421,17 @@ runcmd:
   val kubeNetworkRegions = List(
     NetworkCreateRequestSubnetsInner(
       networkZone = "eu-central",
-      `type` = NetworkCreateRequestSubnetsInnerEnums.Type.cloud,
+      `type` = NetworkCreateRequestSubnetsInner.Type.cloud,
       ipRange = Some("10.10.1.0/24")
     ),
     NetworkCreateRequestSubnetsInner(
       networkZone = "us-west",
-      `type` = NetworkCreateRequestSubnetsInnerEnums.Type.cloud,
+      `type` = NetworkCreateRequestSubnetsInner.Type.cloud,
       ipRange = Some("10.10.2.0/24")
     ),
     NetworkCreateRequestSubnetsInner(
       networkZone = "asia-east",
-      `type` = NetworkCreateRequestSubnetsInnerEnums.Type.cloud,
+      `type` = NetworkCreateRequestSubnetsInner.Type.cloud,
       ipRange = Some("10.10.3.0/24")
     )
   )
@@ -3444,7 +3444,7 @@ runcmd:
   )
 
   val masterLoadBalancerTarget = CreateLoadBalancerRequestTargetsInner(
-    `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.label_selector,
+    `type` = CreateLoadBalancerRequestTargetsInner.Type.label_selector,
     ip = None,
     labelSelector = Some(LoadBalancerTargetLabelSelector("role=kube-master")),
     server = Some(
@@ -3458,13 +3458,13 @@ runcmd:
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
       port = 6443,
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.tcp,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.tcp,
       retries = 3,
       timeout = 5,
       http = None
     ),
     listenPort = 6443,
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -3486,22 +3486,22 @@ runcmd:
     rules = Some(
       List(
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           port = Some("6443"),
           sourceIps = Some(List("10.0.0.0/16")),
           description = Some("Allow Kubernetes API traffic from VPC")
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           port = Some("22"),
           sourceIps = Some(List("10.0.0.0/16")),
           description = Some("Allow SSH within the VPC")
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.udp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.udp,
           port = Some("9345"),
           sourceIps = Some(List("10.0.0.0/16")),
           description = Some("Allow UDP traffic within the VPC")
@@ -3543,13 +3543,13 @@ runcmd:
   )
   val k8sSubnet = NetworkCreateRequestSubnetsInner(
     networkZone = "eu-central",
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.cloud,
+    `type` = NetworkCreateRequestSubnetsInner.Type.cloud,
     ipRange = Some("10.0.1.0/24")
   )
 
   val databaseSubnet = NetworkCreateRequestSubnetsInner(
     networkZone = "eu-central",
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.cloud,
+    `type` = NetworkCreateRequestSubnetsInner.Type.cloud,
     ipRange = Some("10.0.2.0/24")
   )
 
@@ -3558,8 +3558,8 @@ runcmd:
     rules = Some(
       List(
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           port = Some("22"),
           sourceIps = Some(
             List("management-ip-1/32", "management-ip-2/32")
@@ -3567,15 +3567,15 @@ runcmd:
           description = Some("Allow SSH from management IPs only")
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           port = None,
           sourceIps = Some(List("10.0.0.0/16")),
           description = Some("Allow all internal TCP traffic within the VPC")
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           port = Some("6443"),
           sourceIps = Some(
             List("management-ip-1/32", "management-ip-2/32")
@@ -3583,22 +3583,22 @@ runcmd:
           description = Some("Allow Kubernetes API access from management IPs only")
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           port = None,
           sourceIps = Some(List("0.0.0.0/0")),
           description = Some("Allow all outbound TCP traffic")
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.udp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.udp,
           port = None,
           sourceIps = Some(List("0.0.0.0/0")),
           description = Some("Allow all outbound UDP traffic")
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.icmp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.icmp,
           sourceIps = Some(List("0.0.0.0/0")),
           description = Some("Allow all outbound ICMP traffic")
         )
@@ -3611,35 +3611,35 @@ runcmd:
     rules = Some(
       List(
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.icmp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.icmp,
           sourceIps = Some(List("0.0.0.0/0")),
           description = Some("Allow ICMP from anywhere")
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           port = None,
           sourceIps = Some(List("192.168.0.0/16")),
           description = Some("Allow all TCP within the cluster network")
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.udp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.udp,
           port = None,
           sourceIps = Some(List("192.168.0.0/16")),
           description = Some("Allow all UDP within the cluster network")
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           port = Some("22"),
           sourceIps = Some(List("management-ip-1/32", "management-ip-2/32")),
           description = Some("Allow SSH from management IPs only")
         ),
         Rule(
-          direction = RuleEnums.Direction.in,
-          protocol = RuleEnums.Protocol.tcp,
+          direction = Rule.Direction.in,
+          protocol = Rule.Protocol.tcp,
           port = Some("30000-32767"),
           sourceIps = Some(List("0.0.0.0/0")),
           description = Some("Allow NodePorts from any")
@@ -3696,7 +3696,7 @@ runcmd:
 
   val privateSubnet3 = NetworkCreateRequestSubnetsInner(
     networkZone = "eu-central",
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.`cloud`,
+    `type` = NetworkCreateRequestSubnetsInner.Type.`cloud`,
     ipRange = Some("10.0.1.0/24")
   )
 
@@ -3706,7 +3706,7 @@ runcmd:
     loadBalancerType = "lb11",
     name = "web-load-balancer",
     algorithm = Some(
-      LoadBalancerAlgorithm(LoadBalancerAlgorithmEnums.Type.`round_robin`)
+      LoadBalancerAlgorithm(LoadBalancerAlgorithm.Type.`round_robin`)
     ),
     labels = Some(
       Map("type" -> "web")
@@ -3722,7 +3722,7 @@ runcmd:
           healthCheck = LoadBalancerServiceHealthCheck(
             interval = 10,
             port = 80,
-            protocol = LoadBalancerServiceHealthCheckEnums.Protocol.http,
+            protocol = LoadBalancerServiceHealthCheck.Protocol.http,
             retries = 3,
             timeout = 10,
             http = Some(
@@ -3736,7 +3736,7 @@ runcmd:
             )
           ),
           listenPort = 80,
-          protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+          protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
           proxyprotocol = false,
           http = LoadBalancerServiceHTTPSConfig(
             cookieName = "",
@@ -3752,7 +3752,7 @@ runcmd:
     targets = Some(
       Seq(
         CreateLoadBalancerRequestTargetsInner(
-          `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.`server`,
+          `type` = CreateLoadBalancerRequestTargetsInner.Type.`server`,
           ip = None,
           labelSelector = None,
           server = Some(
@@ -3761,7 +3761,7 @@ runcmd:
           usePrivateIp = Some(false)
         ),
         CreateLoadBalancerRequestTargetsInner(
-          `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.`server`,
+          `type` = CreateLoadBalancerRequestTargetsInner.Type.`server`,
           ip = None,
           labelSelector = None,
           server = Some(
@@ -3770,7 +3770,7 @@ runcmd:
           usePrivateIp = Some(false)
         ),
         CreateLoadBalancerRequestTargetsInner(
-          `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.`server`,
+          `type` = CreateLoadBalancerRequestTargetsInner.Type.`server`,
           ip = None,
           labelSelector = None,
           server = Some(
@@ -3788,7 +3788,7 @@ runcmd:
   )
   val webSubnet = NetworkCreateRequestSubnetsInner(
     networkZone = "eu-central",
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.`cloud`,
+    `type` = NetworkCreateRequestSubnetsInner.Type.`cloud`,
     ipRange = Some("10.10.0.0/24")
   )
 
@@ -3799,7 +3799,7 @@ runcmd:
   )
 
   val webLoadBalancerTarget1 = CreateLoadBalancerRequestTargetsInner(
-    `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.`server`,
+    `type` = CreateLoadBalancerRequestTargetsInner.Type.`server`,
     ip = None,
     labelSelector = None,
     server = Some(
@@ -3809,7 +3809,7 @@ runcmd:
   )
 
   val webLoadBalancerTarget2 = CreateLoadBalancerRequestTargetsInner(
-    `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.`server`,
+    `type` = CreateLoadBalancerRequestTargetsInner.Type.`server`,
     ip = None,
     labelSelector = None,
     server = Some(
@@ -3819,7 +3819,7 @@ runcmd:
   )
 
   val webLoadBalancerTarget3 = CreateLoadBalancerRequestTargetsInner(
-    `type` = CreateLoadBalancerRequestTargetsInnerEnums.Type.`server`,
+    `type` = CreateLoadBalancerRequestTargetsInner.Type.`server`,
     ip = None,
     labelSelector = None,
     server = Some(
@@ -3833,7 +3833,7 @@ runcmd:
     healthCheck = LoadBalancerServiceHealthCheck(
       interval = 10,
       port = 80,
-      protocol = LoadBalancerServiceHealthCheckEnums.Protocol.http,
+      protocol = LoadBalancerServiceHealthCheck.Protocol.http,
       retries = 3,
       timeout = 10,
       http = Some(
@@ -3847,7 +3847,7 @@ runcmd:
       )
     ),
     listenPort = 80,
-    protocol = LoadBalancerServiceHTTPSProtocolEnums.Protocol.https,
+    protocol = LoadBalancerServiceHTTPSProtocol.Protocol.https,
     proxyprotocol = false,
     http = LoadBalancerServiceHTTPSConfig(
       cookieName = "",
@@ -3987,7 +3987,7 @@ runcmd:
 
   val mySubnet = NetworkCreateRequestSubnetsInner(
     networkZone = "eu-central",
-    `type` = NetworkCreateRequestSubnetsInnerEnums.Type.vswitch, // Link to Dedicated world
+    `type` = NetworkCreateRequestSubnetsInner.Type.vswitch, // Link to Dedicated world
     ipRange = Some("10.0.1.0/24"),
     vswitchId = Some(12345L) // Your ID from Robot
   )
@@ -4010,92 +4010,92 @@ runcmd:
 
   val firewallRules = List(
     Rule(
-      direction = RuleEnums.Direction.in,
-      protocol = RuleEnums.Protocol.tcp,
+      direction = Rule.Direction.in,
+      protocol = Rule.Protocol.tcp,
       port = Some("22"),
       sourceIps = Some(List("10.10.10.0/24")),
       description = Some("Allow SSH from private network")
     ),
     Rule(
-      direction = RuleEnums.Direction.in,
-      protocol = RuleEnums.Protocol.tcp,
+      direction = Rule.Direction.in,
+      protocol = Rule.Protocol.tcp,
       port = Some("443"),
       sourceIps = Some(List("10.10.2.0/24")),
       description = Some("Allow HTTPS from VPN network")
     ),
     Rule(
-      direction = RuleEnums.Direction.in,
-      protocol = RuleEnums.Protocol.icmp,
+      direction = Rule.Direction.in,
+      protocol = Rule.Protocol.icmp,
       sourceIps = Some(List("10.10.10.0/24")),
       description = Some("Allow ICMP from private network")
     ),
     Rule(
       description = Some("Node port range TCP"),
-      direction = RuleEnums.Direction.in,
-      protocol = RuleEnums.Protocol.tcp,
+      direction = Rule.Direction.in,
+      protocol = Rule.Protocol.tcp,
       port = Some("30000-32767"),
       sourceIps = Some(List("0.0.0.0/0", "::/0"))
     ),
     Rule(
       description = Some("Node port range UDP"),
-      direction = RuleEnums.Direction.in,
-      protocol = RuleEnums.Protocol.udp,
+      direction = Rule.Direction.in,
+      protocol = Rule.Protocol.udp,
       port = Some("30000-32767"),
       sourceIps = Some(List("0.0.0.0/0", "::/0"))
     ),
     Rule(
       description = Some("Allow Kubernetes API access to allowed networks"),
-      direction = RuleEnums.Direction.in,
-      protocol = RuleEnums.Protocol.tcp,
+      direction = Rule.Direction.in,
+      protocol = Rule.Protocol.tcp,
       port = Some("6443"),
       sourceIps = Some(List("10.10.2.0/24", "192.168.6.0/24"))
     ),
     Rule(
       description = Some("Allow all TCP traffic between nodes on the private network"),
-      direction = RuleEnums.Direction.in,
-      protocol = RuleEnums.Protocol.tcp,
+      direction = Rule.Direction.in,
+      protocol = Rule.Protocol.tcp,
       port = None,
       sourceIps = Some(List("10.10.10.0/24"))
     ),
     Rule(
       description = Some("Allow all UDP traffic between nodes on the private network"),
-      direction = RuleEnums.Direction.in,
-      protocol = RuleEnums.Protocol.udp,
+      direction = Rule.Direction.in,
+      protocol = Rule.Protocol.udp,
       port = None,
       sourceIps = Some(List("10.10.200.0/24"))
     ),
     Rule(
       description = Some("Allow port 6443 (Kubernetes API server) between masters"),
-      direction = RuleEnums.Direction.in,
-      protocol = RuleEnums.Protocol.tcp,
+      direction = Rule.Direction.in,
+      protocol = Rule.Protocol.tcp,
       port = Some("6443"),
       sourceIps = Some(List("0.0.0.0/0", "::/0"))
     ),
     Rule(
       description = Some("Allow wireguard traffic (Cilium)"),
-      direction = RuleEnums.Direction.in,
-      protocol = RuleEnums.Protocol.tcp,
+      direction = Rule.Direction.in,
+      protocol = Rule.Protocol.tcp,
       port = Some("51820"),
       sourceIps = Some(List("0.0.0.0/0", "::/0"))
     ),
     Rule(
       description = Some("Allow etcd traffic between masters"),
-      direction = RuleEnums.Direction.in,
-      protocol = RuleEnums.Protocol.tcp,
+      direction = Rule.Direction.in,
+      protocol = Rule.Protocol.tcp,
       port = Some("2379"),
       sourceIps = Some(List("10.10.89.0/24"))
     ),
     Rule(
       description = Some("Allow etcd traffic between masters"),
-      direction = RuleEnums.Direction.in,
-      protocol = RuleEnums.Protocol.tcp,
+      direction = Rule.Direction.in,
+      protocol = Rule.Protocol.tcp,
       port = Some("2380"),
       sourceIps = Some(List("10.10.89.0/24"))
     ),
     Rule(
       description = Some("Allow traffic between nodes for peer-to-peer image distribution"),
-      direction = RuleEnums.Direction.in,
-      protocol = RuleEnums.Protocol.tcp,
+      direction = Rule.Direction.in,
+      protocol = Rule.Protocol.tcp,
       port = Some("5001"),
       sourceIps = Some(List("0.0.0.0/0", "::/0"))
     )
@@ -4105,7 +4105,7 @@ runcmd:
 
   val exampleRrsetA = CreateZoneRequestRrsetsInner(
     name = "www",
-    `type` = CreateZoneRequestRrsetsInnerEnums.Type.A,
+    `type` = CreateZoneRequestRrsetsInner.Type.A,
     records = Seq(
       Record(value = "203.0.113.1", comment = Some("primary web server")),
       Record(value = "203.0.113.2", comment = None)
@@ -4116,7 +4116,7 @@ runcmd:
 
   val exampleApexRrset = CreateZoneRequestRrsetsInner(
     name = "@",
-    `type` = CreateZoneRequestRrsetsInnerEnums.Type.A,
+    `type` = CreateZoneRequestRrsetsInner.Type.A,
     records = Seq(Record(value = "203.0.113.1", comment = None)),
     ttl = None,
     labels = None
@@ -4124,7 +4124,7 @@ runcmd:
 
   val createPrimaryZoneRequest = CreateZoneRequest(
     name = "example.com",
-    mode = CreateZoneRequestEnums.Mode.primary,
+    mode = CreateZoneRequest.Mode.primary,
     ttl = Some(3600),
     labels = Some(Map("environment" -> "production")),
     primaryNameservers = None,
@@ -4141,7 +4141,7 @@ runcmd:
 
   val createSecondaryZoneRequest = CreateZoneRequest(
     name = "secondary-example.com",
-    mode = CreateZoneRequestEnums.Mode.secondary,
+    mode = CreateZoneRequest.Mode.secondary,
     ttl = None,
     labels = Some(Map("environment" -> "production")),
     primaryNameservers = Some(Seq(secondaryZonePrimaryNameserver)),
@@ -4195,7 +4195,7 @@ runcmd:
 
   val updateImageRequest = UpdateImageRequest(
     description = Some("Golden image for web servers"),
-    `type` = Some(UpdateImageRequestEnums.Type.snapshot),
+    `type` = Some(UpdateImageRequest.Type.snapshot),
     labels = Some(Map("environment" -> "production"))
   )
 
@@ -4221,7 +4221,7 @@ runcmd:
   )
 
   val changeLoadBalancerAlgorithmRequest = LoadBalancerAlgorithm(
-    `type` = LoadBalancerAlgorithmEnums.Type.least_connections
+    `type` = LoadBalancerAlgorithm.Type.least_connections
   )
 
   val changeLoadbalancerDnsPtrRequest = ChangeLoadbalancerDnsPtrRequest(

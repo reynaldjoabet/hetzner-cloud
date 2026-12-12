@@ -125,14 +125,14 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class LoadBalancerTargetHealthStatusInner(
     @named("listen_port") listenPort: Int,
-    @named("status") status: LoadBalancerTargetHealthStatusInnerEnums.Status,
+    @named("status") status: LoadBalancerTargetHealthStatusInner.Status,
     /* Additional details about why the health check failed. Only present when `status` is `unhealthy`. */
-    @named("detail") detail: Option[LoadBalancerTargetHealthStatusInnerEnums.Detail] = scala.None,
+    @named("detail") detail: Option[LoadBalancerTargetHealthStatusInner.Detail] = scala.None,
     /* HTTP status code returned by the target during the last health check. Only present when `status` is `unhealthy` and `detail` is `unexpected_http_status`. */
     @named("http_status_code") httpStatusCode: Option[Int] = scala.None
 )
 
-object LoadBalancerTargetHealthStatusInnerEnums:
+object LoadBalancerTargetHealthStatusInner:
   enum Status:
     case `healthy`
     case `unhealthy`
@@ -175,4 +175,4 @@ object LoadBalancerTargetHealthStatusInnerEnums:
       "unexpected_http_content",
       "unknown_default_open_api"
     )
-end LoadBalancerTargetHealthStatusInnerEnums
+end LoadBalancerTargetHealthStatusInner

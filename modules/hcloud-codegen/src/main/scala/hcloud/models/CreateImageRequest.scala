@@ -127,12 +127,12 @@ case class CreateImageRequest(
     /* Description of the Image, will be auto-generated if not set. */
     @named("description") description: Option[String] = scala.None,
     /* Type of Image to create. */
-    @named("type") `type`: Option[CreateImageRequestEnums.Type] = scala.None,
+    @named("type") `type`: Option[CreateImageRequest.Type] = scala.None,
     /* User-defined labels (`key/value` pairs) for the Resource. For more information, see \"[Labels](#description/labels)\".  */
     @named("labels") labels: Option[Map[String, String]] = scala.None
 )
 
-object CreateImageRequestEnums:
+object CreateImageRequest:
   enum Type:
     case `snapshot`
     case `backup`
@@ -149,4 +149,4 @@ object CreateImageRequestEnums:
       "backup",
       "unknown_default_open_api"
     )
-end CreateImageRequestEnums
+end CreateImageRequest
