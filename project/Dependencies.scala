@@ -15,7 +15,7 @@ object Dependencies {
 
     // --- HTTP ---
     val http4s = "0.23.39"
-    val sttp4 = "4.1.5"
+    val sttp4 = "4.1.6"
     val tapir = "1.13.27"
     val jsonRpc = "0.2.0"
 
