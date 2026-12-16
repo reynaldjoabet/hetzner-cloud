@@ -151,6 +151,9 @@ object Certificates:
     Certificates(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class Certificates[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): Certificates[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -181,14 +184,14 @@ case class Certificates[Auth <: hcloud.Authorization] private (baseUrl: String, 
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], CreateCertificateResponse]] =
     val requestURL =
-      ParamEncoding.url(baseUrl, "certificates")
+      ParamEncoding.url(baseUri, "certificates")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(createCertificateRequest))
-      .response(asJson[CreateCertificateResponse])
+      .body(jsonBody(createCertificateRequest))
+      .response(asJsonBody[CreateCertificateResponse])
 
   /** Deletes a Certificate.
     *
@@ -205,7 +208,7 @@ case class Certificates[Auth <: hcloud.Authorization] private (baseUrl: String, 
   ): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "certificates", idPathParam)
+      ParamEncoding.url(baseUri, "certificates", idPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
@@ -227,12 +230,12 @@ case class Certificates[Auth <: hcloud.Authorization] private (baseUrl: String, 
   ): sttp.client4.Request[Either[ResponseException[String], CertificateResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "certificates", idPathParam)
+      ParamEncoding.url(baseUri, "certificates", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[CertificateResponse])
+      .response(asJsonBody[CertificateResponse])
 
   /** Returns all Certificate objects.
     *
@@ -271,7 +274,7 @@ case class Certificates[Auth <: hcloud.Authorization] private (baseUrl: String, 
   ): sttp.client4.Request[Either[ResponseException[String], CertificatesResponse]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "certificates")
+        .url(baseUri, "certificates")
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, ParamStyle.FORM, true))
@@ -282,7 +285,7 @@ case class Certificates[Auth <: hcloud.Authorization] private (baseUrl: String, 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[CertificatesResponse])
+      .response(asJsonBody[CertificatesResponse])
 
   /** Updates the Certificate properties. Note: if the Certificate object changes during the request, the response will
     * be a “conflict” error.
@@ -301,14 +304,14 @@ case class Certificates[Auth <: hcloud.Authorization] private (baseUrl: String, 
   ): sttp.client4.Request[Either[ResponseException[String], CertificateResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "certificates", idPathParam)
+      ParamEncoding.url(baseUri, "certificates", idPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(updateCertificateRequest))
-      .response(asJson[CertificateResponse])
+      .body(jsonBody(updateCertificateRequest))
+      .response(asJsonBody[CertificateResponse])
 
 end Certificates
 

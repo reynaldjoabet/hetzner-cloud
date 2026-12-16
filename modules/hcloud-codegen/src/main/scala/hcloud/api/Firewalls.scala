@@ -151,6 +151,9 @@ object Firewalls:
     Firewalls(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class Firewalls[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): Firewalls[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -180,14 +183,14 @@ case class Firewalls[Auth <: hcloud.Authorization] private (baseUrl: String, aut
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], CreateFirewallResponse]] =
     val requestURL =
-      ParamEncoding.url(baseUrl, "firewalls")
+      ParamEncoding.url(baseUri, "firewalls")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(createFirewallRequest))
-      .response(asJson[CreateFirewallResponse])
+      .body(jsonBody(createFirewallRequest))
+      .response(asJsonBody[CreateFirewallResponse])
 
   /** Deletes the [Firewall](#tag/firewalls). #### Operation specific errors | Status | Code | Description | | --- | --- |
     * --- | | `422` | `resource_in_use` | [Firewall](#tag/firewalls) still applied to a resource |
@@ -205,7 +208,7 @@ case class Firewalls[Auth <: hcloud.Authorization] private (baseUrl: String, aut
   ): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "firewalls", idPathParam)
+      ParamEncoding.url(baseUri, "firewalls", idPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
@@ -227,12 +230,12 @@ case class Firewalls[Auth <: hcloud.Authorization] private (baseUrl: String, aut
   ): sttp.client4.Request[Either[ResponseException[String], FirewallResponse1]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "firewalls", idPathParam)
+      ParamEncoding.url(baseUri, "firewalls", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[FirewallResponse1])
+      .response(asJsonBody[FirewallResponse1])
 
   /** Returns all [Firewalls](#tag/firewalls). Use the provided URI parameters to modify the result.
     *
@@ -267,7 +270,7 @@ case class Firewalls[Auth <: hcloud.Authorization] private (baseUrl: String, aut
   ): sttp.client4.Request[Either[ResponseException[String], FirewallsResponse]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "firewalls")
+        .url(baseUri, "firewalls")
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, ParamStyle.FORM, true))
@@ -277,7 +280,7 @@ case class Firewalls[Auth <: hcloud.Authorization] private (baseUrl: String, aut
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[FirewallsResponse])
+      .response(asJsonBody[FirewallsResponse])
 
   /** Update a [Firewall](#tag/firewalls). In case of a parallel running change on the [Firewall](#tag/firewalls) a
     * `conflict` error will be returned.
@@ -296,14 +299,14 @@ case class Firewalls[Auth <: hcloud.Authorization] private (baseUrl: String, aut
   ): sttp.client4.Request[Either[ResponseException[String], FirewallResponse1]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "firewalls", idPathParam)
+      ParamEncoding.url(baseUri, "firewalls", idPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(updateFirewallRequest))
-      .response(asJson[FirewallResponse1])
+      .body(jsonBody(updateFirewallRequest))
+      .response(asJsonBody[FirewallResponse1])
 
 end Firewalls
 

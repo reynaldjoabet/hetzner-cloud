@@ -158,6 +158,9 @@ object FirewallActions:
     FirewallActions(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class FirewallActions[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): FirewallActions[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -197,14 +200,14 @@ case class FirewallActions[Auth <: hcloud.Authorization] private (baseUrl: Strin
   ): sttp.client4.Request[Either[ResponseException[String], ActionListResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "firewalls", idPathParam, "actions", "apply_to_resources")
+      ParamEncoding.url(baseUri, "firewalls", idPathParam, "actions", "apply_to_resources")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(applyToResourcesRequest))
-      .response(asJson[ActionListResponse])
+      .body(jsonBody(applyToResourcesRequest))
+      .response(asJsonBody[ActionListResponse])
 
   /** **Deprecated**: This operation is deprecated, see our
     * [changelog](https://docs.hetzner.cloud/changelog#2026-04-30-deprecate-get-resource-action-endpoints) for more
@@ -226,12 +229,12 @@ case class FirewallActions[Auth <: hcloud.Authorization] private (baseUrl: Strin
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val actionIdPathParam = ParamEncoding.path("action_id", actionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "firewalls", idPathParam, "actions", actionIdPathParam)
+      ParamEncoding.url(baseUri, "firewalls", idPathParam, "actions", actionIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Returns the specific [Action](#tag/actions).
     *
@@ -248,12 +251,12 @@ case class FirewallActions[Auth <: hcloud.Authorization] private (baseUrl: Strin
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "firewalls", "actions", idPathParam)
+      ParamEncoding.url(baseUri, "firewalls", "actions", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Returns all [Actions](#tag/actions) for the [Firewall](#tag/firewalls). Use the provided URI parameters to modify
     * the result.
@@ -289,7 +292,7 @@ case class FirewallActions[Auth <: hcloud.Authorization] private (baseUrl: Strin
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "firewalls", idPathParam, "actions")
+        .url(baseUri, "firewalls", idPathParam, "actions")
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
@@ -298,7 +301,7 @@ case class FirewallActions[Auth <: hcloud.Authorization] private (baseUrl: Strin
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionListResponseWithMeta])
+      .response(asJsonBody[ActionListResponseWithMeta])
 
   /** Returns all [Actions](#tag/actions) for [Firewalls](#tag/firewalls). Use the provided URI parameters to modify the
     * result.
@@ -334,7 +337,7 @@ case class FirewallActions[Auth <: hcloud.Authorization] private (baseUrl: Strin
   ): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "firewalls", "actions")
+        .url(baseUri, "firewalls", "actions")
         .addQuerySegments(ParamEncoding.query("id", id, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
@@ -344,7 +347,7 @@ case class FirewallActions[Auth <: hcloud.Authorization] private (baseUrl: Strin
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionListResponseWithMeta])
+      .response(asJsonBody[ActionListResponseWithMeta])
 
   /** Removes a [Firewall](#tag/firewalls) from multiple resources. Supported resources: - [Servers](#tag/servers) (with
     * a public network interface) A [Firewall](#tag/firewalls) is removed from a resource once the related
@@ -368,14 +371,14 @@ case class FirewallActions[Auth <: hcloud.Authorization] private (baseUrl: Strin
   ): sttp.client4.Request[Either[ResponseException[String], ActionListResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "firewalls", idPathParam, "actions", "remove_from_resources")
+      ParamEncoding.url(baseUri, "firewalls", idPathParam, "actions", "remove_from_resources")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(removeFromResourcesRequest))
-      .response(asJson[ActionListResponse])
+      .body(jsonBody(removeFromResourcesRequest))
+      .response(asJsonBody[ActionListResponse])
 
   /** Set the rules of a [Firewall](#tag/firewalls). Overwrites the existing rules with the given ones. Pass an empty
     * array to remove all rules. Rules are limited to 50 entries per [Firewall](#tag/firewalls) and [500 effective
@@ -395,14 +398,14 @@ case class FirewallActions[Auth <: hcloud.Authorization] private (baseUrl: Strin
   ): sttp.client4.Request[Either[ResponseException[String], ActionListResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "firewalls", idPathParam, "actions", "set_rules")
+      ParamEncoding.url(baseUri, "firewalls", idPathParam, "actions", "set_rules")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(setRulesRequest))
-      .response(asJson[ActionListResponse])
+      .body(jsonBody(setRulesRequest))
+      .response(asJsonBody[ActionListResponse])
 
 end FirewallActions
 

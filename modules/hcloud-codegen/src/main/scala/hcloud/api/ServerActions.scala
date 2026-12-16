@@ -170,6 +170,9 @@ object ServerActions:
     ServerActions(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): ServerActions[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -201,14 +204,14 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "add_to_placement_group")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "add_to_placement_group")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(addToPlacementGroupRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(addToPlacementGroupRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Attaches an ISO to a Server. The Server will immediately see it as a new disk. An already attached ISO will
     * automatically be detached before the new ISO is attached. Servers with attached ISOs have a modified boot order:
@@ -228,14 +231,14 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "attach_iso")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "attach_iso")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(attachServerIsoRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(attachServerIsoRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Attaches a Server to a network. This will complement the fixed public Server interface by adding an additional
     * ethernet interface to the Server which is connected to the specified network. The Server will get an IP auto
@@ -261,14 +264,14 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "attach_to_network")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "attach_to_network")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(attachToNetworkRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(attachToNetworkRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Changes the alias IPs of an already attached Network. Note that the existing aliases for the specified Network
     * will be replaced with these provided in the request body. So if you want to add an alias IP, you have to provide
@@ -288,14 +291,14 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "change_alias_ips")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "change_alias_ips")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(changeServerAliasIpsRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(changeServerAliasIpsRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Changes the hostname that will appear when getting the hostname belonging to the primary IPs (IPv4 and IPv6) of
     * this Server. Floating IPs assigned to the Server are not affected by this.
@@ -317,14 +320,14 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "change_dns_ptr")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "change_dns_ptr")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(serverChangeDnsPtrRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(serverChangeDnsPtrRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Changes the protection configuration of the Server.
     *
@@ -342,14 +345,14 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "change_protection")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "change_protection")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(changeServerProtectionRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(changeServerProtectionRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Changes the type (Cores, RAM and disk sizes) of a Server. Server must be powered off for this command to succeed.
     * This copies the content of its disk, and starts it again. You can only migrate to Server types with the same
@@ -373,14 +376,14 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "change_type")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "change_type")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(changeServerTypeRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(changeServerTypeRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Creates an Image (snapshot) from a Server by copying the contents of its disks. This creates a snapshot of the
     * current state of the disk and copies it into an Image. If the Server is currently running you must make sure that
@@ -405,14 +408,14 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], CreateServerImage201Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "create_image")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "create_image")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(createImageRequest))
-      .response(asJson[CreateServerImage201Response])
+      .body(jsonBody(createImageRequest))
+      .response(asJsonBody[CreateServerImage201Response])
 
   /** Detaches a Server from a network. The interface for this network will vanish.
     *
@@ -430,14 +433,14 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "detach_from_network")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "detach_from_network")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(detachFromNetworkRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(detachFromNetworkRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Detaches an ISO from a Server. In case no ISO Image is attached to the Server, the status of the returned Action
     * is immediately set to `success`.
@@ -455,12 +458,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "detach_iso")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "detach_iso")
 
     basicRequest
       .method(Method.POST, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Disables the automatic backup option and deletes all existing Backups for a Server. No more additional charges for
     * backups will be made. Caution: This immediately removes all existing backups for the Server!
@@ -478,12 +481,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "disable_backup")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "disable_backup")
 
     basicRequest
       .method(Method.POST, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Disables the Hetzner Rescue System for a Server. This makes a Server start from its disks on next reboot. Rescue
     * Mode is automatically disabled when you first boot into it or if you do not use it for 60 minutes. Disabling
@@ -502,12 +505,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "disable_rescue")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "disable_rescue")
 
     basicRequest
       .method(Method.POST, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Enables and configures the automatic daily backup option for the Server. Enabling automatic backups will increase
     * the price of the Server by 20%. In return, you will get seven slots where Images of type backup can be stored.
@@ -526,12 +529,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "enable_backup")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "enable_backup")
 
     basicRequest
       .method(Method.POST, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Enable the Hetzner Rescue System for this Server. The next time a Server with enabled rescue mode boots it will
     * start a special minimal Linux distribution designed for repair and reinstall. In case a Server cannot boot on its
@@ -554,14 +557,14 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], EnableServerRescue201Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "enable_rescue")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "enable_rescue")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(enableServerRescueRequest))
-      .response(asJson[EnableServerRescue201Response])
+      .body(jsonBody(enableServerRescueRequest))
+      .response(asJsonBody[EnableServerRescue201Response])
 
   /** **Deprecated**: This operation is deprecated, see our
     * [changelog](https://docs.hetzner.cloud/changelog#2026-04-30-deprecate-get-resource-action-endpoints) for more
@@ -583,12 +586,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val actionIdPathParam = ParamEncoding.path("action_id", actionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", actionIdPathParam)
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", actionIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Returns a specific Action object.
     *
@@ -605,12 +608,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", "actions", idPathParam)
+      ParamEncoding.url(baseUri, "servers", "actions", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Returns all Action objects for a Server. You can `sort` the results by using the sort URI parameter, and filter
     * them with the `status` parameter.
@@ -646,7 +649,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "servers", idPathParam, "actions")
+        .url(baseUri, "servers", idPathParam, "actions")
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
@@ -655,7 +658,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionListResponseWithMeta])
+      .response(asJsonBody[ActionListResponseWithMeta])
 
   /** Returns all Action objects. You can `sort` the results by using the sort URI parameter, and filter them with the
     * `status` and `id` parameter.
@@ -691,7 +694,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "servers", "actions")
+        .url(baseUri, "servers", "actions")
         .addQuerySegments(ParamEncoding.query("id", id, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
@@ -701,7 +704,7 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionListResponseWithMeta])
+      .response(asJsonBody[ActionListResponseWithMeta])
 
   /** Cuts power to the Server. This forcefully stops it without giving the Server operating system time to gracefully
     * stop. May lead to data loss, equivalent to pulling the power cord. Power off should only be used when shutdown
@@ -720,12 +723,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "poweroff")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "poweroff")
 
     basicRequest
       .method(Method.POST, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Starts a Server by turning its power on.
     *
@@ -742,12 +745,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "poweron")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "poweron")
 
     basicRequest
       .method(Method.POST, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Reboots a Server gracefully by sending an ACPI request. The Server operating system must support ACPI and react to
     * the request, otherwise the Server will not reboot.
@@ -765,12 +768,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "reboot")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "reboot")
 
     basicRequest
       .method(Method.POST, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Rebuilds a Server overwriting its disk with the content of an Image, thereby **destroying all data** on the target
     * Server The Image can either be one you have created earlier (`backup` or `snapshot` Image) or it can be a
@@ -793,14 +796,14 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], RebuildServer201Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "rebuild")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "rebuild")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(rebuildServerRequest))
-      .response(asJson[RebuildServer201Response])
+      .body(jsonBody(rebuildServerRequest))
+      .response(asJsonBody[RebuildServer201Response])
 
   /** Removes a Server from a Placement Group.
     *
@@ -817,12 +820,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "remove_from_placement_group")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "remove_from_placement_group")
 
     basicRequest
       .method(Method.POST, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Requests credentials for remote access via VNC over websocket to keyboard, monitor, and mouse for a Server. The
     * provided URL is valid for 1 minute, after this period a new url needs to be created to connect to the Server. How
@@ -841,12 +844,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], RequestServerConsole201Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "request_console")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "request_console")
 
     basicRequest
       .method(Method.POST, requestURL)
       .auth(authConfig)
-      .response(asJson[RequestServerConsole201Response])
+      .response(asJsonBody[RequestServerConsole201Response])
 
   /** Cuts power to a Server and starts it again. This forcefully stops it without giving the Server operating system
     * time to gracefully stop. This may lead to data loss, it’s equivalent to pulling the power cord and plugging it in
@@ -865,12 +868,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "reset")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "reset")
 
     basicRequest
       .method(Method.POST, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Resets the root password. Only works for Linux systems that are running the qemu guest agent. Server must be
     * powered on (status `running`) in order for this operation to succeed. This will generate a new password for this
@@ -890,12 +893,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ResetServerPassword201Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "reset_password")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "reset_password")
 
     basicRequest
       .method(Method.POST, requestURL)
       .auth(authConfig)
-      .response(asJson[ResetServerPassword201Response])
+      .response(asJsonBody[ResetServerPassword201Response])
 
   /** Shuts down a Server gracefully by sending an ACPI shutdown request. The Server operating system must support ACPI
     * and react to the request, otherwise the Server will not shut down. Please note that the `action` status in this
@@ -915,12 +918,12 @@ case class ServerActions[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam, "actions", "shutdown")
+      ParamEncoding.url(baseUri, "servers", idPathParam, "actions", "shutdown")
 
     basicRequest
       .method(Method.POST, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
 end ServerActions
 

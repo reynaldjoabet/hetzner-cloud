@@ -160,6 +160,9 @@ object NetworkActions:
     NetworkActions(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class NetworkActions[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): NetworkActions[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -189,14 +192,14 @@ case class NetworkActions[Auth <: hcloud.Authorization] private (baseUrl: String
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "networks", idPathParam, "actions", "add_route")
+      ParamEncoding.url(baseUri, "networks", idPathParam, "actions", "add_route")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(addRouteRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(addRouteRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Adds a new subnet to the [Network](#tag/networks). If the subnet `ip_range` is not provided, the first available
     * `/24` IP range will be used. If a change is currently being performed on this [Network](#tag/networks), a error
@@ -216,14 +219,14 @@ case class NetworkActions[Auth <: hcloud.Authorization] private (baseUrl: String
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "networks", idPathParam, "actions", "add_subnet")
+      ParamEncoding.url(baseUri, "networks", idPathParam, "actions", "add_subnet")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(addSubnetRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(addSubnetRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Changes the IP range of a [Network](#tag/networks). The following restrictions apply to changing the IP range: -
     * IP ranges can only be extended and never shrunk. - IPs can only be added to the end of the existing range,
@@ -250,14 +253,14 @@ case class NetworkActions[Auth <: hcloud.Authorization] private (baseUrl: String
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "networks", idPathParam, "actions", "change_ip_range")
+      ParamEncoding.url(baseUri, "networks", idPathParam, "actions", "change_ip_range")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(changeIPRangeRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(changeIPRangeRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Changes the protection settings of a [Network](#tag/networks). If a change is currently being performed on this
     * [Network](#tag/networks), a error response with code `conflict` will be returned.
@@ -276,14 +279,14 @@ case class NetworkActions[Auth <: hcloud.Authorization] private (baseUrl: String
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "networks", idPathParam, "actions", "change_protection")
+      ParamEncoding.url(baseUri, "networks", idPathParam, "actions", "change_protection")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(changeProtectionRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(changeProtectionRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Delete a route entry from a [Network](#tag/networks). If a change is currently being performed on this
     * [Network](#tag/networks), a error response with code `conflict` will be returned.
@@ -302,14 +305,14 @@ case class NetworkActions[Auth <: hcloud.Authorization] private (baseUrl: String
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "networks", idPathParam, "actions", "delete_route")
+      ParamEncoding.url(baseUri, "networks", idPathParam, "actions", "delete_route")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(deleteRouteRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(deleteRouteRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Deletes a single subnet entry from a [Network](#tag/networks). Subnets containing attached resources can not be
     * deleted, they must be detached beforehand. If a change is currently being performed on this
@@ -329,14 +332,14 @@ case class NetworkActions[Auth <: hcloud.Authorization] private (baseUrl: String
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "networks", idPathParam, "actions", "delete_subnet")
+      ParamEncoding.url(baseUri, "networks", idPathParam, "actions", "delete_subnet")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(deleteSubnetRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(deleteSubnetRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** **Deprecated**: This operation is deprecated, see our
     * [changelog](https://docs.hetzner.cloud/changelog#2026-04-30-deprecate-get-resource-action-endpoints) for more
@@ -358,12 +361,12 @@ case class NetworkActions[Auth <: hcloud.Authorization] private (baseUrl: String
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val actionIdPathParam = ParamEncoding.path("action_id", actionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "networks", idPathParam, "actions", actionIdPathParam)
+      ParamEncoding.url(baseUri, "networks", idPathParam, "actions", actionIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Returns a single [Action](#tag/actions).
     *
@@ -380,12 +383,12 @@ case class NetworkActions[Auth <: hcloud.Authorization] private (baseUrl: String
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "networks", "actions", idPathParam)
+      ParamEncoding.url(baseUri, "networks", "actions", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Lists [Actions](#tag/actions) for a [Network](#tag/networks). Use the provided URI parameters to modify the
     * result.
@@ -421,7 +424,7 @@ case class NetworkActions[Auth <: hcloud.Authorization] private (baseUrl: String
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "networks", idPathParam, "actions")
+        .url(baseUri, "networks", idPathParam, "actions")
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
@@ -430,7 +433,7 @@ case class NetworkActions[Auth <: hcloud.Authorization] private (baseUrl: String
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionListResponseWithMeta])
+      .response(asJsonBody[ActionListResponseWithMeta])
 
   /** Lists multiple [Actions](#tag/actions). Use the provided URI parameters to modify the result.
     *
@@ -465,7 +468,7 @@ case class NetworkActions[Auth <: hcloud.Authorization] private (baseUrl: String
   ): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "networks", "actions")
+        .url(baseUri, "networks", "actions")
         .addQuerySegments(ParamEncoding.query("id", id, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
@@ -475,7 +478,7 @@ case class NetworkActions[Auth <: hcloud.Authorization] private (baseUrl: String
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionListResponseWithMeta])
+      .response(asJsonBody[ActionListResponseWithMeta])
 
 end NetworkActions
 

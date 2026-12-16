@@ -151,6 +151,9 @@ object PrimaryIPs:
     PrimaryIPs(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): PrimaryIPs[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -185,14 +188,14 @@ case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, au
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], CreatePrimaryIPResponse]] =
     val requestURL =
-      ParamEncoding.url(baseUrl, "primary_ips")
+      ParamEncoding.url(baseUri, "primary_ips")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(primaryIPCreateRequest))
-      .response(asJson[CreatePrimaryIPResponse])
+      .body(jsonBody(primaryIPCreateRequest))
+      .response(asJsonBody[CreatePrimaryIPResponse])
 
   /** Deletes a [Primary IP](#tag/primary-ips). The [Server](#tag/servers) must be powered off (status `off`) in order
     * for this operation to succeed. If assigned to a [Server](#tag/servers) the [Primary IP](#tag/primary-ips) will be
@@ -214,7 +217,7 @@ case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, au
   ): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "primary_ips", idPathParam)
+      ParamEncoding.url(baseUri, "primary_ips", idPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
@@ -236,12 +239,12 @@ case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, au
   ): sttp.client4.Request[Either[ResponseException[String], PrimaryIPResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "primary_ips", idPathParam)
+      ParamEncoding.url(baseUri, "primary_ips", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[PrimaryIPResponse])
+      .response(asJsonBody[PrimaryIPResponse])
 
   /** List multiple [Primary IPs](#tag/primary-ips). Use the provided URI parameters to modify the result.
     *
@@ -279,7 +282,7 @@ case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, au
   ): sttp.client4.Request[Either[ResponseException[String], PrimaryIPsResponse]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "primary_ips")
+        .url(baseUri, "primary_ips")
         .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("ip", ip, ParamStyle.FORM, true))
@@ -290,7 +293,7 @@ case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, au
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[PrimaryIPsResponse])
+      .response(asJsonBody[PrimaryIPsResponse])
 
   /** Update a [Primary IP](#tag/primary-ips). If another change is concurrently performed on this [Primary
     * IP](#tag/primary-ips), a error response with code `conflict` will be returned.
@@ -309,14 +312,14 @@ case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, au
   ): sttp.client4.Request[Either[ResponseException[String], PrimaryIPResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "primary_ips", idPathParam)
+      ParamEncoding.url(baseUri, "primary_ips", idPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(primaryIPUpdateRequest))
-      .response(asJson[PrimaryIPResponse])
+      .body(jsonBody(primaryIPUpdateRequest))
+      .response(asJsonBody[PrimaryIPResponse])
 
 end PrimaryIPs
 

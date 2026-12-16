@@ -148,6 +148,9 @@ object ServerTypes:
     ServerTypes(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class ServerTypes[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): ServerTypes[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -175,12 +178,12 @@ case class ServerTypes[Auth <: hcloud.Authorization] private (baseUrl: String, a
   ): sttp.client4.Request[Either[ResponseException[String], GetServerType200Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "server_types", idPathParam)
+      ParamEncoding.url(baseUri, "server_types", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[GetServerType200Response])
+      .response(asJsonBody[GetServerType200Response])
 
   /** Gets all Server type objects.
     *
@@ -211,7 +214,7 @@ case class ServerTypes[Auth <: hcloud.Authorization] private (baseUrl: String, a
   ): sttp.client4.Request[Either[ResponseException[String], ListServerTypes200Response]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "server_types")
+        .url(baseUri, "server_types")
         .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("per_page", perPage, ParamStyle.FORM, true))
@@ -220,7 +223,7 @@ case class ServerTypes[Auth <: hcloud.Authorization] private (baseUrl: String, a
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ListServerTypes200Response])
+      .response(asJsonBody[ListServerTypes200Response])
 
 end ServerTypes
 

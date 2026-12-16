@@ -151,6 +151,9 @@ object Volumes:
     Volumes(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): Volumes[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -185,14 +188,14 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], CreateVolume201Response]] =
     val requestURL =
-      ParamEncoding.url(baseUrl, "volumes")
+      ParamEncoding.url(baseUri, "volumes")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(createVolumeRequest))
-      .response(asJson[CreateVolume201Response])
+      .body(jsonBody(createVolumeRequest))
+      .response(asJsonBody[CreateVolume201Response])
 
   /** Deletes a volume. All Volume data is irreversibly destroyed. The Volume must not be attached to a Server and it
     * must not have delete protection enabled.
@@ -210,7 +213,7 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
   ): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "volumes", idPathParam)
+      ParamEncoding.url(baseUri, "volumes", idPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
@@ -232,12 +235,12 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
   ): sttp.client4.Request[Either[ResponseException[String], GetVolume200Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "volumes", idPathParam)
+      ParamEncoding.url(baseUri, "volumes", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[GetVolume200Response])
+      .response(asJsonBody[GetVolume200Response])
 
   /** Gets all existing Volumes that you have available.
     *
@@ -276,7 +279,7 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
   ): sttp.client4.Request[Either[ResponseException[String], ListVolumes200Response]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "volumes")
+        .url(baseUri, "volumes")
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
@@ -287,7 +290,7 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ListVolumes200Response])
+      .response(asJsonBody[ListVolumes200Response])
 
   /** Updates the Volume properties.
     *
@@ -305,14 +308,14 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
   ): sttp.client4.Request[Either[ResponseException[String], GetVolume200Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "volumes", idPathParam)
+      ParamEncoding.url(baseUri, "volumes", idPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(updateVolumeRequest))
-      .response(asJson[GetVolume200Response])
+      .body(jsonBody(updateVolumeRequest))
+      .response(asJsonBody[GetVolume200Response])
 
 end Volumes
 

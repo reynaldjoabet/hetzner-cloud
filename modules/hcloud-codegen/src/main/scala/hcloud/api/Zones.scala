@@ -153,6 +153,9 @@ object Zones:
     Zones(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class Zones[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): Zones[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -179,14 +182,14 @@ case class Zones[Auth <: hcloud.Authorization] private (baseUrl: String, authCon
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], CreateZone201Response]] =
     val requestURL =
-      ParamEncoding.url(baseUrl, "zones")
+      ParamEncoding.url(baseUri, "zones")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(createZoneRequest))
-      .response(asJson[CreateZone201Response])
+      .body(jsonBody(createZoneRequest))
+      .response(asJsonBody[CreateZone201Response])
 
   /** Deletes a [Zone](#tag/zones).
     *
@@ -203,12 +206,12 @@ case class Zones[Auth <: hcloud.Authorization] private (baseUrl: String, authCon
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam)
+      ParamEncoding.url(baseUri, "zones", idOrNamePathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Returns a single [Zone](#tag/zones).
     *
@@ -225,12 +228,12 @@ case class Zones[Auth <: hcloud.Authorization] private (baseUrl: String, authCon
   ): sttp.client4.Request[Either[ResponseException[String], GetZone200Response]] =
     val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam)
+      ParamEncoding.url(baseUri, "zones", idOrNamePathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[GetZone200Response])
+      .response(asJsonBody[GetZone200Response])
 
   /** Returns a generated [Zone](#tag/zones) file in BIND (RFC
     * [1034](https://datatracker.ietf.org/doc/html/rfc1034)/[1035](https://datatracker.ietf.org/doc/html/rfc1035))
@@ -251,12 +254,12 @@ case class Zones[Auth <: hcloud.Authorization] private (baseUrl: String, authCon
   ): sttp.client4.Request[Either[ResponseException[String], GetZoneZonefile200Response]] =
     val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "zonefile")
+      ParamEncoding.url(baseUri, "zones", idOrNamePathParam, "zonefile")
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[GetZoneZonefile200Response])
+      .response(asJsonBody[GetZoneZonefile200Response])
 
   /** Returns all [Zones](#tag/zones). Use the provided URI parameters to modify the result.
     *
@@ -295,7 +298,7 @@ case class Zones[Auth <: hcloud.Authorization] private (baseUrl: String, authCon
   ): sttp.client4.Request[Either[ResponseException[String], ListZones200Response]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "zones")
+        .url(baseUri, "zones")
         .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("mode", mode, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, ParamStyle.FORM, true))
@@ -306,7 +309,7 @@ case class Zones[Auth <: hcloud.Authorization] private (baseUrl: String, authCon
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ListZones200Response])
+      .response(asJsonBody[ListZones200Response])
 
   /** Updates a [Zone](#tag/zones). To modify resource record sets ([RRSets](#tag/zone-rrsets)), use the [RRSet Actions
     * endpoints](#tag/zone-rrset-actions).
@@ -325,14 +328,14 @@ case class Zones[Auth <: hcloud.Authorization] private (baseUrl: String, authCon
   ): sttp.client4.Request[Either[ResponseException[String], GetZone200Response]] =
     val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam)
+      ParamEncoding.url(baseUri, "zones", idOrNamePathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(zoneUpdateRequest))
-      .response(asJson[GetZone200Response])
+      .body(jsonBody(zoneUpdateRequest))
+      .response(asJsonBody[GetZone200Response])
 
 end Zones
 

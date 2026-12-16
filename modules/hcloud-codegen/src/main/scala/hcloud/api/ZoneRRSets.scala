@@ -152,6 +152,9 @@ object ZoneRRSets:
     ZoneRRSets(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): ZoneRRSets[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -182,14 +185,14 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
   ): sttp.client4.Request[Either[ResponseException[String], CreateZoneRrset201Response]] =
     val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "rrsets")
+      ParamEncoding.url(baseUri, "zones", idOrNamePathParam, "rrsets")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(createZoneRequestRrsetsInner))
-      .response(asJson[CreateZoneRrset201Response])
+      .body(jsonBody(createZoneRequestRrsetsInner))
+      .response(asJsonBody[CreateZoneRrset201Response])
 
   /** Deletes an [RRSet](#tag/zone-rrsets) from the [Zone](#tag/zones). Only applicable for [Zones](#tag/zones) in
     * primary mode. #### Operation specific errors | Status | Code | Description | | --- | --- | --- | | `422` |
@@ -212,12 +215,12 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
     val rrNamePathParam = ParamEncoding.path("rr_name", rrName, ParamStyle.SIMPLE, false)
     val rrTypePathParam = ParamEncoding.path("rr_type", rrType, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "rrsets", rrNamePathParam, rrTypePathParam)
+      ParamEncoding.url(baseUri, "zones", idOrNamePathParam, "rrsets", rrNamePathParam, rrTypePathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Returns a single [RRSet](#tag/zone-rrsets) from the [Zone](#tag/zones). Only applicable for [Zones](#tag/zones) in
     * primary mode. #### Operation specific errors | Status | Code | Description | | --- | --- | --- | | `422` |
@@ -240,12 +243,12 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
     val rrNamePathParam = ParamEncoding.path("rr_name", rrName, ParamStyle.SIMPLE, false)
     val rrTypePathParam = ParamEncoding.path("rr_type", rrType, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "rrsets", rrNamePathParam, rrTypePathParam)
+      ParamEncoding.url(baseUri, "zones", idOrNamePathParam, "rrsets", rrNamePathParam, rrTypePathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[GetZoneRrset200Response])
+      .response(asJsonBody[GetZoneRrset200Response])
 
   /** Returns all [RRSets](#tag/zone-rrsets) in the [Zone](#tag/zones). Use the provided URI parameters to modify the
     * result. Only applicable for [Zones](#tag/zones) in primary mode. #### Operation specific errors | Status | Code |
@@ -291,7 +294,7 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
     val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "zones", idOrNamePathParam, "rrsets")
+        .url(baseUri, "zones", idOrNamePathParam, "rrsets")
         .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("type", `type`, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, ParamStyle.FORM, true))
@@ -302,7 +305,7 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ListZoneRrsets200Response])
+      .response(asJsonBody[ListZoneRrsets200Response])
 
   /** Updates an [RRSet](#tag/zone-rrsets) in the [Zone](#tag/zones). Only applicable for [Zones](#tag/zones) in primary
     * mode. #### Operation specific errors | Status | Code | Description | | --- | --- | --- | | `422` |
@@ -331,14 +334,14 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
     val rrNamePathParam = ParamEncoding.path("rr_name", rrName, ParamStyle.SIMPLE, false)
     val rrTypePathParam = ParamEncoding.path("rr_type", rrType, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "rrsets", rrNamePathParam, rrTypePathParam)
+      ParamEncoding.url(baseUri, "zones", idOrNamePathParam, "rrsets", rrNamePathParam, rrTypePathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(updateZoneRrsetRequest))
-      .response(asJson[GetZoneRrset200Response])
+      .body(jsonBody(updateZoneRrsetRequest))
+      .response(asJsonBody[GetZoneRrset200Response])
 
 end ZoneRRSets
 

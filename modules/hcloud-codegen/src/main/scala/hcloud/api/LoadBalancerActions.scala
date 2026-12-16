@@ -168,6 +168,9 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
     baseUrl: String,
     authConfig: hcloud.Authorization
 ):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): LoadBalancerActions[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -197,14 +200,14 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "add_service")
+      ParamEncoding.url(baseUri, "load_balancers", idPathParam, "actions", "add_service")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(addLoadBalancerServiceRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(addLoadBalancerServiceRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Adds a target to a Load Balancer. #### Operation specific errors | Status | Code | Description | | --- | --- | --- | |
     * `422` | `ip_not_in_vswitch_subnet` | The IP you are trying to add does not belong to the vswitch subnet of the
@@ -233,14 +236,14 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "add_target")
+      ParamEncoding.url(baseUri, "load_balancers", idPathParam, "actions", "add_target")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(createLoadBalancerRequestTargetsInner))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(createLoadBalancerRequestTargetsInner))
+      .response(asJsonBody[ActionResponse])
 
   /** Attach a Load Balancer to a Network. #### Operation specific errors | Status | Code | Description | | --- | --- |
     * --- | | `422` | `load_balancer_already_attached` | The Load Balancer is already attached to a network | | `422` |
@@ -261,14 +264,14 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "attach_to_network")
+      ParamEncoding.url(baseUri, "load_balancers", idPathParam, "actions", "attach_to_network")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(attachLoadBalancerToNetworkRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(attachLoadBalancerToNetworkRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Change the algorithm that determines to which target new requests are sent.
     *
@@ -286,14 +289,14 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "change_algorithm")
+      ParamEncoding.url(baseUri, "load_balancers", idPathParam, "actions", "change_algorithm")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(loadBalancerAlgorithm))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(loadBalancerAlgorithm))
+      .response(asJsonBody[ActionResponse])
 
   /** Changes the hostname that will appear when getting the hostname belonging to the public IPs (IPv4 and IPv6) of
     * this Load Balancer. Floating IPs assigned to the Server are not affected by this.
@@ -315,14 +318,14 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "change_dns_ptr")
+      ParamEncoding.url(baseUri, "load_balancers", idPathParam, "actions", "change_dns_ptr")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(changeLoadbalancerDnsPtrRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(changeLoadbalancerDnsPtrRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Changes the protection configuration of a Load Balancer.
     *
@@ -340,14 +343,14 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "change_protection")
+      ParamEncoding.url(baseUri, "load_balancers", idPathParam, "actions", "change_protection")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(changeLoadBalancerProtectionRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(changeLoadBalancerProtectionRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Changes the type (Max Services, Max Targets and Max Connections) of a Load Balancer. #### Operation specific
     * errors | Status | Code | Description | | --- | --- | --- | | `422` | `invalid_load_balancer_type` | The Load
@@ -367,14 +370,14 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "change_type")
+      ParamEncoding.url(baseUri, "load_balancers", idPathParam, "actions", "change_type")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(changeTypeRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(changeTypeRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Delete a service of a Load Balancer.
     *
@@ -392,14 +395,14 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "delete_service")
+      ParamEncoding.url(baseUri, "load_balancers", idPathParam, "actions", "delete_service")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(deleteLoadBalancerServiceRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(deleteLoadBalancerServiceRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Detaches a Load Balancer from a network.
     *
@@ -420,14 +423,14 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "detach_from_network")
+      ParamEncoding.url(baseUri, "load_balancers", idPathParam, "actions", "detach_from_network")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(detachLoadBalancerFromNetworkRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(detachLoadBalancerFromNetworkRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Disable the public interface of a Load Balancer. The Load Balancer will be not accessible from the internet via
     * its public IPs. #### Operation specific errors | Status | Code | Description | | --- | --- | --- | | `422` |
@@ -447,12 +450,12 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "disable_public_interface")
+      ParamEncoding.url(baseUri, "load_balancers", idPathParam, "actions", "disable_public_interface")
 
     basicRequest
       .method(Method.POST, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Enable the public interface of a Load Balancer. The Load Balancer will be accessible from the internet via its
     * public IPs.
@@ -470,12 +473,12 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "enable_public_interface")
+      ParamEncoding.url(baseUri, "load_balancers", idPathParam, "actions", "enable_public_interface")
 
     basicRequest
       .method(Method.POST, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** **Deprecated**: This operation is deprecated, see our
     * [changelog](https://docs.hetzner.cloud/changelog#2026-04-30-deprecate-get-resource-action-endpoints) for more
@@ -497,12 +500,12 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val actionIdPathParam = ParamEncoding.path("action_id", actionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", actionIdPathParam)
+      ParamEncoding.url(baseUri, "load_balancers", idPathParam, "actions", actionIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Returns a specific Action object.
     *
@@ -519,12 +522,12 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "load_balancers", "actions", idPathParam)
+      ParamEncoding.url(baseUri, "load_balancers", "actions", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Returns all Action objects for a Load Balancer. You can sort the results by using the `sort` URI parameter, and
     * filter them with the `status` parameter.
@@ -560,7 +563,7 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "load_balancers", idPathParam, "actions")
+        .url(baseUri, "load_balancers", idPathParam, "actions")
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
@@ -569,7 +572,7 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionListResponseWithMeta])
+      .response(asJsonBody[ActionListResponseWithMeta])
 
   /** Returns all Action objects. You can `sort` the results by using the sort URI parameter, and filter them with the
     * `status` and `id` parameter.
@@ -605,7 +608,7 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   ): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "load_balancers", "actions")
+        .url(baseUri, "load_balancers", "actions")
         .addQuerySegments(ParamEncoding.query("id", id, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
@@ -615,7 +618,7 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionListResponseWithMeta])
+      .response(asJsonBody[ActionListResponseWithMeta])
 
   /** Removes a target from a Load Balancer.
     *
@@ -633,14 +636,14 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "remove_target")
+      ParamEncoding.url(baseUri, "load_balancers", idPathParam, "actions", "remove_target")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(removeTargetRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(removeTargetRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Updates a Load Balancer Service. #### Operation specific errors | Status | Code | Description | | --- | --- | --- | |
     * `422` | `source_port_already_used` | The source port you are trying to add is already in use |
@@ -659,14 +662,14 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "load_balancers", idPathParam, "actions", "update_service")
+      ParamEncoding.url(baseUri, "load_balancers", idPathParam, "actions", "update_service")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(updateLoadBalancerService))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(updateLoadBalancerService))
+      .response(asJsonBody[ActionResponse])
 
 end LoadBalancerActions
 

@@ -152,6 +152,9 @@ object ZoneActions:
     ZoneActions(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): ZoneActions[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -185,14 +188,14 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "actions", "change_primary_nameservers")
+      ParamEncoding.url(baseUri, "zones", idOrNamePathParam, "actions", "change_primary_nameservers")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(changeZonePrimaryNameserversRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(changeZonePrimaryNameserversRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Changes the protection configuration of a [Zone](#tag/zones).
     *
@@ -210,14 +213,14 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "actions", "change_protection")
+      ParamEncoding.url(baseUri, "zones", idOrNamePathParam, "actions", "change_protection")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(changeZoneProtectionRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(changeZoneProtectionRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Changes the default Time To Live (TTL) of a [Zone](#tag/zones). This TTL is used for [RRSets](#tag/zone-rrsets)
     * that do not explicitly define a TTL. Only applicable for [Zones](#tag/zones) in primary mode. #### Operation
@@ -238,14 +241,14 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "actions", "change_ttl")
+      ParamEncoding.url(baseUri, "zones", idOrNamePathParam, "actions", "change_ttl")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(changeZoneTtlRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(changeZoneTtlRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** **Deprecated**: This operation is deprecated, see our
     * [changelog](https://docs.hetzner.cloud/changelog#2026-04-30-deprecate-get-resource-action-endpoints) for more
@@ -267,12 +270,12 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
     val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
     val actionIdPathParam = ParamEncoding.path("action_id", actionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "actions", actionIdPathParam)
+      ParamEncoding.url(baseUri, "zones", idOrNamePathParam, "actions", actionIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Returns a specific [Action](#tag/actions).
     *
@@ -289,12 +292,12 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "zones", "actions", idPathParam)
+      ParamEncoding.url(baseUri, "zones", "actions", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Imports a zone file, replacing all resource record sets ([RRSets](#tag/zone-rrsets)). The import will fail if
     * existing [RRSet](#tag/zone-rrsets) are `change` protected. See [Zone file import](#tag/zones/zone-file-import) for
@@ -316,14 +319,14 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "zones", idOrNamePathParam, "actions", "import_zonefile")
+      ParamEncoding.url(baseUri, "zones", idOrNamePathParam, "actions", "import_zonefile")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(importZoneZonefileRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(importZoneZonefileRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Returns all [Actions](#tag/actions) for a [Zone](#tag/zones). Use the provided URI parameters to modify the
     * result.
@@ -359,7 +362,7 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
     val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "zones", idOrNamePathParam, "actions")
+        .url(baseUri, "zones", idOrNamePathParam, "actions")
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
@@ -368,7 +371,7 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionListResponseWithMeta])
+      .response(asJsonBody[ActionListResponseWithMeta])
 
   /** Returns all [Zone](#tag/zones) [Actions](#tag/actions). Use the provided URI parameters to modify the result.
     *
@@ -403,7 +406,7 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
   ): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "zones", "actions")
+        .url(baseUri, "zones", "actions")
         .addQuerySegments(ParamEncoding.query("id", id, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
@@ -413,7 +416,7 @@ case class ZoneActions[Auth <: hcloud.Authorization] private (baseUrl: String, a
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionListResponseWithMeta])
+      .response(asJsonBody[ActionListResponseWithMeta])
 
 end ZoneActions
 

@@ -153,6 +153,9 @@ object Servers:
     Servers(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): Servers[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -193,14 +196,14 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], CreateServerResponse]] =
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers")
+      ParamEncoding.url(baseUri, "servers")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(createServerRequest))
-      .response(asJson[CreateServerResponse])
+      .body(jsonBody(createServerRequest))
+      .response(asJsonBody[CreateServerResponse])
 
   /** Deletes a Server. This immediately removes the Server from your account, and it is no longer accessible. Any
     * resources attached to the server (like Volumes, Primary IPs, Floating IPs, Firewalls, Placement Groups) are
@@ -219,12 +222,12 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
   ): sttp.client4.Request[Either[ResponseException[String], DeleteServer200Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam)
+      ParamEncoding.url(baseUri, "servers", idPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
       .auth(authConfig)
-      .response(asJson[DeleteServer200Response])
+      .response(asJsonBody[DeleteServer200Response])
 
   /** Returns a specific Server object. The Server must exist inside the Project.
     *
@@ -241,12 +244,12 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
   ): sttp.client4.Request[Either[ResponseException[String], GetServer200Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam)
+      ParamEncoding.url(baseUri, "servers", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[GetServer200Response])
+      .response(asJsonBody[GetServer200Response])
 
   /** Get Metrics for specified Server. You must specify the type of metric to get: cpu, disk or network. You can also
     * specify more than one type by comma separation, e.g. cpu,disk. Depending on the type you will get different time
@@ -293,7 +296,7 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "servers", idPathParam, "metrics")
+        .url(baseUri, "servers", idPathParam, "metrics")
         .addQuerySegments(ParamEncoding.query("type", `type`, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("start", start, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("end", end, ParamStyle.FORM, true))
@@ -302,7 +305,7 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[GetLoadBalancerMetrics200Response])
+      .response(asJsonBody[GetLoadBalancerMetrics200Response])
 
   /** Returns all existing Server objects.
     *
@@ -342,7 +345,7 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
   ): sttp.client4.Request[Either[ResponseException[String], ListServers200Response]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "servers")
+        .url(baseUri, "servers")
         .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
@@ -353,7 +356,7 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ListServers200Response])
+      .response(asJsonBody[ListServers200Response])
 
   /** Updates a Server. You can update a Server’s name and a Server’s labels. Please note that Server names must be
     * unique per Project and valid hostnames as per RFC 1123 (i.e. may only contain letters, digits, periods, and
@@ -373,14 +376,14 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
   ): sttp.client4.Request[Either[ResponseException[String], GetServer200Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "servers", idPathParam)
+      ParamEncoding.url(baseUri, "servers", idPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(updateServerRequest))
-      .response(asJson[GetServer200Response])
+      .body(jsonBody(updateServerRequest))
+      .response(asJsonBody[GetServer200Response])
 
 end Servers
 

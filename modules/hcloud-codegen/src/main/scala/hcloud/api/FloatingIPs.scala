@@ -151,6 +151,9 @@ object FloatingIPs:
     FloatingIPs(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class FloatingIPs[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): FloatingIPs[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -181,14 +184,14 @@ case class FloatingIPs[Auth <: hcloud.Authorization] private (baseUrl: String, a
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], CreateFloatingIp201Response]] =
     val requestURL =
-      ParamEncoding.url(baseUrl, "floating_ips")
+      ParamEncoding.url(baseUri, "floating_ips")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(floatingIPCreateRequest))
-      .response(asJson[CreateFloatingIp201Response])
+      .body(jsonBody(floatingIPCreateRequest))
+      .response(asJsonBody[CreateFloatingIp201Response])
 
   /** Deletes a [Floating IP](#tag/floating-ips). If assigned to a [Server](#tag/servers) the [Floating
     * IP](#tag/floating-ips) will be unassigned automatically until 1 May 2026. After this date, the [Floating
@@ -209,7 +212,7 @@ case class FloatingIPs[Auth <: hcloud.Authorization] private (baseUrl: String, a
   ): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "floating_ips", idPathParam)
+      ParamEncoding.url(baseUri, "floating_ips", idPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
@@ -231,12 +234,12 @@ case class FloatingIPs[Auth <: hcloud.Authorization] private (baseUrl: String, a
   ): sttp.client4.Request[Either[ResponseException[String], GetFloatingIp200Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "floating_ips", idPathParam)
+      ParamEncoding.url(baseUri, "floating_ips", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[GetFloatingIp200Response])
+      .response(asJsonBody[GetFloatingIp200Response])
 
   /** List multiple [Floating IPs](#tag/floating-ips). Use the provided URI parameters to modify the result.
     *
@@ -271,7 +274,7 @@ case class FloatingIPs[Auth <: hcloud.Authorization] private (baseUrl: String, a
   ): sttp.client4.Request[Either[ResponseException[String], ListFloatingIps200Response]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "floating_ips")
+        .url(baseUri, "floating_ips")
         .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
@@ -281,7 +284,7 @@ case class FloatingIPs[Auth <: hcloud.Authorization] private (baseUrl: String, a
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ListFloatingIps200Response])
+      .response(asJsonBody[ListFloatingIps200Response])
 
   /** Update a [Floating IP](#tag/floating-ips).
     *
@@ -299,14 +302,14 @@ case class FloatingIPs[Auth <: hcloud.Authorization] private (baseUrl: String, a
   ): sttp.client4.Request[Either[ResponseException[String], GetFloatingIp200Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "floating_ips", idPathParam)
+      ParamEncoding.url(baseUri, "floating_ips", idPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(floatingIPUpdateRequest))
-      .response(asJson[GetFloatingIp200Response])
+      .body(jsonBody(floatingIPUpdateRequest))
+      .response(asJsonBody[GetFloatingIp200Response])
 
 end FloatingIPs
 

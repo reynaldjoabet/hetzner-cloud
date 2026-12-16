@@ -148,6 +148,9 @@ object Actions:
     Actions(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class Actions[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): Actions[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -175,12 +178,12 @@ case class Actions[Auth <: hcloud.Authorization] private (baseUrl: String, authC
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "actions", idPathParam)
+      ParamEncoding.url(baseUri, "actions", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Returns multiple Action objects specified by the `id` parameter. **Note**: This endpoint previously allowed
     * listing all actions in the project. This functionality was deprecated in July 2023 and removed on 30 January 2025. -
@@ -201,12 +204,12 @@ case class Actions[Auth <: hcloud.Authorization] private (baseUrl: String, authC
   ): sttp.client4.Request[Either[ResponseException[String], ActionListResponse]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "actions")
+        .url(baseUri, "actions")
         .addQuerySegments(ParamEncoding.query("id", id, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionListResponse])
+      .response(asJsonBody[ActionListResponse])
 
 end Actions

@@ -148,6 +148,9 @@ object DataCenters:
     DataCenters(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class DataCenters[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): DataCenters[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -176,12 +179,12 @@ case class DataCenters[Auth <: hcloud.Authorization] private (baseUrl: String, a
   ): sttp.client4.Request[Either[ResponseException[String], GetDatacenter200Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "datacenters", idPathParam)
+      ParamEncoding.url(baseUri, "datacenters", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[GetDatacenter200Response])
+      .response(asJsonBody[GetDatacenter200Response])
 
   /** **Deprecated:** This endpoint was deprecated on 01 June 2026 and removed on 01 October 2026. It now returns
     * `410 Gone`. Returns all [Data Centers](#tag/data-centers).
@@ -213,7 +216,7 @@ case class DataCenters[Auth <: hcloud.Authorization] private (baseUrl: String, a
   ): sttp.client4.Request[Either[ResponseException[String], ListDatacenters200Response]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "datacenters")
+        .url(baseUri, "datacenters")
         .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
@@ -222,7 +225,7 @@ case class DataCenters[Auth <: hcloud.Authorization] private (baseUrl: String, a
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ListDatacenters200Response])
+      .response(asJsonBody[ListDatacenters200Response])
 
 end DataCenters
 

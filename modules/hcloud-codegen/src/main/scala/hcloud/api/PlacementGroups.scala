@@ -157,6 +157,9 @@ object PlacementGroups:
     PlacementGroups(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class PlacementGroups[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): PlacementGroups[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -182,14 +185,14 @@ case class PlacementGroups[Auth <: hcloud.Authorization] private (baseUrl: Strin
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], CreatePlacementGroupResponse]] =
     val requestURL =
-      ParamEncoding.url(baseUrl, "placement_groups")
+      ParamEncoding.url(baseUri, "placement_groups")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(createPlacementGroupRequest))
-      .response(asJson[CreatePlacementGroupResponse])
+      .body(jsonBody(createPlacementGroupRequest))
+      .response(asJsonBody[CreatePlacementGroupResponse])
 
   /** Deletes a Placement Group.
     *
@@ -206,7 +209,7 @@ case class PlacementGroups[Auth <: hcloud.Authorization] private (baseUrl: Strin
   ): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "placement_groups", idPathParam)
+      ParamEncoding.url(baseUri, "placement_groups", idPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
@@ -228,12 +231,12 @@ case class PlacementGroups[Auth <: hcloud.Authorization] private (baseUrl: Strin
   ): sttp.client4.Request[Either[ResponseException[String], PlacementGroupResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "placement_groups", idPathParam)
+      ParamEncoding.url(baseUri, "placement_groups", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[PlacementGroupResponse])
+      .response(asJsonBody[PlacementGroupResponse])
 
   /** Returns all Placement Group objects.
     *
@@ -272,7 +275,7 @@ case class PlacementGroups[Auth <: hcloud.Authorization] private (baseUrl: Strin
   ): sttp.client4.Request[Either[ResponseException[String], PlacementGroupsResponse]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "placement_groups")
+        .url(baseUri, "placement_groups")
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, ParamStyle.FORM, true))
@@ -283,7 +286,7 @@ case class PlacementGroups[Auth <: hcloud.Authorization] private (baseUrl: Strin
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[PlacementGroupsResponse])
+      .response(asJsonBody[PlacementGroupsResponse])
 
   /** Updates the Placement Group properties. Note: if the Placement Group object changes during the request, the
     * response will be a “conflict” error.
@@ -302,14 +305,14 @@ case class PlacementGroups[Auth <: hcloud.Authorization] private (baseUrl: Strin
   ): sttp.client4.Request[Either[ResponseException[String], PlacementGroupResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "placement_groups", idPathParam)
+      ParamEncoding.url(baseUri, "placement_groups", idPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(updatePlacementGroupRequest))
-      .response(asJson[PlacementGroupResponse])
+      .body(jsonBody(updatePlacementGroupRequest))
+      .response(asJsonBody[PlacementGroupResponse])
 
 end PlacementGroups
 

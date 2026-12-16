@@ -151,6 +151,9 @@ object Networks:
     Networks(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): Networks[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -179,14 +182,14 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], CreateNetwork201Response]] =
     val requestURL =
-      ParamEncoding.url(baseUrl, "networks")
+      ParamEncoding.url(baseUri, "networks")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(networkCreateRequest))
-      .response(asJson[CreateNetwork201Response])
+      .body(jsonBody(networkCreateRequest))
+      .response(asJsonBody[CreateNetwork201Response])
 
   /** Deletes a [Network](#tag/networks). Attached resources will be detached automatically.
     *
@@ -203,7 +206,7 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
   ): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "networks", idPathParam)
+      ParamEncoding.url(baseUri, "networks", idPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
@@ -225,12 +228,12 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
   ): sttp.client4.Request[Either[ResponseException[String], CreateNetwork201Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "networks", idPathParam)
+      ParamEncoding.url(baseUri, "networks", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[CreateNetwork201Response])
+      .response(asJsonBody[CreateNetwork201Response])
 
   /** List the resources attached to a specific [Network](#tag/networks). Use the provided URI parameters to modify the
     * result.
@@ -274,7 +277,7 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "networks", idPathParam, "members")
+        .url(baseUri, "networks", idPathParam, "members")
         .addQuerySegments(ParamEncoding.query("type", `type`, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("subnet", subnet, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
@@ -285,7 +288,7 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ListNetworkMembers200Response])
+      .response(asJsonBody[ListNetworkMembers200Response])
 
   /** List multiple [Networks](#tag/networks). Use the provided URI parameters to modify the result.
     *
@@ -320,7 +323,7 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
   ): sttp.client4.Request[Either[ResponseException[String], ListNetworks200Response]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "networks")
+        .url(baseUri, "networks")
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, ParamStyle.FORM, true))
@@ -330,7 +333,7 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ListNetworks200Response])
+      .response(asJsonBody[ListNetworks200Response])
 
   /** Update a [Network](#tag/networks). If a change is currently being performed on this [Network](#tag/networks), a
     * error response with code `conflict` will be returned.
@@ -349,14 +352,14 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
   ): sttp.client4.Request[Either[ResponseException[String], CreateNetwork201Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "networks", idPathParam)
+      ParamEncoding.url(baseUri, "networks", idPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(networkUpdateRequest))
-      .response(asJson[CreateNetwork201Response])
+      .body(jsonBody(networkUpdateRequest))
+      .response(asJsonBody[CreateNetwork201Response])
 
 end Networks
 

@@ -147,6 +147,9 @@ object Pricing:
     Pricing(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class Pricing[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): Pricing[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -171,11 +174,11 @@ case class Pricing[Auth <: hcloud.Authorization] private (baseUrl: String, authC
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], GetPricing200Response]] =
     val requestURL =
-      ParamEncoding.url(baseUrl, "pricing")
+      ParamEncoding.url(baseUri, "pricing")
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[GetPricing200Response])
+      .response(asJsonBody[GetPricing200Response])
 
 end Pricing

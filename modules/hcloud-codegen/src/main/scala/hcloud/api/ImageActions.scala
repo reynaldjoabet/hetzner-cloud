@@ -149,6 +149,9 @@ object ImageActions:
     ImageActions(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class ImageActions[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): ImageActions[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -177,14 +180,14 @@ case class ImageActions[Auth <: hcloud.Authorization] private (baseUrl: String, 
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "images", idPathParam, "actions", "change_protection")
+      ParamEncoding.url(baseUri, "images", idPathParam, "actions", "change_protection")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(changeImageProtectionRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(changeImageProtectionRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** **Deprecated**: This operation is deprecated, see our
     * [changelog](https://docs.hetzner.cloud/changelog#2026-04-30-deprecate-get-resource-action-endpoints) for more
@@ -206,12 +209,12 @@ case class ImageActions[Auth <: hcloud.Authorization] private (baseUrl: String, 
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val actionIdPathParam = ParamEncoding.path("action_id", actionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "images", idPathParam, "actions", actionIdPathParam)
+      ParamEncoding.url(baseUri, "images", idPathParam, "actions", actionIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Returns a specific Action object.
     *
@@ -228,12 +231,12 @@ case class ImageActions[Auth <: hcloud.Authorization] private (baseUrl: String, 
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "images", "actions", idPathParam)
+      ParamEncoding.url(baseUri, "images", "actions", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Returns all Action objects for an Image. You can sort the results by using the `sort` URI parameter, and filter
     * them with the `status` parameter.
@@ -269,7 +272,7 @@ case class ImageActions[Auth <: hcloud.Authorization] private (baseUrl: String, 
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "images", idPathParam, "actions")
+        .url(baseUri, "images", idPathParam, "actions")
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
@@ -278,7 +281,7 @@ case class ImageActions[Auth <: hcloud.Authorization] private (baseUrl: String, 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionListResponseWithMeta])
+      .response(asJsonBody[ActionListResponseWithMeta])
 
   /** Returns all Action objects. You can `sort` the results by using the sort URI parameter, and filter them with the
     * `status` and `id` parameter.
@@ -314,7 +317,7 @@ case class ImageActions[Auth <: hcloud.Authorization] private (baseUrl: String, 
   ): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "images", "actions")
+        .url(baseUri, "images", "actions")
         .addQuerySegments(ParamEncoding.query("id", id, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
@@ -324,7 +327,7 @@ case class ImageActions[Auth <: hcloud.Authorization] private (baseUrl: String, 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionListResponseWithMeta])
+      .response(asJsonBody[ActionListResponseWithMeta])
 
 end ImageActions
 

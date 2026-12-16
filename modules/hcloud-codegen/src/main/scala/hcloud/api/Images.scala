@@ -149,6 +149,9 @@ object Images:
     Images(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class Images[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): Images[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -176,7 +179,7 @@ case class Images[Auth <: hcloud.Authorization] private (baseUrl: String, authCo
   ): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "images", idPathParam)
+      ParamEncoding.url(baseUri, "images", idPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
@@ -198,12 +201,12 @@ case class Images[Auth <: hcloud.Authorization] private (baseUrl: String, authCo
   ): sttp.client4.Request[Either[ResponseException[String], GetImage200Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "images", idPathParam)
+      ParamEncoding.url(baseUri, "images", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[GetImage200Response])
+      .response(asJsonBody[GetImage200Response])
 
   /** Returns all Image objects. You can select specific Image types only and sort the results by using URI parameters.
     *
@@ -256,7 +259,7 @@ case class Images[Auth <: hcloud.Authorization] private (baseUrl: String, authCo
   ): sttp.client4.Request[Either[ResponseException[String], ListImages200Response]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "images")
+        .url(baseUri, "images")
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("type", `type`, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
@@ -271,7 +274,7 @@ case class Images[Auth <: hcloud.Authorization] private (baseUrl: String, authCo
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ListImages200Response])
+      .response(asJsonBody[ListImages200Response])
 
   /** Updates the Image. You may change the description, convert a Backup Image to a Snapshot Image or change the Image
     * labels. Only Images of type `snapshot` and `backup` can be updated.
@@ -290,14 +293,14 @@ case class Images[Auth <: hcloud.Authorization] private (baseUrl: String, authCo
   ): sttp.client4.Request[Either[ResponseException[String], GetImage200Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "images", idPathParam)
+      ParamEncoding.url(baseUri, "images", idPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(updateImageRequest))
-      .response(asJson[GetImage200Response])
+      .body(jsonBody(updateImageRequest))
+      .response(asJsonBody[GetImage200Response])
 
 end Images
 

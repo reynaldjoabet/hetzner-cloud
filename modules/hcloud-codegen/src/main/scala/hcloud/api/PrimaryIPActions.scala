@@ -157,6 +157,9 @@ object PrimaryIPActions:
     PrimaryIPActions(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class PrimaryIPActions[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): PrimaryIPActions[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -192,14 +195,14 @@ case class PrimaryIPActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "primary_ips", idPathParam, "actions", "assign")
+      ParamEncoding.url(baseUri, "primary_ips", idPathParam, "actions", "assign")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(primaryIPActionsAssignRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(primaryIPActionsAssignRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Change the reverse DNS records for this [Primary IP](#tag/primary-ips). Allows to modify the PTR records set for
     * the IP address.
@@ -223,14 +226,14 @@ case class PrimaryIPActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "primary_ips", idPathParam, "actions", "change_dns_ptr")
+      ParamEncoding.url(baseUri, "primary_ips", idPathParam, "actions", "change_dns_ptr")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(primaryIPActionsChangeDNSPtrRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(primaryIPActionsChangeDNSPtrRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Changes the protection configuration of a [Primary IP](#tag/primary-ips). A [Primary IPs](#tag/primary-ips)
     * deletion protection can only be enabled if its `auto_delete` property is set to `false`.
@@ -252,14 +255,14 @@ case class PrimaryIPActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "primary_ips", idPathParam, "actions", "change_protection")
+      ParamEncoding.url(baseUri, "primary_ips", idPathParam, "actions", "change_protection")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(primaryIPActionsChangeProtectionRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(primaryIPActionsChangeProtectionRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** **Deprecated**: This operation is deprecated, see our
     * [changelog](https://docs.hetzner.cloud/changelog#2026-04-30-deprecate-get-resource-action-endpoints) for more
@@ -281,12 +284,12 @@ case class PrimaryIPActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val actionIdPathParam = ParamEncoding.path("action_id", actionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "primary_ips", idPathParam, "actions", actionIdPathParam)
+      ParamEncoding.url(baseUri, "primary_ips", idPathParam, "actions", actionIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Returns a single [Action](#tag/actions).
     *
@@ -303,12 +306,12 @@ case class PrimaryIPActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "primary_ips", "actions", idPathParam)
+      ParamEncoding.url(baseUri, "primary_ips", "actions", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Returns all [Actions](#tag/actions) for a [Primary IP](#tag/primary-ips). Use the provided URI parameters to
     * modify the result.
@@ -344,7 +347,7 @@ case class PrimaryIPActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "primary_ips", idPathParam, "actions")
+        .url(baseUri, "primary_ips", idPathParam, "actions")
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
@@ -353,7 +356,7 @@ case class PrimaryIPActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionListResponseWithMeta])
+      .response(asJsonBody[ActionListResponseWithMeta])
 
   /** Lists multiple [Actions](#tag/actions). Use the provided URI parameters to modify the result.
     *
@@ -388,7 +391,7 @@ case class PrimaryIPActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
   ): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "primary_ips", "actions")
+        .url(baseUri, "primary_ips", "actions")
         .addQuerySegments(ParamEncoding.query("id", id, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
@@ -398,7 +401,7 @@ case class PrimaryIPActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionListResponseWithMeta])
+      .response(asJsonBody[ActionListResponseWithMeta])
 
   /** Unassign a [Primary IP](#tag/primary-ips) from a resource. A [Server](#tag/servers) must be powered off (status
     * `off`) in order for this operation to succeed. A [Server](#tag/servers) requires at least one network interface
@@ -419,12 +422,12 @@ case class PrimaryIPActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "primary_ips", idPathParam, "actions", "unassign")
+      ParamEncoding.url(baseUri, "primary_ips", idPathParam, "actions", "unassign")
 
     basicRequest
       .method(Method.POST, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
 end PrimaryIPActions
 

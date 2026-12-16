@@ -154,6 +154,9 @@ object LoadBalancerTypes:
     LoadBalancerTypes(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class LoadBalancerTypes[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): LoadBalancerTypes[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -181,12 +184,12 @@ case class LoadBalancerTypes[Auth <: hcloud.Authorization] private (baseUrl: Str
   ): sttp.client4.Request[Either[ResponseException[String], GetLoadBalancerType200Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "load_balancer_types", idPathParam)
+      ParamEncoding.url(baseUri, "load_balancer_types", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[GetLoadBalancerType200Response])
+      .response(asJsonBody[GetLoadBalancerType200Response])
 
   /** Gets all Load Balancer type objects.
     *
@@ -213,7 +216,7 @@ case class LoadBalancerTypes[Auth <: hcloud.Authorization] private (baseUrl: Str
   ): sttp.client4.Request[Either[ResponseException[String], ListLoadBalancerTypes200Response]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "load_balancer_types")
+        .url(baseUri, "load_balancer_types")
         .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("per_page", perPage, ParamStyle.FORM, true))
@@ -221,6 +224,6 @@ case class LoadBalancerTypes[Auth <: hcloud.Authorization] private (baseUrl: Str
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ListLoadBalancerTypes200Response])
+      .response(asJsonBody[ListLoadBalancerTypes200Response])
 
 end LoadBalancerTypes

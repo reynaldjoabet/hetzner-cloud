@@ -150,6 +150,9 @@ object SSHKeys:
     SSHKeys(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): SSHKeys[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -176,14 +179,14 @@ case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authC
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], CreateSshKey201Response]] =
     val requestURL =
-      ParamEncoding.url(baseUrl, "ssh_keys")
+      ParamEncoding.url(baseUri, "ssh_keys")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(createSshKeyRequest))
-      .response(asJson[CreateSshKey201Response])
+      .body(jsonBody(createSshKeyRequest))
+      .response(asJsonBody[CreateSshKey201Response])
 
   /** Deletes an SSH key. It cannot be used anymore.
     *
@@ -200,7 +203,7 @@ case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authC
   ): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "ssh_keys", idPathParam)
+      ParamEncoding.url(baseUri, "ssh_keys", idPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
@@ -222,12 +225,12 @@ case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authC
   ): sttp.client4.Request[Either[ResponseException[String], CreateSshKey201Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "ssh_keys", idPathParam)
+      ParamEncoding.url(baseUri, "ssh_keys", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[CreateSshKey201Response])
+      .response(asJsonBody[CreateSshKey201Response])
 
   /** Returns all SSH key objects.
     *
@@ -266,7 +269,7 @@ case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authC
   ): sttp.client4.Request[Either[ResponseException[String], ListSshKeys200Response]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "ssh_keys")
+        .url(baseUri, "ssh_keys")
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("fingerprint", fingerprint, ParamStyle.FORM, true))
@@ -277,7 +280,7 @@ case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authC
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ListSshKeys200Response])
+      .response(asJsonBody[ListSshKeys200Response])
 
   /** Updates an SSH key. You can update an SSH key name and an SSH key labels.
     *
@@ -295,14 +298,14 @@ case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authC
   ): sttp.client4.Request[Either[ResponseException[String], CreateSshKey201Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "ssh_keys", idPathParam)
+      ParamEncoding.url(baseUri, "ssh_keys", idPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(updateSshKeyRequest))
-      .response(asJson[CreateSshKey201Response])
+      .body(jsonBody(updateSshKeyRequest))
+      .response(asJsonBody[CreateSshKey201Response])
 
 end SSHKeys
 

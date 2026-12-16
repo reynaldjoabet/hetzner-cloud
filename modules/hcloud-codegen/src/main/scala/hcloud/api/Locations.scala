@@ -148,6 +148,9 @@ object Locations:
     Locations(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class Locations[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): Locations[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -175,12 +178,12 @@ case class Locations[Auth <: hcloud.Authorization] private (baseUrl: String, aut
   ): sttp.client4.Request[Either[ResponseException[String], GetLocation200Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "locations", idPathParam)
+      ParamEncoding.url(baseUri, "locations", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[GetLocation200Response])
+      .response(asJsonBody[GetLocation200Response])
 
   /** Returns all [Locations](#tag/locations).
     *
@@ -211,7 +214,7 @@ case class Locations[Auth <: hcloud.Authorization] private (baseUrl: String, aut
   ): sttp.client4.Request[Either[ResponseException[String], ListLocations200Response]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "locations")
+        .url(baseUri, "locations")
         .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
@@ -220,7 +223,7 @@ case class Locations[Auth <: hcloud.Authorization] private (baseUrl: String, aut
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ListLocations200Response])
+      .response(asJsonBody[ListLocations200Response])
 
 end Locations
 

@@ -148,6 +148,9 @@ object ISOs:
     ISOs(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class ISOs[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): ISOs[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -175,12 +178,12 @@ case class ISOs[Auth <: hcloud.Authorization] private (baseUrl: String, authConf
   ): sttp.client4.Request[Either[ResponseException[String], GetIso200Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "isos", idPathParam)
+      ParamEncoding.url(baseUri, "isos", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[GetIso200Response])
+      .response(asJsonBody[GetIso200Response])
 
   /** Returns all available ISO objects.
     *
@@ -218,7 +221,7 @@ case class ISOs[Auth <: hcloud.Authorization] private (baseUrl: String, authConf
   ): sttp.client4.Request[Either[ResponseException[String], ListIsos200Response]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "isos")
+        .url(baseUri, "isos")
         .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("architecture", architecture, ParamStyle.FORM, true))
         .addQuerySegments(
@@ -231,7 +234,7 @@ case class ISOs[Auth <: hcloud.Authorization] private (baseUrl: String, authConf
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ListIsos200Response])
+      .response(asJsonBody[ListIsos200Response])
 
 end ISOs
 

@@ -159,6 +159,9 @@ object LoadBalancers:
     LoadBalancers(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class LoadBalancers[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): LoadBalancers[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -195,14 +198,14 @@ case class LoadBalancers[Auth <: hcloud.Authorization] private (baseUrl: String,
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], CreateLoadBalancer201Response]] =
     val requestURL =
-      ParamEncoding.url(baseUrl, "load_balancers")
+      ParamEncoding.url(baseUri, "load_balancers")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(createLoadBalancerRequest))
-      .response(asJson[CreateLoadBalancer201Response])
+      .body(jsonBody(createLoadBalancerRequest))
+      .response(asJsonBody[CreateLoadBalancer201Response])
 
   /** Deletes a Load Balancer.
     *
@@ -219,12 +222,12 @@ case class LoadBalancers[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], DeleteLoadBalancer201Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "load_balancers", idPathParam)
+      ParamEncoding.url(baseUri, "load_balancers", idPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
       .auth(authConfig)
-      .response(asJson[DeleteLoadBalancer201Response])
+      .response(asJsonBody[DeleteLoadBalancer201Response])
 
   /** Gets a specific Load Balancer object.
     *
@@ -241,12 +244,12 @@ case class LoadBalancers[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], GetLoadBalancer200Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "load_balancers", idPathParam)
+      ParamEncoding.url(baseUri, "load_balancers", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[GetLoadBalancer200Response])
+      .response(asJsonBody[GetLoadBalancer200Response])
 
   /** You must specify the type of metric to get: `open_connections`, `connections_per_second`, `requests_per_second` or
     * `bandwidth`. You can also specify more than one type by comma separation, e.g. `requests_per_second,bandwidth`.
@@ -288,7 +291,7 @@ case class LoadBalancers[Auth <: hcloud.Authorization] private (baseUrl: String,
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "load_balancers", idPathParam, "metrics")
+        .url(baseUri, "load_balancers", idPathParam, "metrics")
         .addQuerySegments(ParamEncoding.query("type", `type`, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("start", start, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("end", end, ParamStyle.FORM, true))
@@ -297,7 +300,7 @@ case class LoadBalancers[Auth <: hcloud.Authorization] private (baseUrl: String,
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[GetLoadBalancerMetrics200Response])
+      .response(asJsonBody[GetLoadBalancerMetrics200Response])
 
   /** Gets all existing Load Balancers that you have available.
     *
@@ -332,7 +335,7 @@ case class LoadBalancers[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], ListLoadBalancers200Response]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "load_balancers")
+        .url(baseUri, "load_balancers")
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("label_selector", labelSelector, ParamStyle.FORM, true))
@@ -342,7 +345,7 @@ case class LoadBalancers[Auth <: hcloud.Authorization] private (baseUrl: String,
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ListLoadBalancers200Response])
+      .response(asJsonBody[ListLoadBalancers200Response])
 
   /** Updates a Load Balancer. You can update a Load Balancer’s name and a Load Balancer’s labels. Note: if the Load
     * Balancer object changes during the request, the response will be a “conflict” error.
@@ -361,14 +364,14 @@ case class LoadBalancers[Auth <: hcloud.Authorization] private (baseUrl: String,
   ): sttp.client4.Request[Either[ResponseException[String], GetLoadBalancer200Response]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "load_balancers", idPathParam)
+      ParamEncoding.url(baseUri, "load_balancers", idPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(updateLoadBalancerRequest))
-      .response(asJson[GetLoadBalancer200Response])
+      .body(jsonBody(updateLoadBalancerRequest))
+      .response(asJsonBody[GetLoadBalancer200Response])
 
 end LoadBalancers
 

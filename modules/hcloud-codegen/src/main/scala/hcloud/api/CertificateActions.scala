@@ -154,6 +154,9 @@ object CertificateActions:
     CertificateActions(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class CertificateActions[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): CertificateActions[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -186,12 +189,12 @@ case class CertificateActions[Auth <: hcloud.Authorization] private (baseUrl: St
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val actionIdPathParam = ParamEncoding.path("action_id", actionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "certificates", idPathParam, "actions", actionIdPathParam)
+      ParamEncoding.url(baseUri, "certificates", idPathParam, "actions", actionIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Returns a specific Action object.
     *
@@ -208,12 +211,12 @@ case class CertificateActions[Auth <: hcloud.Authorization] private (baseUrl: St
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "certificates", "actions", idPathParam)
+      ParamEncoding.url(baseUri, "certificates", "actions", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Returns all Action objects for a Certificate. You can sort the results by using the `sort` URI parameter, and
     * filter them with the `status` parameter. Only type `managed` Certificates can have Actions. For type `uploaded`
@@ -250,7 +253,7 @@ case class CertificateActions[Auth <: hcloud.Authorization] private (baseUrl: St
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "certificates", idPathParam, "actions")
+        .url(baseUri, "certificates", idPathParam, "actions")
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
@@ -259,7 +262,7 @@ case class CertificateActions[Auth <: hcloud.Authorization] private (baseUrl: St
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionListResponseWithMeta])
+      .response(asJsonBody[ActionListResponseWithMeta])
 
   /** Returns all Action objects. You can `sort` the results by using the sort URI parameter, and filter them with the
     * `status` and `id` parameter.
@@ -295,7 +298,7 @@ case class CertificateActions[Auth <: hcloud.Authorization] private (baseUrl: St
   ): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "certificates", "actions")
+        .url(baseUri, "certificates", "actions")
         .addQuerySegments(ParamEncoding.query("id", id, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
@@ -305,7 +308,7 @@ case class CertificateActions[Auth <: hcloud.Authorization] private (baseUrl: St
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionListResponseWithMeta])
+      .response(asJsonBody[ActionListResponseWithMeta])
 
   /** Retry a failed Certificate issuance or renewal. Only applicable if the type of the Certificate is `managed` and
     * the issuance or renewal status is `failed`. #### Operation specific errors | Status | Code | Description | | --- |
@@ -330,12 +333,12 @@ case class CertificateActions[Auth <: hcloud.Authorization] private (baseUrl: St
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "certificates", idPathParam, "actions", "retry")
+      ParamEncoding.url(baseUri, "certificates", idPathParam, "actions", "retry")
 
     basicRequest
       .method(Method.POST, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
 end CertificateActions
 

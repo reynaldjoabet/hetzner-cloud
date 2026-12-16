@@ -159,6 +159,9 @@ object ZoneRRSetActions:
     ZoneRRSetActions(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): ZoneRRSetActions[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -201,7 +204,7 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
     val rrTypePathParam = ParamEncoding.path("rr_type", rrType, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(
-        baseUrl,
+        baseUri,
         "zones",
         idOrNamePathParam,
         "rrsets",
@@ -215,8 +218,8 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(addZoneRrsetRecordsRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(addZoneRrsetRecordsRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Changes the protection of an [RRSet](#tag/zone-rrsets) in the [Zone](#tag/zones). Only applicable for
     * [Zones](#tag/zones) in primary mode. #### Operation specific errors | Status | Code | Description | | --- | --- |
@@ -246,7 +249,7 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
     val rrTypePathParam = ParamEncoding.path("rr_type", rrType, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(
-        baseUrl,
+        baseUri,
         "zones",
         idOrNamePathParam,
         "rrsets",
@@ -260,8 +263,8 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(rRSetProtection))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(rRSetProtection))
+      .response(asJsonBody[ActionResponse])
 
   /** Changes the Time To Live (TTL) of an [RRSet](#tag/zone-rrsets) in the [Zone](#tag/zones). Only applicable for
     * [Zones](#tag/zones) in primary mode. #### Operation specific errors | Status | Code | Description | | --- | --- |
@@ -291,7 +294,7 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
     val rrTypePathParam = ParamEncoding.path("rr_type", rrType, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(
-        baseUrl,
+        baseUri,
         "zones",
         idOrNamePathParam,
         "rrsets",
@@ -305,8 +308,8 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(changeZoneRrsetTtlRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(changeZoneRrsetTtlRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Removes resource records (RRs) from an existing [RRSet](#tag/zone-rrsets) in the [Zone](#tag/zones). For
     * convenience, the [RRSet](#tag/zone-rrsets) will be automatically deleted if it doesn't contain any RRs afterwards.
@@ -338,7 +341,7 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
     val rrTypePathParam = ParamEncoding.path("rr_type", rrType, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(
-        baseUrl,
+        baseUri,
         "zones",
         idOrNamePathParam,
         "rrsets",
@@ -352,8 +355,8 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(removeZoneRrsetRecordsRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(removeZoneRrsetRecordsRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Overwrites the resource records (RRs) of an existing [RRSet](#tag/zone-rrsets) in the [Zone](#tag/zones). Only
     * applicable for [Zones](#tag/zones) in primary mode. #### Operation specific errors | Status | Code | Description | |
@@ -383,7 +386,7 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
     val rrTypePathParam = ParamEncoding.path("rr_type", rrType, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(
-        baseUrl,
+        baseUri,
         "zones",
         idOrNamePathParam,
         "rrsets",
@@ -397,8 +400,8 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(setZoneRrsetRecordsRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(setZoneRrsetRecordsRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Updates resource records' (RRs) comments of an existing [RRSet](#tag/zone-rrsets) in the [Zone](#tag/zones). Only
     * applicable for [Zones](#tag/zones) in primary mode. #### Operation specific errors | Status | Code | Description | |
@@ -428,7 +431,7 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
     val rrTypePathParam = ParamEncoding.path("rr_type", rrType, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(
-        baseUrl,
+        baseUri,
         "zones",
         idOrNamePathParam,
         "rrsets",
@@ -442,8 +445,8 @@ case class ZoneRRSetActions[Auth <: hcloud.Authorization] private (baseUrl: Stri
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(updateZoneRrsetRecordsRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(updateZoneRrsetRecordsRequest))
+      .response(asJsonBody[ActionResponse])
 
 end ZoneRRSetActions
 

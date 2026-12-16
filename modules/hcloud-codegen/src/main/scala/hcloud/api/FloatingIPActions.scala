@@ -158,6 +158,9 @@ object FloatingIPActions:
     FloatingIPActions(baseUrl, hcloud.Authorization.BearerToken(token))
 
 case class FloatingIPActions[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): FloatingIPActions[hcloud.Authorization.BasicAuth] =
     copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
 
@@ -188,14 +191,14 @@ case class FloatingIPActions[Auth <: hcloud.Authorization] private (baseUrl: Str
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "floating_ips", idPathParam, "actions", "assign")
+      ParamEncoding.url(baseUri, "floating_ips", idPathParam, "actions", "assign")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(floatingIPActionsAssignRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(floatingIPActionsAssignRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Change the reverse DNS records for this [Floating IP](#tag/floating-ips). Allows to modify the PTR records set for
     * the IP address.
@@ -219,14 +222,14 @@ case class FloatingIPActions[Auth <: hcloud.Authorization] private (baseUrl: Str
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "floating_ips", idPathParam, "actions", "change_dns_ptr")
+      ParamEncoding.url(baseUri, "floating_ips", idPathParam, "actions", "change_dns_ptr")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(floatingIPActionsChangeDNSPtrRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(floatingIPActionsChangeDNSPtrRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** Changes the protection settings configured for the [Floating IP](#tag/floating-ips).
     *
@@ -247,14 +250,14 @@ case class FloatingIPActions[Auth <: hcloud.Authorization] private (baseUrl: Str
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "floating_ips", idPathParam, "actions", "change_protection")
+      ParamEncoding.url(baseUri, "floating_ips", idPathParam, "actions", "change_protection")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(floatingIPActionsChangeProtectionRequest))
-      .response(asJson[ActionResponse])
+      .body(jsonBody(floatingIPActionsChangeProtectionRequest))
+      .response(asJsonBody[ActionResponse])
 
   /** **Deprecated**: This operation is deprecated, see our
     * [changelog](https://docs.hetzner.cloud/changelog#2026-04-30-deprecate-get-resource-action-endpoints) for more
@@ -276,12 +279,12 @@ case class FloatingIPActions[Auth <: hcloud.Authorization] private (baseUrl: Str
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val actionIdPathParam = ParamEncoding.path("action_id", actionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "floating_ips", idPathParam, "actions", actionIdPathParam)
+      ParamEncoding.url(baseUri, "floating_ips", idPathParam, "actions", actionIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Returns a single [Action](#tag/actions).
     *
@@ -298,12 +301,12 @@ case class FloatingIPActions[Auth <: hcloud.Authorization] private (baseUrl: Str
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "floating_ips", "actions", idPathParam)
+      ParamEncoding.url(baseUri, "floating_ips", "actions", idPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
   /** Lists [Actions](#tag/actions) for a [Floating IP](#tag/floating-ips). Use the provided URI parameters to modify
     * the result.
@@ -339,7 +342,7 @@ case class FloatingIPActions[Auth <: hcloud.Authorization] private (baseUrl: Str
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "floating_ips", idPathParam, "actions")
+        .url(baseUri, "floating_ips", idPathParam, "actions")
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
@@ -348,7 +351,7 @@ case class FloatingIPActions[Auth <: hcloud.Authorization] private (baseUrl: Str
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ListFloatingIpActions200Response])
+      .response(asJsonBody[ListFloatingIpActions200Response])
 
   /** Lists multiple [Actions](#tag/actions). Use the provided URI parameters to modify the result.
     *
@@ -383,7 +386,7 @@ case class FloatingIPActions[Auth <: hcloud.Authorization] private (baseUrl: Str
   ): sttp.client4.Request[Either[ResponseException[String], ActionListResponseWithMeta]] =
     val requestURL =
       ParamEncoding
-        .url(baseUrl, "floating_ips", "actions")
+        .url(baseUri, "floating_ips", "actions")
         .addQuerySegments(ParamEncoding.query("id", id, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("sort", sort, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
@@ -393,7 +396,7 @@ case class FloatingIPActions[Auth <: hcloud.Authorization] private (baseUrl: Str
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionListResponseWithMeta])
+      .response(asJsonBody[ActionListResponseWithMeta])
 
   /** Unassigns a [Floating IP](#tag/floating-ips). Results in the IP being unreachable. Can be assigned to another
     * resource again.
@@ -411,12 +414,12 @@ case class FloatingIPActions[Auth <: hcloud.Authorization] private (baseUrl: Str
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idPathParam = ParamEncoding.path("id", id, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "floating_ips", idPathParam, "actions", "unassign")
+      ParamEncoding.url(baseUri, "floating_ips", idPathParam, "actions", "unassign")
 
     basicRequest
       .method(Method.POST, requestURL)
       .auth(authConfig)
-      .response(asJson[ActionResponse])
+      .response(asJsonBody[ActionResponse])
 
 end FloatingIPActions
 
