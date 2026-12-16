@@ -143,11 +143,6 @@ import sttp.model.Method
 object Firewalls:
   def apply(baseUrl: String = "https://api.hetzner.cloud/v1"): Firewalls[hcloud.Authorization.NoAuthorization.type] =
     Firewalls(baseUrl, hcloud.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): Firewalls[hcloud.Authorization.BasicAuth] =
-    Firewalls(baseUrl, hcloud.Authorization.BasicAuth(username, password))
-
-  def withApiKeyAuth(baseUrl: String, apiKey: String): Firewalls[hcloud.Authorization.ApiKey] =
-    Firewalls(baseUrl, hcloud.Authorization.ApiKey(apiKey))
 
   def withBearerTokenAuth(baseUrl: String, token: String): Firewalls[hcloud.Authorization.BearerToken] =
     Firewalls(baseUrl, hcloud.Authorization.BearerToken(token))
@@ -155,12 +150,6 @@ object Firewalls:
 case class Firewalls[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): Firewalls[hcloud.Authorization.BasicAuth] =
-    copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
-
-  def withApiKeyAuth(apiKey: String): Firewalls[hcloud.Authorization.ApiKey] =
-    copy(authConfig = hcloud.Authorization.ApiKey(apiKey))
 
   def withNoAuth: Firewalls[hcloud.Authorization.NoAuthorization.type] =
     copy(authConfig = hcloud.Authorization.NoAuthorization)

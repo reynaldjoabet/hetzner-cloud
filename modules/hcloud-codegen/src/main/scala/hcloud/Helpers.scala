@@ -123,8 +123,6 @@ package hcloud
 
 enum Authorization:
   case NoAuthorization
-  case BasicAuth(username: String, password: String)
-  case ApiKey(apiKey: String)
   case BearerToken(token: String)
 
 enum ApiKeyLocation:
@@ -174,22 +172,8 @@ object Helpers:
         keyParamName: String = ""
     ): sttp.client4.Request[?] =
       authConfig match
-        case Authorization.NoAuthorization               => request
-        case Authorization.BasicAuth(username, password) => request.auth.basic(username, password)
-        case Authorization.BearerToken(token)            => request.auth.bearer(token)
-        case Authorization.ApiKey(apiKey)                =>
-          location match
-            case ApiKeyLocation.HEADER => request.header(keyParamName, apiKey)
-            case ApiKeyLocation.COOKIE => request.cookie(keyParamName, apiKey)
-            // percent-encoded as every other query value is: a space as %20, not sttp's +
-            case ApiKeyLocation.QUERY =>
-              request.copy(uri =
-                request.uri.addQuerySegments(
-                  ParamSerializer.query(keyParamName, ParamValue.Scalar(apiKey), ParamStyle.FORM, true)
-                )
-              )
-            case ApiKeyLocation.NOAPIKEY =>
-              request // since it can be called multiple times in request (when there are for example 2 auth methods) we want to make this call idempotent
+        case Authorization.NoAuthorization    => request
+        case Authorization.BearerToken(token) => request.auth.bearer(token)
 
   /** A text response that is one value, such as a date, an enum or `String | Int`: read as the JSON it would be, a
     * number or `true` as it is and any other text as a string.

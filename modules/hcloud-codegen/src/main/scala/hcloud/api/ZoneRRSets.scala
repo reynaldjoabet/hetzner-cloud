@@ -144,11 +144,6 @@ import sttp.model.Method
 object ZoneRRSets:
   def apply(baseUrl: String = "https://api.hetzner.cloud/v1"): ZoneRRSets[hcloud.Authorization.NoAuthorization.type] =
     ZoneRRSets(baseUrl, hcloud.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): ZoneRRSets[hcloud.Authorization.BasicAuth] =
-    ZoneRRSets(baseUrl, hcloud.Authorization.BasicAuth(username, password))
-
-  def withApiKeyAuth(baseUrl: String, apiKey: String): ZoneRRSets[hcloud.Authorization.ApiKey] =
-    ZoneRRSets(baseUrl, hcloud.Authorization.ApiKey(apiKey))
 
   def withBearerTokenAuth(baseUrl: String, token: String): ZoneRRSets[hcloud.Authorization.BearerToken] =
     ZoneRRSets(baseUrl, hcloud.Authorization.BearerToken(token))
@@ -156,12 +151,6 @@ object ZoneRRSets:
 case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): ZoneRRSets[hcloud.Authorization.BasicAuth] =
-    copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
-
-  def withApiKeyAuth(apiKey: String): ZoneRRSets[hcloud.Authorization.ApiKey] =
-    copy(authConfig = hcloud.Authorization.ApiKey(apiKey))
 
   def withNoAuth: ZoneRRSets[hcloud.Authorization.NoAuthorization.type] =
     copy(authConfig = hcloud.Authorization.NoAuthorization)

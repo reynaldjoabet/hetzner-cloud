@@ -142,15 +142,6 @@ object CertificateActions:
       baseUrl: String = "https://api.hetzner.cloud/v1"
   ): CertificateActions[hcloud.Authorization.NoAuthorization.type] =
     CertificateActions(baseUrl, hcloud.Authorization.NoAuthorization)
-  def withBasicAuth(
-      baseUrl: String,
-      username: String,
-      password: String
-  ): CertificateActions[hcloud.Authorization.BasicAuth] =
-    CertificateActions(baseUrl, hcloud.Authorization.BasicAuth(username, password))
-
-  def withApiKeyAuth(baseUrl: String, apiKey: String): CertificateActions[hcloud.Authorization.ApiKey] =
-    CertificateActions(baseUrl, hcloud.Authorization.ApiKey(apiKey))
 
   def withBearerTokenAuth(baseUrl: String, token: String): CertificateActions[hcloud.Authorization.BearerToken] =
     CertificateActions(baseUrl, hcloud.Authorization.BearerToken(token))
@@ -158,12 +149,6 @@ object CertificateActions:
 case class CertificateActions[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): CertificateActions[hcloud.Authorization.BasicAuth] =
-    copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
-
-  def withApiKeyAuth(apiKey: String): CertificateActions[hcloud.Authorization.ApiKey] =
-    copy(authConfig = hcloud.Authorization.ApiKey(apiKey))
 
   def withNoAuth: CertificateActions[hcloud.Authorization.NoAuthorization.type] =
     copy(authConfig = hcloud.Authorization.NoAuthorization)

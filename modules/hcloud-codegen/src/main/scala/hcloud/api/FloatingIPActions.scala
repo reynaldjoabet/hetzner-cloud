@@ -146,15 +146,6 @@ object FloatingIPActions:
       baseUrl: String = "https://api.hetzner.cloud/v1"
   ): FloatingIPActions[hcloud.Authorization.NoAuthorization.type] =
     FloatingIPActions(baseUrl, hcloud.Authorization.NoAuthorization)
-  def withBasicAuth(
-      baseUrl: String,
-      username: String,
-      password: String
-  ): FloatingIPActions[hcloud.Authorization.BasicAuth] =
-    FloatingIPActions(baseUrl, hcloud.Authorization.BasicAuth(username, password))
-
-  def withApiKeyAuth(baseUrl: String, apiKey: String): FloatingIPActions[hcloud.Authorization.ApiKey] =
-    FloatingIPActions(baseUrl, hcloud.Authorization.ApiKey(apiKey))
 
   def withBearerTokenAuth(baseUrl: String, token: String): FloatingIPActions[hcloud.Authorization.BearerToken] =
     FloatingIPActions(baseUrl, hcloud.Authorization.BearerToken(token))
@@ -162,12 +153,6 @@ object FloatingIPActions:
 case class FloatingIPActions[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): FloatingIPActions[hcloud.Authorization.BasicAuth] =
-    copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
-
-  def withApiKeyAuth(apiKey: String): FloatingIPActions[hcloud.Authorization.ApiKey] =
-    copy(authConfig = hcloud.Authorization.ApiKey(apiKey))
 
   def withNoAuth: FloatingIPActions[hcloud.Authorization.NoAuthorization.type] =
     copy(authConfig = hcloud.Authorization.NoAuthorization)

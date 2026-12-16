@@ -145,11 +145,6 @@ import sttp.model.Method
 object Zones:
   def apply(baseUrl: String = "https://api.hetzner.cloud/v1"): Zones[hcloud.Authorization.NoAuthorization.type] =
     Zones(baseUrl, hcloud.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): Zones[hcloud.Authorization.BasicAuth] =
-    Zones(baseUrl, hcloud.Authorization.BasicAuth(username, password))
-
-  def withApiKeyAuth(baseUrl: String, apiKey: String): Zones[hcloud.Authorization.ApiKey] =
-    Zones(baseUrl, hcloud.Authorization.ApiKey(apiKey))
 
   def withBearerTokenAuth(baseUrl: String, token: String): Zones[hcloud.Authorization.BearerToken] =
     Zones(baseUrl, hcloud.Authorization.BearerToken(token))
@@ -157,12 +152,6 @@ object Zones:
 case class Zones[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): Zones[hcloud.Authorization.BasicAuth] =
-    copy(authConfig = hcloud.Authorization.BasicAuth(username, password))
-
-  def withApiKeyAuth(apiKey: String): Zones[hcloud.Authorization.ApiKey] =
-    copy(authConfig = hcloud.Authorization.ApiKey(apiKey))
 
   def withNoAuth: Zones[hcloud.Authorization.NoAuthorization.type] =
     copy(authConfig = hcloud.Authorization.NoAuthorization)
