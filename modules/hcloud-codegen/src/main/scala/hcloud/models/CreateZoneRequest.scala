@@ -121,6 +121,8 @@
   */
 package hcloud.models
 
+import com.github.plokhotnyuk.jsoniter_scala.core.{JsonValueCodec, JsonWriter}
+import hcloud.StringEnumCodec
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class CreateZoneRequest(
@@ -147,14 +149,7 @@ object CreateZoneRequest:
     case `unknown_default_open_api`
 
   object Mode:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given modeCodec: JsonValueCodec[Mode] = hcloud.EnumCodec.withUnknownCase(
-      Mode.values,
-      Mode.`unknown_default_open_api`,
-      "primary",
-      "secondary",
-      "unknown_default_open_api"
-    )
+    given modeCodec: JsonValueCodec[Mode] =
+      new StringEnumCodec[Mode](Mode.values, withUnknownCase = true):
+        def encodeValue(x: Mode, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end CreateZoneRequest

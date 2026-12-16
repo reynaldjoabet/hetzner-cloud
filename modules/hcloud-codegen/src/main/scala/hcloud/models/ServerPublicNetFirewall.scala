@@ -121,6 +121,8 @@
   */
 package hcloud.models
 
+import com.github.plokhotnyuk.jsoniter_scala.core.{JsonValueCodec, JsonWriter}
+import hcloud.StringEnumCodec
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class ServerPublicNetFirewall(
@@ -137,14 +139,7 @@ object ServerPublicNetFirewall:
     case `unknown_default_open_api`
 
   object Status:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec.withUnknownCase(
-      Status.values,
-      Status.`unknown_default_open_api`,
-      "applied",
-      "pending",
-      "unknown_default_open_api"
-    )
+    given statusCodec: JsonValueCodec[Status] =
+      new StringEnumCodec[Status](Status.values, withUnknownCase = true):
+        def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end ServerPublicNetFirewall

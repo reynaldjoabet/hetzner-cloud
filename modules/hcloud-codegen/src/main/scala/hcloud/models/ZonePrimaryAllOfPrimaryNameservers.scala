@@ -121,6 +121,8 @@
   */
 package hcloud.models
 
+import com.github.plokhotnyuk.jsoniter_scala.core.{JsonValueCodec, JsonWriter}
+import hcloud.StringEnumCodec
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 /** Primary nameserver that returns [Zones](#tag/zones) via `AXFR`. Must allow queries from and may send `NOTIFY`
@@ -146,15 +148,7 @@ object ZonePrimaryAllOfPrimaryNameservers:
     case `unknown_default_open_api`
 
   object TsigAlgorithm:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given tsigAlgorithmCodec: JsonValueCodec[TsigAlgorithm] = hcloud.EnumCodec.withUnknownCase(
-      TsigAlgorithm.values,
-      TsigAlgorithm.`unknown_default_open_api`,
-      "hmac-md5",
-      "hmac-sha1",
-      "hmac-sha256",
-      "unknown_default_open_api"
-    )
+    given tsigAlgorithmCodec: JsonValueCodec[TsigAlgorithm] =
+      new StringEnumCodec[TsigAlgorithm](TsigAlgorithm.values, withUnknownCase = true):
+        def encodeValue(x: TsigAlgorithm, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end ZonePrimaryAllOfPrimaryNameservers

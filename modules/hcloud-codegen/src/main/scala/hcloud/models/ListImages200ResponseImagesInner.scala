@@ -122,6 +122,8 @@
 package hcloud.models
 
 import java.time.OffsetDateTime
+import com.github.plokhotnyuk.jsoniter_scala.core.{JsonValueCodec, JsonWriter}
+import hcloud.StringEnumCodec
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class ListImages200ResponseImagesInner(
@@ -169,18 +171,9 @@ object ListImages200ResponseImagesInner:
     case `unknown_default_open_api`
 
   object Type:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given typeCodec: JsonValueCodec[Type] = hcloud.EnumCodec.withUnknownCase(
-      Type.values,
-      Type.`unknown_default_open_api`,
-      "system",
-      "app",
-      "snapshot",
-      "backup",
-      "unknown_default_open_api"
-    )
+    given typeCodec: JsonValueCodec[Type] =
+      new StringEnumCodec[Type](Type.values, withUnknownCase = true):
+        def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum Status:
     case `available`
     case `creating`
@@ -188,17 +181,9 @@ object ListImages200ResponseImagesInner:
     case `unknown_default_open_api`
 
   object Status:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec.withUnknownCase(
-      Status.values,
-      Status.`unknown_default_open_api`,
-      "available",
-      "creating",
-      "unavailable",
-      "unknown_default_open_api"
-    )
+    given statusCodec: JsonValueCodec[Status] =
+      new StringEnumCodec[Status](Status.values, withUnknownCase = true):
+        def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum OsFlavor:
     case `ubuntu`
     case `centos`
@@ -211,36 +196,16 @@ object ListImages200ResponseImagesInner:
     case `unknown_default_open_api`
 
   object OsFlavor:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given osFlavorCodec: JsonValueCodec[OsFlavor] = hcloud.EnumCodec.withUnknownCase(
-      OsFlavor.values,
-      OsFlavor.`unknown_default_open_api`,
-      "ubuntu",
-      "centos",
-      "debian",
-      "fedora",
-      "rocky",
-      "alma",
-      "opensuse",
-      "unknown",
-      "unknown_default_open_api"
-    )
+    given osFlavorCodec: JsonValueCodec[OsFlavor] =
+      new StringEnumCodec[OsFlavor](OsFlavor.values, withUnknownCase = true):
+        def encodeValue(x: OsFlavor, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum Architecture:
     case `x86`
     case `arm`
     case `unknown_default_open_api`
 
   object Architecture:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given architectureCodec: JsonValueCodec[Architecture] = hcloud.EnumCodec.withUnknownCase(
-      Architecture.values,
-      Architecture.`unknown_default_open_api`,
-      "x86",
-      "arm",
-      "unknown_default_open_api"
-    )
+    given architectureCodec: JsonValueCodec[Architecture] =
+      new StringEnumCodec[Architecture](Architecture.values, withUnknownCase = true):
+        def encodeValue(x: Architecture, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end ListImages200ResponseImagesInner

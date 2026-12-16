@@ -122,6 +122,8 @@
 package hcloud.models
 
 import java.time.OffsetDateTime
+import com.github.plokhotnyuk.jsoniter_scala.core.{JsonValueCodec, JsonWriter}
+import hcloud.StringEnumCodec
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class ZonePrimaryAllOfAuthoritativeNameservers(
@@ -147,18 +149,7 @@ object ZonePrimaryAllOfAuthoritativeNameservers:
     case `unknown_default_open_api`
 
   object DelegationStatus:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given delegationStatusCodec: JsonValueCodec[DelegationStatus] = hcloud.EnumCodec.withUnknownCase(
-      DelegationStatus.values,
-      DelegationStatus.`unknown_default_open_api`,
-      "valid",
-      "partially-valid",
-      "invalid",
-      "lame",
-      "unregistered",
-      "unknown",
-      "unknown_default_open_api"
-    )
+    given delegationStatusCodec: JsonValueCodec[DelegationStatus] =
+      new StringEnumCodec[DelegationStatus](DelegationStatus.values, withUnknownCase = true):
+        def encodeValue(x: DelegationStatus, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end ZonePrimaryAllOfAuthoritativeNameservers

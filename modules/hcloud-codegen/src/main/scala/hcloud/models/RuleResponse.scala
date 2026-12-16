@@ -121,6 +121,8 @@
   */
 package hcloud.models
 
+import com.github.plokhotnyuk.jsoniter_scala.core.{JsonValueCodec, JsonWriter}
+import hcloud.StringEnumCodec
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class RuleResponse(
@@ -145,16 +147,9 @@ object RuleResponse:
     case `unknown_default_open_api`
 
   object Direction:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given directionCodec: JsonValueCodec[Direction] = hcloud.EnumCodec.withUnknownCase(
-      Direction.values,
-      Direction.`unknown_default_open_api`,
-      "in",
-      "out",
-      "unknown_default_open_api"
-    )
+    given directionCodec: JsonValueCodec[Direction] =
+      new StringEnumCodec[Direction](Direction.values, withUnknownCase = true):
+        def encodeValue(x: Direction, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum Protocol:
     case `tcp`
     case `udp`
@@ -164,17 +159,7 @@ object RuleResponse:
     case `unknown_default_open_api`
 
   object Protocol:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given protocolCodec: JsonValueCodec[Protocol] = hcloud.EnumCodec.withUnknownCase(
-      Protocol.values,
-      Protocol.`unknown_default_open_api`,
-      "tcp",
-      "udp",
-      "icmp",
-      "esp",
-      "gre",
-      "unknown_default_open_api"
-    )
+    given protocolCodec: JsonValueCodec[Protocol] =
+      new StringEnumCodec[Protocol](Protocol.values, withUnknownCase = true):
+        def encodeValue(x: Protocol, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end RuleResponse

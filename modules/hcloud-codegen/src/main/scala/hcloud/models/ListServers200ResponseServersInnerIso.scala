@@ -121,6 +121,8 @@
   */
 package hcloud.models
 
+import com.github.plokhotnyuk.jsoniter_scala.core.{JsonValueCodec, JsonWriter}
+import hcloud.StringEnumCodec
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 /** ISO Image that is attached to this Server. Null if no ISO is attached.
@@ -146,30 +148,16 @@ object ListServers200ResponseServersInnerIso:
     case `unknown_default_open_api`
 
   object Type:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given typeCodec: JsonValueCodec[Type] = hcloud.EnumCodec.withUnknownCase(
-      Type.values,
-      Type.`unknown_default_open_api`,
-      "public",
-      "private",
-      "unknown_default_open_api"
-    )
+    given typeCodec: JsonValueCodec[Type] =
+      new StringEnumCodec[Type](Type.values, withUnknownCase = true):
+        def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum Architecture:
     case `x86`
     case `arm`
     case `unknown_default_open_api`
 
   object Architecture:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given architectureCodec: JsonValueCodec[Architecture] = hcloud.EnumCodec.withUnknownCase(
-      Architecture.values,
-      Architecture.`unknown_default_open_api`,
-      "x86",
-      "arm",
-      "unknown_default_open_api"
-    )
+    given architectureCodec: JsonValueCodec[Architecture] =
+      new StringEnumCodec[Architecture](Architecture.values, withUnknownCase = true):
+        def encodeValue(x: Architecture, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end ListServers200ResponseServersInnerIso

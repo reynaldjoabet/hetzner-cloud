@@ -122,6 +122,8 @@
 package hcloud.models
 
 import java.time.OffsetDateTime
+import com.github.plokhotnyuk.jsoniter_scala.core.{JsonValueCodec, JsonWriter}
+import hcloud.StringEnumCodec
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class ZoneSecondary(
@@ -157,17 +159,9 @@ object ZoneSecondary:
     case `unknown_default_open_api`
 
   object Status:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec.withUnknownCase(
-      Status.values,
-      Status.`unknown_default_open_api`,
-      "ok",
-      "updating",
-      "error",
-      "unknown_default_open_api"
-    )
+    given statusCodec: JsonValueCodec[Status] =
+      new StringEnumCodec[Status](Status.values, withUnknownCase = true):
+        def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum Registrar:
     case `hetzner`
     case `other`
@@ -175,29 +169,15 @@ object ZoneSecondary:
     case `unknown_default_open_api`
 
   object Registrar:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given registrarCodec: JsonValueCodec[Registrar] = hcloud.EnumCodec.withUnknownCase(
-      Registrar.values,
-      Registrar.`unknown_default_open_api`,
-      "hetzner",
-      "other",
-      "unknown",
-      "unknown_default_open_api"
-    )
+    given registrarCodec: JsonValueCodec[Registrar] =
+      new StringEnumCodec[Registrar](Registrar.values, withUnknownCase = true):
+        def encodeValue(x: Registrar, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum Mode:
     case `secondary`
     case `unknown_default_open_api`
 
   object Mode:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given modeCodec: JsonValueCodec[Mode] = hcloud.EnumCodec.withUnknownCase(
-      Mode.values,
-      Mode.`unknown_default_open_api`,
-      "secondary",
-      "unknown_default_open_api"
-    )
+    given modeCodec: JsonValueCodec[Mode] =
+      new StringEnumCodec[Mode](Mode.values, withUnknownCase = true):
+        def encodeValue(x: Mode, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end ZoneSecondary

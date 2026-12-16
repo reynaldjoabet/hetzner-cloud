@@ -135,6 +135,8 @@ import hcloud.ParamSerializer
 import hcloud.ApiKeyLocation
 import hcloud.ParamStyle
 import hcloud.Helpers.*
+import hcloud.StringEnumCodec
+import com.github.plokhotnyuk.jsoniter_scala.core.{JsonValueCodec, JsonWriter}
 import sttp.client4.jsoniter.*
 import sttp.client4.*
 import sttp.model.Method
@@ -440,42 +442,18 @@ object ListZoneActionsEnums:
     case `finished:desc`
 
   object Sort:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(
-      Sort.values,
-      "id",
-      "id:asc",
-      "id:desc",
-      "command",
-      "command:asc",
-      "command:desc",
-      "status",
-      "status:asc",
-      "status:desc",
-      "started",
-      "started:asc",
-      "started:desc",
-      "finished",
-      "finished:asc",
-      "finished:desc"
-    )
+    given sortCodec: JsonValueCodec[Sort] =
+      new StringEnumCodec[Sort](Sort.values):
+        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum Status:
     case `running`
     case `success`
     case `error`
 
   object Status:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec(
-      Status.values,
-      "running",
-      "success",
-      "error"
-    )
+    given statusCodec: JsonValueCodec[Status] =
+      new StringEnumCodec[Status](Status.values):
+        def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 
 /** Inline enum parameters of listZonesActions. */
 object ListZonesActionsEnums:
@@ -497,39 +475,15 @@ object ListZonesActionsEnums:
     case `finished:desc`
 
   object Sort:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given sortCodec: JsonValueCodec[Sort] = hcloud.EnumCodec(
-      Sort.values,
-      "id",
-      "id:asc",
-      "id:desc",
-      "command",
-      "command:asc",
-      "command:desc",
-      "status",
-      "status:asc",
-      "status:desc",
-      "started",
-      "started:asc",
-      "started:desc",
-      "finished",
-      "finished:asc",
-      "finished:desc"
-    )
+    given sortCodec: JsonValueCodec[Sort] =
+      new StringEnumCodec[Sort](Sort.values):
+        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum Status:
     case `running`
     case `success`
     case `error`
 
   object Status:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given statusCodec: JsonValueCodec[Status] = hcloud.EnumCodec(
-      Status.values,
-      "running",
-      "success",
-      "error"
-    )
+    given statusCodec: JsonValueCodec[Status] =
+      new StringEnumCodec[Status](Status.values):
+        def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)

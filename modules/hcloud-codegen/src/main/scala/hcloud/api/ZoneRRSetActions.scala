@@ -136,6 +136,8 @@ import hcloud.ParamSerializer
 import hcloud.ApiKeyLocation
 import hcloud.ParamStyle
 import hcloud.Helpers.*
+import hcloud.StringEnumCodec
+import com.github.plokhotnyuk.jsoniter_scala.core.{JsonValueCodec, JsonWriter}
 import sttp.client4.jsoniter.*
 import sttp.client4.*
 import sttp.model.Method
@@ -471,28 +473,9 @@ object AddZoneRrsetRecordsEnums:
     case `TXT`
 
   object RrType:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
-      RrType.values,
-      "A",
-      "AAAA",
-      "CAA",
-      "CNAME",
-      "DS",
-      "HINFO",
-      "HTTPS",
-      "MX",
-      "NS",
-      "PTR",
-      "RP",
-      "SOA",
-      "SRV",
-      "SVCB",
-      "TLSA",
-      "TXT"
-    )
+    given rrTypeCodec: JsonValueCodec[RrType] =
+      new StringEnumCodec[RrType](RrType.values):
+        def encodeValue(x: RrType, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 
 /** Inline enum parameters of changeZoneRrsetProtection. */
 object ChangeZoneRrsetProtectionEnums:
@@ -515,28 +498,9 @@ object ChangeZoneRrsetProtectionEnums:
     case `TXT`
 
   object RrType:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
-      RrType.values,
-      "A",
-      "AAAA",
-      "CAA",
-      "CNAME",
-      "DS",
-      "HINFO",
-      "HTTPS",
-      "MX",
-      "NS",
-      "PTR",
-      "RP",
-      "SOA",
-      "SRV",
-      "SVCB",
-      "TLSA",
-      "TXT"
-    )
+    given rrTypeCodec: JsonValueCodec[RrType] =
+      new StringEnumCodec[RrType](RrType.values):
+        def encodeValue(x: RrType, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 
 /** Inline enum parameters of changeZoneRrsetTtl. */
 object ChangeZoneRrsetTtlEnums:
@@ -559,28 +523,9 @@ object ChangeZoneRrsetTtlEnums:
     case `TXT`
 
   object RrType:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
-      RrType.values,
-      "A",
-      "AAAA",
-      "CAA",
-      "CNAME",
-      "DS",
-      "HINFO",
-      "HTTPS",
-      "MX",
-      "NS",
-      "PTR",
-      "RP",
-      "SOA",
-      "SRV",
-      "SVCB",
-      "TLSA",
-      "TXT"
-    )
+    given rrTypeCodec: JsonValueCodec[RrType] =
+      new StringEnumCodec[RrType](RrType.values):
+        def encodeValue(x: RrType, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 
 /** Inline enum parameters of removeZoneRrsetRecords. */
 object RemoveZoneRrsetRecordsEnums:
@@ -603,28 +548,9 @@ object RemoveZoneRrsetRecordsEnums:
     case `TXT`
 
   object RrType:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
-      RrType.values,
-      "A",
-      "AAAA",
-      "CAA",
-      "CNAME",
-      "DS",
-      "HINFO",
-      "HTTPS",
-      "MX",
-      "NS",
-      "PTR",
-      "RP",
-      "SOA",
-      "SRV",
-      "SVCB",
-      "TLSA",
-      "TXT"
-    )
+    given rrTypeCodec: JsonValueCodec[RrType] =
+      new StringEnumCodec[RrType](RrType.values):
+        def encodeValue(x: RrType, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 
 /** Inline enum parameters of setZoneRrsetRecords. */
 object SetZoneRrsetRecordsEnums:
@@ -647,28 +573,9 @@ object SetZoneRrsetRecordsEnums:
     case `TXT`
 
   object RrType:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
-      RrType.values,
-      "A",
-      "AAAA",
-      "CAA",
-      "CNAME",
-      "DS",
-      "HINFO",
-      "HTTPS",
-      "MX",
-      "NS",
-      "PTR",
-      "RP",
-      "SOA",
-      "SRV",
-      "SVCB",
-      "TLSA",
-      "TXT"
-    )
+    given rrTypeCodec: JsonValueCodec[RrType] =
+      new StringEnumCodec[RrType](RrType.values):
+        def encodeValue(x: RrType, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 
 /** Inline enum parameters of updateZoneRrsetRecords. */
 object UpdateZoneRrsetRecordsEnums:
@@ -691,25 +598,6 @@ object UpdateZoneRrsetRecordsEnums:
     case `TXT`
 
   object RrType:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given rrTypeCodec: JsonValueCodec[RrType] = hcloud.EnumCodec(
-      RrType.values,
-      "A",
-      "AAAA",
-      "CAA",
-      "CNAME",
-      "DS",
-      "HINFO",
-      "HTTPS",
-      "MX",
-      "NS",
-      "PTR",
-      "RP",
-      "SOA",
-      "SRV",
-      "SVCB",
-      "TLSA",
-      "TXT"
-    )
+    given rrTypeCodec: JsonValueCodec[RrType] =
+      new StringEnumCodec[RrType](RrType.values):
+        def encodeValue(x: RrType, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)

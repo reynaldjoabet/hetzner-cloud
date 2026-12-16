@@ -121,6 +121,8 @@
   */
 package hcloud.models
 
+import com.github.plokhotnyuk.jsoniter_scala.core.{JsonValueCodec, JsonWriter}
+import hcloud.StringEnumCodec
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class ListServerTypes200ResponseServerTypesInner(
@@ -158,46 +160,25 @@ object ListServerTypes200ResponseServerTypesInner:
     case `unknown_default_open_api`
 
   object StorageType:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given storageTypeCodec: JsonValueCodec[StorageType] = hcloud.EnumCodec.withUnknownCase(
-      StorageType.values,
-      StorageType.`unknown_default_open_api`,
-      "local",
-      "network",
-      "unknown_default_open_api"
-    )
+    given storageTypeCodec: JsonValueCodec[StorageType] =
+      new StringEnumCodec[StorageType](StorageType.values, withUnknownCase = true):
+        def encodeValue(x: StorageType, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum CpuType:
     case `shared`
     case `dedicated`
     case `unknown_default_open_api`
 
   object CpuType:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given cpuTypeCodec: JsonValueCodec[CpuType] = hcloud.EnumCodec.withUnknownCase(
-      CpuType.values,
-      CpuType.`unknown_default_open_api`,
-      "shared",
-      "dedicated",
-      "unknown_default_open_api"
-    )
+    given cpuTypeCodec: JsonValueCodec[CpuType] =
+      new StringEnumCodec[CpuType](CpuType.values, withUnknownCase = true):
+        def encodeValue(x: CpuType, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum Architecture:
     case `x86`
     case `arm`
     case `unknown_default_open_api`
 
   object Architecture:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given architectureCodec: JsonValueCodec[Architecture] = hcloud.EnumCodec.withUnknownCase(
-      Architecture.values,
-      Architecture.`unknown_default_open_api`,
-      "x86",
-      "arm",
-      "unknown_default_open_api"
-    )
+    given architectureCodec: JsonValueCodec[Architecture] =
+      new StringEnumCodec[Architecture](Architecture.values, withUnknownCase = true):
+        def encodeValue(x: Architecture, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end ListServerTypes200ResponseServerTypesInner

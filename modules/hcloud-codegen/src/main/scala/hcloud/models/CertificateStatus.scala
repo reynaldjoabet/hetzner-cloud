@@ -121,6 +121,8 @@
   */
 package hcloud.models
 
+import com.github.plokhotnyuk.jsoniter_scala.core.{JsonValueCodec, JsonWriter}
+import hcloud.StringEnumCodec
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 /** Current status of a type `managed` Certificate, always *null* for type `uploaded` Certificates.
@@ -141,17 +143,9 @@ object CertificateStatus:
     case `unknown_default_open_api`
 
   object Issuance:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given issuanceCodec: JsonValueCodec[Issuance] = hcloud.EnumCodec.withUnknownCase(
-      Issuance.values,
-      Issuance.`unknown_default_open_api`,
-      "pending",
-      "completed",
-      "failed",
-      "unknown_default_open_api"
-    )
+    given issuanceCodec: JsonValueCodec[Issuance] =
+      new StringEnumCodec[Issuance](Issuance.values, withUnknownCase = true):
+        def encodeValue(x: Issuance, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum Renewal:
     case `scheduled`
     case `pending`
@@ -160,16 +154,7 @@ object CertificateStatus:
     case `unknown_default_open_api`
 
   object Renewal:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given renewalCodec: JsonValueCodec[Renewal] = hcloud.EnumCodec.withUnknownCase(
-      Renewal.values,
-      Renewal.`unknown_default_open_api`,
-      "scheduled",
-      "pending",
-      "failed",
-      "unavailable",
-      "unknown_default_open_api"
-    )
+    given renewalCodec: JsonValueCodec[Renewal] =
+      new StringEnumCodec[Renewal](Renewal.values, withUnknownCase = true):
+        def encodeValue(x: Renewal, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end CertificateStatus

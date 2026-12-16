@@ -121,6 +121,8 @@
   */
 package hcloud.models
 
+import com.github.plokhotnyuk.jsoniter_scala.core.{JsonValueCodec, JsonWriter}
+import hcloud.StringEnumCodec
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class PrimaryIPActionsAssignRequest(
@@ -136,13 +138,7 @@ object PrimaryIPActionsAssignRequest:
     case `unknown_default_open_api`
 
   object AssigneeType:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given assigneeTypeCodec: JsonValueCodec[AssigneeType] = hcloud.EnumCodec.withUnknownCase(
-      AssigneeType.values,
-      AssigneeType.`unknown_default_open_api`,
-      "server",
-      "unknown_default_open_api"
-    )
+    given assigneeTypeCodec: JsonValueCodec[AssigneeType] =
+      new StringEnumCodec[AssigneeType](AssigneeType.values, withUnknownCase = true):
+        def encodeValue(x: AssigneeType, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end PrimaryIPActionsAssignRequest
