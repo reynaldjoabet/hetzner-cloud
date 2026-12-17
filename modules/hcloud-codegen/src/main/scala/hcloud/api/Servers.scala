@@ -149,6 +149,48 @@ object Servers:
   def withBearerTokenAuth(baseUrl: String, token: String): Servers[hcloud.Authorization.BearerToken] =
     Servers(baseUrl, hcloud.Authorization.BearerToken(token))
 
+  enum Type:
+    case `cpu`
+    case `disk`
+    case `network`
+
+  object Type:
+    given typeCodec: JsonValueCodec[Type] =
+      new StringEnumCodec[Type](Type.values):
+        def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+    case `created`
+    case `created:asc`
+    case `created:desc`
+
+  object Sort:
+    given sortCodec: JsonValueCodec[Sort] =
+      new StringEnumCodec[Sort](Sort.values):
+        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
+  enum Status:
+    case `running`
+    case `initializing`
+    case `starting`
+    case `stopping`
+    case `off`
+    case `deleting`
+    case `migrating`
+    case `rebuilding`
+    case `unknown`
+
+  object Status:
+    given statusCodec: JsonValueCodec[Status] =
+      new StringEnumCodec[Status](Status.values):
+        def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
 case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
@@ -277,7 +319,7 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
     */
   def getServerMetrics(
       id: Long,
-      `type`: Seq[GetServerMetricsEnums.Type],
+      `type`: Seq[Servers.Type],
       start: String,
       end: String,
       step: Option[String] = scala.None
@@ -327,8 +369,8 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
   def listServers(
       name: Option[String] = scala.None,
       labelSelector: Option[String] = scala.None,
-      sort: Seq[ListServersEnums.Sort] = Seq.empty,
-      status: Seq[ListServersEnums.Status] = Seq.empty,
+      sort: Seq[Servers.Sort] = Seq.empty,
+      status: Seq[Servers.Status] = Seq.empty,
       page: Option[Long] = scala.None,
       perPage: Option[Long] = scala.None
   )(using
@@ -377,48 +419,3 @@ case class Servers[Auth <: hcloud.Authorization] private (baseUrl: String, authC
       .response(asJsonBody[GetServer200Response])
 
 end Servers
-
-/** Inline enum parameters of getServerMetrics. */
-object GetServerMetricsEnums:
-  enum Type:
-    case `cpu`
-    case `disk`
-    case `network`
-
-  object Type:
-    given typeCodec: JsonValueCodec[Type] =
-      new StringEnumCodec[Type](Type.values):
-        def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-
-/** Inline enum parameters of listServers. */
-object ListServersEnums:
-  enum Sort:
-    case `id`
-    case `id:asc`
-    case `id:desc`
-    case `name`
-    case `name:asc`
-    case `name:desc`
-    case `created`
-    case `created:asc`
-    case `created:desc`
-
-  object Sort:
-    given sortCodec: JsonValueCodec[Sort] =
-      new StringEnumCodec[Sort](Sort.values):
-        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-  enum Status:
-    case `running`
-    case `initializing`
-    case `starting`
-    case `stopping`
-    case `off`
-    case `deleting`
-    case `migrating`
-    case `rebuilding`
-    case `unknown`
-
-  object Status:
-    given statusCodec: JsonValueCodec[Status] =
-      new StringEnumCodec[Status](Status.values):
-        def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)

@@ -149,6 +149,31 @@ object Zones:
   def withBearerTokenAuth(baseUrl: String, token: String): Zones[hcloud.Authorization.BearerToken] =
     Zones(baseUrl, hcloud.Authorization.BearerToken(token))
 
+  enum Mode:
+    case `primary`
+    case `secondary`
+
+  object Mode:
+    given modeCodec: JsonValueCodec[Mode] =
+      new StringEnumCodec[Mode](Mode.values):
+        def encodeValue(x: Mode, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+    case `created`
+    case `created:asc`
+    case `created:desc`
+
+  object Sort:
+    given sortCodec: JsonValueCodec[Sort] =
+      new StringEnumCodec[Sort](Sort.values):
+        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
 case class Zones[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
@@ -279,9 +304,9 @@ case class Zones[Auth <: hcloud.Authorization] private (baseUrl: String, authCon
     */
   def listZones(
       name: Option[String] = scala.None,
-      mode: Option[ListZonesEnums.Mode] = scala.None,
+      mode: Option[Zones.Mode] = scala.None,
       labelSelector: Option[String] = scala.None,
-      sort: Seq[ListZonesEnums.Sort] = Seq.empty,
+      sort: Seq[Zones.Sort] = Seq.empty,
       page: Option[Long] = scala.None,
       perPage: Option[Long] = scala.None
   )(using
@@ -329,29 +354,3 @@ case class Zones[Auth <: hcloud.Authorization] private (baseUrl: String, authCon
       .response(asJsonBody[GetZone200Response])
 
 end Zones
-
-/** Inline enum parameters of listZones. */
-object ListZonesEnums:
-  enum Mode:
-    case `primary`
-    case `secondary`
-
-  object Mode:
-    given modeCodec: JsonValueCodec[Mode] =
-      new StringEnumCodec[Mode](Mode.values):
-        def encodeValue(x: Mode, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-  enum Sort:
-    case `id`
-    case `id:asc`
-    case `id:desc`
-    case `name`
-    case `name:asc`
-    case `name:desc`
-    case `created`
-    case `created:asc`
-    case `created:desc`
-
-  object Sort:
-    given sortCodec: JsonValueCodec[Sort] =
-      new StringEnumCodec[Sort](Sort.values):
-        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)

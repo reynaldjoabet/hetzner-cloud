@@ -148,6 +148,68 @@ object ZoneRRSets:
   def withBearerTokenAuth(baseUrl: String, token: String): ZoneRRSets[hcloud.Authorization.BearerToken] =
     ZoneRRSets(baseUrl, hcloud.Authorization.BearerToken(token))
 
+  enum RrType:
+    case `A`
+    case `AAAA`
+    case `CAA`
+    case `CNAME`
+    case `DS`
+    case `HINFO`
+    case `HTTPS`
+    case `MX`
+    case `NS`
+    case `PTR`
+    case `RP`
+    case `SOA`
+    case `SRV`
+    case `SVCB`
+    case `TLSA`
+    case `TXT`
+
+  object RrType:
+    given rrTypeCodec: JsonValueCodec[RrType] =
+      new StringEnumCodec[RrType](RrType.values):
+        def encodeValue(x: RrType, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
+  enum Type:
+    case `A`
+    case `AAAA`
+    case `CAA`
+    case `CNAME`
+    case `DS`
+    case `HINFO`
+    case `HTTPS`
+    case `MX`
+    case `NS`
+    case `PTR`
+    case `RP`
+    case `SOA`
+    case `SRV`
+    case `SVCB`
+    case `TLSA`
+    case `TXT`
+
+  object Type:
+    given typeCodec: JsonValueCodec[Type] =
+      new StringEnumCodec[Type](Type.values):
+        def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+    case `created`
+    case `created:asc`
+    case `created:desc`
+
+  object Sort:
+    given sortCodec: JsonValueCodec[Sort] =
+      new StringEnumCodec[Sort](Sort.values):
+        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
 case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
@@ -199,7 +261,7 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
     * @param rrName
     * @param rrType
     */
-  def deleteZoneRrset(idOrName: String, rrName: String, rrType: DeleteZoneRrsetEnums.RrType)(using
+  def deleteZoneRrset(idOrName: String, rrName: String, rrType: ZoneRRSets.RrType)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ActionResponse]] =
     val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
@@ -227,7 +289,7 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
     * @param rrName
     * @param rrType
     */
-  def getZoneRrset(idOrName: String, rrName: String, rrType: GetZoneRrsetEnums.RrType)(using
+  def getZoneRrset(idOrName: String, rrName: String, rrType: ZoneRRSets.RrType)(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], GetZoneRrset200Response]] =
     val idOrNamePathParam = ParamEncoding.path("id_or_name", idOrName, ParamStyle.SIMPLE, false)
@@ -274,9 +336,9 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
   def listZoneRrsets(
       idOrName: String,
       name: Option[String] = scala.None,
-      `type`: Seq[ListZoneRrsetsEnums.Type] = Seq.empty,
+      `type`: Seq[ZoneRRSets.Type] = Seq.empty,
       labelSelector: Option[String] = scala.None,
-      sort: Seq[ListZoneRrsetsEnums.Sort] = Seq.empty,
+      sort: Seq[ZoneRRSets.Sort] = Seq.empty,
       page: Option[Long] = scala.None,
       perPage: Option[Long] = scala.None
   )(using
@@ -316,7 +378,7 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
   def updateZoneRrset(
       idOrName: String,
       rrName: String,
-      rrType: UpdateZoneRrsetEnums.RrType,
+      rrType: ZoneRRSets.RrType,
       updateZoneRrsetRequest: UpdateZoneRrsetRequest
   )(using
       Auth <:< hcloud.Authorization.BearerToken
@@ -335,118 +397,3 @@ case class ZoneRRSets[Auth <: hcloud.Authorization] private (baseUrl: String, au
       .response(asJsonBody[GetZoneRrset200Response])
 
 end ZoneRRSets
-
-/** Inline enum parameters of deleteZoneRrset. */
-object DeleteZoneRrsetEnums:
-  enum RrType:
-    case `A`
-    case `AAAA`
-    case `CAA`
-    case `CNAME`
-    case `DS`
-    case `HINFO`
-    case `HTTPS`
-    case `MX`
-    case `NS`
-    case `PTR`
-    case `RP`
-    case `SOA`
-    case `SRV`
-    case `SVCB`
-    case `TLSA`
-    case `TXT`
-
-  object RrType:
-    given rrTypeCodec: JsonValueCodec[RrType] =
-      new StringEnumCodec[RrType](RrType.values):
-        def encodeValue(x: RrType, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-
-/** Inline enum parameters of getZoneRrset. */
-object GetZoneRrsetEnums:
-  enum RrType:
-    case `A`
-    case `AAAA`
-    case `CAA`
-    case `CNAME`
-    case `DS`
-    case `HINFO`
-    case `HTTPS`
-    case `MX`
-    case `NS`
-    case `PTR`
-    case `RP`
-    case `SOA`
-    case `SRV`
-    case `SVCB`
-    case `TLSA`
-    case `TXT`
-
-  object RrType:
-    given rrTypeCodec: JsonValueCodec[RrType] =
-      new StringEnumCodec[RrType](RrType.values):
-        def encodeValue(x: RrType, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-
-/** Inline enum parameters of listZoneRrsets. */
-object ListZoneRrsetsEnums:
-  enum Type:
-    case `A`
-    case `AAAA`
-    case `CAA`
-    case `CNAME`
-    case `DS`
-    case `HINFO`
-    case `HTTPS`
-    case `MX`
-    case `NS`
-    case `PTR`
-    case `RP`
-    case `SOA`
-    case `SRV`
-    case `SVCB`
-    case `TLSA`
-    case `TXT`
-
-  object Type:
-    given typeCodec: JsonValueCodec[Type] =
-      new StringEnumCodec[Type](Type.values):
-        def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-  enum Sort:
-    case `id`
-    case `id:asc`
-    case `id:desc`
-    case `name`
-    case `name:asc`
-    case `name:desc`
-    case `created`
-    case `created:asc`
-    case `created:desc`
-
-  object Sort:
-    given sortCodec: JsonValueCodec[Sort] =
-      new StringEnumCodec[Sort](Sort.values):
-        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-
-/** Inline enum parameters of updateZoneRrset. */
-object UpdateZoneRrsetEnums:
-  enum RrType:
-    case `A`
-    case `AAAA`
-    case `CAA`
-    case `CNAME`
-    case `DS`
-    case `HINFO`
-    case `HTTPS`
-    case `MX`
-    case `NS`
-    case `PTR`
-    case `RP`
-    case `SOA`
-    case `SRV`
-    case `SVCB`
-    case `TLSA`
-    case `TXT`
-
-  object RrType:
-    given rrTypeCodec: JsonValueCodec[RrType] =
-      new StringEnumCodec[RrType](RrType.values):
-        def encodeValue(x: RrType, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)

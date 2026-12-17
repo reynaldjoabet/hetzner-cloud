@@ -146,6 +146,19 @@ object SSHKeys:
   def withBearerTokenAuth(baseUrl: String, token: String): SSHKeys[hcloud.Authorization.BearerToken] =
     SSHKeys(baseUrl, hcloud.Authorization.BearerToken(token))
 
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+
+  object Sort:
+    given sortCodec: JsonValueCodec[Sort] =
+      new StringEnumCodec[Sort](Sort.values):
+        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
 case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
@@ -249,7 +262,7 @@ case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authC
     *   \"[Pagination](#description/pagination)\".
     */
   def listSshKeys(
-      sort: Seq[ListSshKeysEnums.Sort] = Seq.empty,
+      sort: Seq[SSHKeys.Sort] = Seq.empty,
       name: Option[String] = scala.None,
       fingerprint: Option[String] = scala.None,
       labelSelector: Option[String] = scala.None,
@@ -299,18 +312,3 @@ case class SSHKeys[Auth <: hcloud.Authorization] private (baseUrl: String, authC
       .response(asJsonBody[CreateSshKey201Response])
 
 end SSHKeys
-
-/** Inline enum parameters of listSshKeys. */
-object ListSshKeysEnums:
-  enum Sort:
-    case `id`
-    case `id:asc`
-    case `id:desc`
-    case `name`
-    case `name:asc`
-    case `name:desc`
-
-  object Sort:
-    given sortCodec: JsonValueCodec[Sort] =
-      new StringEnumCodec[Sort](Sort.values):
-        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)

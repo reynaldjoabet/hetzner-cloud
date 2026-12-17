@@ -211,7 +211,7 @@ object ParamDerivation:
     * at run time. `Invalid` stands in for a part that failed, so the style check can still run over the rest and report
     * everything in one go.
     */
-  enum Shape(name: TypeName):
+  enum Shape(name: TypeName) derives CanEqual:
     case Scalar(t: TypeName) extends Shape(t)
     case Items(t: TypeName) extends Shape(t)
     case ObjectItems(t: TypeName, item: Shape) extends Shape(t)
@@ -802,7 +802,8 @@ object ParamDerivation:
       val ctorParam = cls.primaryConstructor.paramSymss.flatten.find(_.name == field.name)
       (field.annotations ++ ctorParam.toList.flatMap(_.annotations))
         .collectFirst {
-          case Apply(Select(New(tpt), _), List(Literal(StringConstant(n)))) if tpt.tpe.typeSymbol == namedAnnot => n
+          case Apply(Select(New(tpt), _), List(Literal(StringConstant(n)))) if tpt.tpe.typeSymbol.equals(namedAnnot) =>
+            n
         }
         .getOrElse(field.name)
 

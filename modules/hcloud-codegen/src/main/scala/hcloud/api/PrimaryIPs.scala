@@ -147,6 +147,19 @@ object PrimaryIPs:
   def withBearerTokenAuth(baseUrl: String, token: String): PrimaryIPs[hcloud.Authorization.BearerToken] =
     PrimaryIPs(baseUrl, hcloud.Authorization.BearerToken(token))
 
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `created`
+    case `created:asc`
+    case `created:desc`
+
+  object Sort:
+    given sortCodec: JsonValueCodec[Sort] =
+      new StringEnumCodec[Sort](Sort.values):
+        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
 case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
@@ -267,7 +280,7 @@ case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, au
       ip: Option[String] = scala.None,
       page: Option[Long] = scala.None,
       perPage: Option[Long] = scala.None,
-      sort: Seq[ListPrimaryIpsEnums.Sort] = Seq.empty
+      sort: Seq[PrimaryIPs.Sort] = Seq.empty
   )(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], PrimaryIPsResponse]] =
@@ -313,18 +326,3 @@ case class PrimaryIPs[Auth <: hcloud.Authorization] private (baseUrl: String, au
       .response(asJsonBody[PrimaryIPResponse])
 
 end PrimaryIPs
-
-/** Inline enum parameters of listPrimaryIps. */
-object ListPrimaryIpsEnums:
-  enum Sort:
-    case `id`
-    case `id:asc`
-    case `id:desc`
-    case `created`
-    case `created:asc`
-    case `created:desc`
-
-  object Sort:
-    given sortCodec: JsonValueCodec[Sort] =
-      new StringEnumCodec[Sort](Sort.values):
-        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)

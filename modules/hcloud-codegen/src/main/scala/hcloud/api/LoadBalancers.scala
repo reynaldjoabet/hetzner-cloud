@@ -151,6 +151,33 @@ object LoadBalancers:
   def withBearerTokenAuth(baseUrl: String, token: String): LoadBalancers[hcloud.Authorization.BearerToken] =
     LoadBalancers(baseUrl, hcloud.Authorization.BearerToken(token))
 
+  enum Type:
+    case `open_connections`
+    case `connections_per_second`
+    case `requests_per_second`
+    case `bandwidth`
+
+  object Type:
+    given typeCodec: JsonValueCodec[Type] =
+      new StringEnumCodec[Type](Type.values):
+        def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+    case `created`
+    case `created:asc`
+    case `created:desc`
+
+  object Sort:
+    given sortCodec: JsonValueCodec[Sort] =
+      new StringEnumCodec[Sort](Sort.values):
+        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
 case class LoadBalancers[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
@@ -268,7 +295,7 @@ case class LoadBalancers[Auth <: hcloud.Authorization] private (baseUrl: String,
     */
   def getLoadBalancerMetrics(
       id: Long,
-      `type`: Seq[GetLoadBalancerMetricsEnums.Type],
+      `type`: Seq[LoadBalancers.Type],
       start: String,
       end: String,
       step: Option[String] = scala.None
@@ -312,7 +339,7 @@ case class LoadBalancers[Auth <: hcloud.Authorization] private (baseUrl: String,
     *   \"[Pagination](#description/pagination)\".
     */
   def listLoadBalancers(
-      sort: Seq[ListLoadBalancersEnums.Sort] = Seq.empty,
+      sort: Seq[LoadBalancers.Sort] = Seq.empty,
       name: Option[String] = scala.None,
       labelSelector: Option[String] = scala.None,
       page: Option[Long] = scala.None,
@@ -361,34 +388,3 @@ case class LoadBalancers[Auth <: hcloud.Authorization] private (baseUrl: String,
       .response(asJsonBody[GetLoadBalancer200Response])
 
 end LoadBalancers
-
-/** Inline enum parameters of getLoadBalancerMetrics. */
-object GetLoadBalancerMetricsEnums:
-  enum Type:
-    case `open_connections`
-    case `connections_per_second`
-    case `requests_per_second`
-    case `bandwidth`
-
-  object Type:
-    given typeCodec: JsonValueCodec[Type] =
-      new StringEnumCodec[Type](Type.values):
-        def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-
-/** Inline enum parameters of listLoadBalancers. */
-object ListLoadBalancersEnums:
-  enum Sort:
-    case `id`
-    case `id:asc`
-    case `id:desc`
-    case `name`
-    case `name:asc`
-    case `name:desc`
-    case `created`
-    case `created:asc`
-    case `created:desc`
-
-  object Sort:
-    given sortCodec: JsonValueCodec[Sort] =
-      new StringEnumCodec[Sort](Sort.values):
-        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)

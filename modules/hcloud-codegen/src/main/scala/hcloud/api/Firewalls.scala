@@ -147,6 +147,22 @@ object Firewalls:
   def withBearerTokenAuth(baseUrl: String, token: String): Firewalls[hcloud.Authorization.BearerToken] =
     Firewalls(baseUrl, hcloud.Authorization.BearerToken(token))
 
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+    case `created`
+    case `created:asc`
+    case `created:desc`
+
+  object Sort:
+    given sortCodec: JsonValueCodec[Sort] =
+      new StringEnumCodec[Sort](Sort.values):
+        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
 case class Firewalls[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
@@ -251,7 +267,7 @@ case class Firewalls[Auth <: hcloud.Authorization] private (baseUrl: String, aut
     *   \"[Pagination](#description/pagination)\".
     */
   def listFirewalls(
-      sort: Seq[ListFirewallsEnums.Sort] = Seq.empty,
+      sort: Seq[Firewalls.Sort] = Seq.empty,
       name: Option[String] = scala.None,
       labelSelector: Option[String] = scala.None,
       page: Option[Long] = scala.None,
@@ -300,21 +316,3 @@ case class Firewalls[Auth <: hcloud.Authorization] private (baseUrl: String, aut
       .response(asJsonBody[FirewallResponse1])
 
 end Firewalls
-
-/** Inline enum parameters of listFirewalls. */
-object ListFirewallsEnums:
-  enum Sort:
-    case `id`
-    case `id:asc`
-    case `id:desc`
-    case `name`
-    case `name:asc`
-    case `name:desc`
-    case `created`
-    case `created:asc`
-    case `created:desc`
-
-  object Sort:
-    given sortCodec: JsonValueCodec[Sort] =
-      new StringEnumCodec[Sort](Sort.values):
-        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)

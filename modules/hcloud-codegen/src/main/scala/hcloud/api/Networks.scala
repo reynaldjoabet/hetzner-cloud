@@ -147,6 +147,66 @@ object Networks:
   def withBearerTokenAuth(baseUrl: String, token: String): Networks[hcloud.Authorization.BearerToken] =
     Networks(baseUrl, hcloud.Authorization.BearerToken(token))
 
+  enum Type:
+    case `server`
+    case `load_balancer`
+
+  object Type:
+    given typeCodec: JsonValueCodec[Type] =
+      new StringEnumCodec[Type](Type.values):
+        def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
+  enum Status:
+    case `ok`
+    case `attaching`
+    case `detaching`
+    case `updating`
+    case `error`
+
+  object Status:
+    given statusCodec: JsonValueCodec[Status] =
+      new StringEnumCodec[Status](Status.values):
+        def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
+  /** The inline enums of listNetworkMembers whose names other operations of this API use with other values. */
+  object ListNetworkMembers:
+    enum Sort:
+      case `id`
+      case `id:asc`
+      case `id:desc`
+      case `type`
+      case `type:asc`
+      case `type:desc`
+      case `status`
+      case `status:asc`
+      case `status:desc`
+      case `ip`
+      case `ip:asc`
+      case `ip:desc`
+
+    object Sort:
+      given sortCodec: JsonValueCodec[Sort] =
+        new StringEnumCodec[Sort](Sort.values):
+          def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
+  /** The inline enums of listNetworks whose names other operations of this API use with other values. */
+  object ListNetworks:
+    enum Sort:
+      case `id`
+      case `id:asc`
+      case `id:desc`
+      case `name`
+      case `name:asc`
+      case `name:desc`
+      case `created`
+      case `created:asc`
+      case `created:desc`
+
+    object Sort:
+      given sortCodec: JsonValueCodec[Sort] =
+        new StringEnumCodec[Sort](Sort.values):
+          def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
 case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
@@ -256,10 +316,10 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
     */
   def listNetworkMembers(
       id: Long,
-      `type`: Seq[ListNetworkMembersEnums.Type] = Seq.empty,
+      `type`: Seq[Networks.Type] = Seq.empty,
       subnet: Seq[String] = Seq.empty,
-      status: Seq[ListNetworkMembersEnums.Status] = Seq.empty,
-      sort: Seq[ListNetworkMembersEnums.Sort] = Seq.empty,
+      status: Seq[Networks.Status] = Seq.empty,
+      sort: Seq[Networks.ListNetworkMembers.Sort] = Seq.empty,
       page: Option[Long] = scala.None,
       perPage: Option[Long] = scala.None
   )(using
@@ -304,7 +364,7 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
     *   \"[Pagination](#description/pagination)\".
     */
   def listNetworks(
-      sort: Seq[ListNetworksEnums.Sort] = Seq.empty,
+      sort: Seq[Networks.ListNetworks.Sort] = Seq.empty,
       name: Option[String] = scala.None,
       labelSelector: Option[String] = scala.None,
       page: Option[Long] = scala.None,
@@ -353,61 +413,3 @@ case class Networks[Auth <: hcloud.Authorization] private (baseUrl: String, auth
       .response(asJsonBody[CreateNetwork201Response])
 
 end Networks
-
-/** Inline enum parameters of listNetworkMembers. */
-object ListNetworkMembersEnums:
-  enum Type:
-    case `server`
-    case `load_balancer`
-
-  object Type:
-    given typeCodec: JsonValueCodec[Type] =
-      new StringEnumCodec[Type](Type.values):
-        def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-  enum Status:
-    case `ok`
-    case `attaching`
-    case `detaching`
-    case `updating`
-    case `error`
-
-  object Status:
-    given statusCodec: JsonValueCodec[Status] =
-      new StringEnumCodec[Status](Status.values):
-        def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-  enum Sort:
-    case `id`
-    case `id:asc`
-    case `id:desc`
-    case `type`
-    case `type:asc`
-    case `type:desc`
-    case `status`
-    case `status:asc`
-    case `status:desc`
-    case `ip`
-    case `ip:asc`
-    case `ip:desc`
-
-  object Sort:
-    given sortCodec: JsonValueCodec[Sort] =
-      new StringEnumCodec[Sort](Sort.values):
-        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-
-/** Inline enum parameters of listNetworks. */
-object ListNetworksEnums:
-  enum Sort:
-    case `id`
-    case `id:asc`
-    case `id:desc`
-    case `name`
-    case `name:asc`
-    case `name:desc`
-    case `created`
-    case `created:asc`
-    case `created:desc`
-
-  object Sort:
-    given sortCodec: JsonValueCodec[Sort] =
-      new StringEnumCodec[Sort](Sort.values):
-        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)

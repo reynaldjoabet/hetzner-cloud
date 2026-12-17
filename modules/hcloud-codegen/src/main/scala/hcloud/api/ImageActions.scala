@@ -145,6 +145,38 @@ object ImageActions:
   def withBearerTokenAuth(baseUrl: String, token: String): ImageActions[hcloud.Authorization.BearerToken] =
     ImageActions(baseUrl, hcloud.Authorization.BearerToken(token))
 
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `command`
+    case `command:asc`
+    case `command:desc`
+    case `status`
+    case `status:asc`
+    case `status:desc`
+    case `started`
+    case `started:asc`
+    case `started:desc`
+    case `finished`
+    case `finished:asc`
+    case `finished:desc`
+
+  object Sort:
+    given sortCodec: JsonValueCodec[Sort] =
+      new StringEnumCodec[Sort](Sort.values):
+        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
+  enum Status:
+    case `running`
+    case `success`
+    case `error`
+
+  object Status:
+    given statusCodec: JsonValueCodec[Status] =
+      new StringEnumCodec[Status](Status.values):
+        def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
 case class ImageActions[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
@@ -253,8 +285,8 @@ case class ImageActions[Auth <: hcloud.Authorization] private (baseUrl: String, 
     */
   def listImageActions(
       id: Long,
-      sort: Seq[ListImageActionsEnums.Sort] = Seq.empty,
-      status: Seq[ListImageActionsEnums.Status] = Seq.empty,
+      sort: Seq[ImageActions.Sort] = Seq.empty,
+      status: Seq[ImageActions.Status] = Seq.empty,
       page: Option[Long] = scala.None,
       perPage: Option[Long] = scala.None
   )(using
@@ -299,8 +331,8 @@ case class ImageActions[Auth <: hcloud.Authorization] private (baseUrl: String, 
     */
   def listImagesActions(
       id: Seq[Long] = Seq.empty,
-      sort: Seq[ListImagesActionsEnums.Sort] = Seq.empty,
-      status: Seq[ListImagesActionsEnums.Status] = Seq.empty,
+      sort: Seq[ImageActions.Sort] = Seq.empty,
+      status: Seq[ImageActions.Status] = Seq.empty,
       page: Option[Long] = scala.None,
       perPage: Option[Long] = scala.None
   )(using
@@ -321,69 +353,3 @@ case class ImageActions[Auth <: hcloud.Authorization] private (baseUrl: String, 
       .response(asJsonBody[ActionListResponseWithMeta])
 
 end ImageActions
-
-/** Inline enum parameters of listImageActions. */
-object ListImageActionsEnums:
-  enum Sort:
-    case `id`
-    case `id:asc`
-    case `id:desc`
-    case `command`
-    case `command:asc`
-    case `command:desc`
-    case `status`
-    case `status:asc`
-    case `status:desc`
-    case `started`
-    case `started:asc`
-    case `started:desc`
-    case `finished`
-    case `finished:asc`
-    case `finished:desc`
-
-  object Sort:
-    given sortCodec: JsonValueCodec[Sort] =
-      new StringEnumCodec[Sort](Sort.values):
-        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-  enum Status:
-    case `running`
-    case `success`
-    case `error`
-
-  object Status:
-    given statusCodec: JsonValueCodec[Status] =
-      new StringEnumCodec[Status](Status.values):
-        def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-
-/** Inline enum parameters of listImagesActions. */
-object ListImagesActionsEnums:
-  enum Sort:
-    case `id`
-    case `id:asc`
-    case `id:desc`
-    case `command`
-    case `command:asc`
-    case `command:desc`
-    case `status`
-    case `status:asc`
-    case `status:desc`
-    case `started`
-    case `started:asc`
-    case `started:desc`
-    case `finished`
-    case `finished:asc`
-    case `finished:desc`
-
-  object Sort:
-    given sortCodec: JsonValueCodec[Sort] =
-      new StringEnumCodec[Sort](Sort.values):
-        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-  enum Status:
-    case `running`
-    case `success`
-    case `error`
-
-  object Status:
-    given statusCodec: JsonValueCodec[Status] =
-      new StringEnumCodec[Status](Status.values):
-        def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)

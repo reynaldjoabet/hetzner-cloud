@@ -144,6 +144,28 @@ object ISOs:
   def withBearerTokenAuth(baseUrl: String, token: String): ISOs[hcloud.Authorization.BearerToken] =
     ISOs(baseUrl, hcloud.Authorization.BearerToken(token))
 
+  enum Architecture:
+    case `x86`
+    case `arm`
+
+  object Architecture:
+    given architectureCodec: JsonValueCodec[Architecture] =
+      new StringEnumCodec[Architecture](Architecture.values):
+        def encodeValue(x: Architecture, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+
+  object Sort:
+    given sortCodec: JsonValueCodec[Sort] =
+      new StringEnumCodec[Sort](Sort.values):
+        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
 case class ISOs[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
@@ -202,11 +224,11 @@ case class ISOs[Auth <: hcloud.Authorization] private (baseUrl: String, authConf
     */
   def listIsos(
       name: Option[String] = scala.None,
-      architecture: Option[ListIsosEnums.Architecture] = scala.None,
+      architecture: Option[ISOs.Architecture] = scala.None,
       includeArchitectureWildcard: Option[Boolean] = scala.None,
       page: Option[Long] = scala.None,
       perPage: Option[Long] = scala.None,
-      sort: Seq[ListIsosEnums.Sort] = Seq.empty
+      sort: Seq[ISOs.Sort] = Seq.empty
   )(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ListIsos200Response]] =
@@ -228,26 +250,3 @@ case class ISOs[Auth <: hcloud.Authorization] private (baseUrl: String, authConf
       .response(asJsonBody[ListIsos200Response])
 
 end ISOs
-
-/** Inline enum parameters of listIsos. */
-object ListIsosEnums:
-  enum Architecture:
-    case `x86`
-    case `arm`
-
-  object Architecture:
-    given architectureCodec: JsonValueCodec[Architecture] =
-      new StringEnumCodec[Architecture](Architecture.values):
-        def encodeValue(x: Architecture, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-  enum Sort:
-    case `id`
-    case `id:asc`
-    case `id:desc`
-    case `name`
-    case `name:asc`
-    case `name:desc`
-
-  object Sort:
-    given sortCodec: JsonValueCodec[Sort] =
-      new StringEnumCodec[Sort](Sort.values):
-        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)

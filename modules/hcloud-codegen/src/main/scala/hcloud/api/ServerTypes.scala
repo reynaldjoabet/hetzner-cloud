@@ -144,6 +144,19 @@ object ServerTypes:
   def withBearerTokenAuth(baseUrl: String, token: String): ServerTypes[hcloud.Authorization.BearerToken] =
     ServerTypes(baseUrl, hcloud.Authorization.BearerToken(token))
 
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+
+  object Sort:
+    given sortCodec: JsonValueCodec[Sort] =
+      new StringEnumCodec[Sort](Sort.values):
+        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
 case class ServerTypes[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
@@ -199,7 +212,7 @@ case class ServerTypes[Auth <: hcloud.Authorization] private (baseUrl: String, a
       name: Option[String] = scala.None,
       page: Option[Long] = scala.None,
       perPage: Option[Long] = scala.None,
-      sort: Seq[ListServerTypesEnums.Sort] = Seq.empty
+      sort: Seq[ServerTypes.Sort] = Seq.empty
   )(using
       Auth <:< hcloud.Authorization.BearerToken
   ): sttp.client4.Request[Either[ResponseException[String], ListServerTypes200Response]] =
@@ -217,18 +230,3 @@ case class ServerTypes[Auth <: hcloud.Authorization] private (baseUrl: String, a
       .response(asJsonBody[ListServerTypes200Response])
 
 end ServerTypes
-
-/** Inline enum parameters of listServerTypes. */
-object ListServerTypesEnums:
-  enum Sort:
-    case `id`
-    case `id:asc`
-    case `id:desc`
-    case `name`
-    case `name:asc`
-    case `name:desc`
-
-  object Sort:
-    given sortCodec: JsonValueCodec[Sort] =
-      new StringEnumCodec[Sort](Sort.values):
-        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)

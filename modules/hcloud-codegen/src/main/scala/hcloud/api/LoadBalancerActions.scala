@@ -157,6 +157,38 @@ object LoadBalancerActions:
   def withBearerTokenAuth(baseUrl: String, token: String): LoadBalancerActions[hcloud.Authorization.BearerToken] =
     LoadBalancerActions(baseUrl, hcloud.Authorization.BearerToken(token))
 
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `command`
+    case `command:asc`
+    case `command:desc`
+    case `status`
+    case `status:asc`
+    case `status:desc`
+    case `started`
+    case `started:asc`
+    case `started:desc`
+    case `finished`
+    case `finished:asc`
+    case `finished:desc`
+
+  object Sort:
+    given sortCodec: JsonValueCodec[Sort] =
+      new StringEnumCodec[Sort](Sort.values):
+        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
+  enum Status:
+    case `running`
+    case `success`
+    case `error`
+
+  object Status:
+    given statusCodec: JsonValueCodec[Status] =
+      new StringEnumCodec[Status](Status.values):
+        def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
 case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
     baseUrl: String,
     authConfig: hcloud.Authorization
@@ -540,8 +572,8 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
     */
   def listLoadBalancerActions(
       id: Long,
-      sort: Seq[ListLoadBalancerActionsEnums.Sort] = Seq.empty,
-      status: Seq[ListLoadBalancerActionsEnums.Status] = Seq.empty,
+      sort: Seq[LoadBalancerActions.Sort] = Seq.empty,
+      status: Seq[LoadBalancerActions.Status] = Seq.empty,
       page: Option[Long] = scala.None,
       perPage: Option[Long] = scala.None
   )(using
@@ -586,8 +618,8 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
     */
   def listLoadBalancersActions(
       id: Seq[Long] = Seq.empty,
-      sort: Seq[ListLoadBalancersActionsEnums.Sort] = Seq.empty,
-      status: Seq[ListLoadBalancersActionsEnums.Status] = Seq.empty,
+      sort: Seq[LoadBalancerActions.Sort] = Seq.empty,
+      status: Seq[LoadBalancerActions.Status] = Seq.empty,
       page: Option[Long] = scala.None,
       perPage: Option[Long] = scala.None
   )(using
@@ -659,69 +691,3 @@ case class LoadBalancerActions[Auth <: hcloud.Authorization] private (
       .response(asJsonBody[ActionResponse])
 
 end LoadBalancerActions
-
-/** Inline enum parameters of listLoadBalancerActions. */
-object ListLoadBalancerActionsEnums:
-  enum Sort:
-    case `id`
-    case `id:asc`
-    case `id:desc`
-    case `command`
-    case `command:asc`
-    case `command:desc`
-    case `status`
-    case `status:asc`
-    case `status:desc`
-    case `started`
-    case `started:asc`
-    case `started:desc`
-    case `finished`
-    case `finished:asc`
-    case `finished:desc`
-
-  object Sort:
-    given sortCodec: JsonValueCodec[Sort] =
-      new StringEnumCodec[Sort](Sort.values):
-        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-  enum Status:
-    case `running`
-    case `success`
-    case `error`
-
-  object Status:
-    given statusCodec: JsonValueCodec[Status] =
-      new StringEnumCodec[Status](Status.values):
-        def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-
-/** Inline enum parameters of listLoadBalancersActions. */
-object ListLoadBalancersActionsEnums:
-  enum Sort:
-    case `id`
-    case `id:asc`
-    case `id:desc`
-    case `command`
-    case `command:asc`
-    case `command:desc`
-    case `status`
-    case `status:asc`
-    case `status:desc`
-    case `started`
-    case `started:asc`
-    case `started:desc`
-    case `finished`
-    case `finished:asc`
-    case `finished:desc`
-
-  object Sort:
-    given sortCodec: JsonValueCodec[Sort] =
-      new StringEnumCodec[Sort](Sort.values):
-        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-  enum Status:
-    case `running`
-    case `success`
-    case `error`
-
-  object Status:
-    given statusCodec: JsonValueCodec[Status] =
-      new StringEnumCodec[Status](Status.values):
-        def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)

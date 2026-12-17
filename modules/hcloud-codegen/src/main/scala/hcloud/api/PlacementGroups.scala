@@ -149,6 +149,30 @@ object PlacementGroups:
   def withBearerTokenAuth(baseUrl: String, token: String): PlacementGroups[hcloud.Authorization.BearerToken] =
     PlacementGroups(baseUrl, hcloud.Authorization.BearerToken(token))
 
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+    case `created`
+    case `created:asc`
+    case `created:desc`
+
+  object Sort:
+    given sortCodec: JsonValueCodec[Sort] =
+      new StringEnumCodec[Sort](Sort.values):
+        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
+  enum Type:
+    case `spread`
+
+  object Type:
+    given typeCodec: JsonValueCodec[Type] =
+      new StringEnumCodec[Type](Type.values):
+        def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
 case class PlacementGroups[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
@@ -251,10 +275,10 @@ case class PlacementGroups[Auth <: hcloud.Authorization] private (baseUrl: Strin
     *   \"[Pagination](#description/pagination)\".
     */
   def listPlacementGroups(
-      sort: Seq[ListPlacementGroupsEnums.Sort] = Seq.empty,
+      sort: Seq[PlacementGroups.Sort] = Seq.empty,
       name: Option[String] = scala.None,
       labelSelector: Option[String] = scala.None,
-      `type`: Seq[ListPlacementGroupsEnums.Type] = Seq.empty,
+      `type`: Seq[PlacementGroups.Type] = Seq.empty,
       page: Option[Long] = scala.None,
       perPage: Option[Long] = scala.None
   )(using
@@ -302,28 +326,3 @@ case class PlacementGroups[Auth <: hcloud.Authorization] private (baseUrl: Strin
       .response(asJsonBody[PlacementGroupResponse])
 
 end PlacementGroups
-
-/** Inline enum parameters of listPlacementGroups. */
-object ListPlacementGroupsEnums:
-  enum Sort:
-    case `id`
-    case `id:asc`
-    case `id:desc`
-    case `name`
-    case `name:asc`
-    case `name:desc`
-    case `created`
-    case `created:asc`
-    case `created:desc`
-
-  object Sort:
-    given sortCodec: JsonValueCodec[Sort] =
-      new StringEnumCodec[Sort](Sort.values):
-        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-  enum Type:
-    case `spread`
-
-  object Type:
-    given typeCodec: JsonValueCodec[Type] =
-      new StringEnumCodec[Type](Type.values):
-        def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)

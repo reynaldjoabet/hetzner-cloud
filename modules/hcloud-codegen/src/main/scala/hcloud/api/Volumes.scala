@@ -147,6 +147,31 @@ object Volumes:
   def withBearerTokenAuth(baseUrl: String, token: String): Volumes[hcloud.Authorization.BearerToken] =
     Volumes(baseUrl, hcloud.Authorization.BearerToken(token))
 
+  enum Status:
+    case `available`
+    case `creating`
+
+  object Status:
+    given statusCodec: JsonValueCodec[Status] =
+      new StringEnumCodec[Status](Status.values):
+        def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+    case `created`
+    case `created:asc`
+    case `created:desc`
+
+  object Sort:
+    given sortCodec: JsonValueCodec[Sort] =
+      new StringEnumCodec[Sort](Sort.values):
+        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
 case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
@@ -259,8 +284,8 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
     *   \"[Pagination](#description/pagination)\".
     */
   def listVolumes(
-      status: Seq[ListVolumesEnums.Status] = Seq.empty,
-      sort: Seq[ListVolumesEnums.Sort] = Seq.empty,
+      status: Seq[Volumes.Status] = Seq.empty,
+      sort: Seq[Volumes.Sort] = Seq.empty,
       name: Option[String] = scala.None,
       labelSelector: Option[String] = scala.None,
       page: Option[Long] = scala.None,
@@ -309,29 +334,3 @@ case class Volumes[Auth <: hcloud.Authorization] private (baseUrl: String, authC
       .response(asJsonBody[GetVolume200Response])
 
 end Volumes
-
-/** Inline enum parameters of listVolumes. */
-object ListVolumesEnums:
-  enum Status:
-    case `available`
-    case `creating`
-
-  object Status:
-    given statusCodec: JsonValueCodec[Status] =
-      new StringEnumCodec[Status](Status.values):
-        def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-  enum Sort:
-    case `id`
-    case `id:asc`
-    case `id:desc`
-    case `name`
-    case `name:asc`
-    case `name:desc`
-    case `created`
-    case `created:asc`
-    case `created:desc`
-
-  object Sort:
-    given sortCodec: JsonValueCodec[Sort] =
-      new StringEnumCodec[Sort](Sort.values):
-        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)

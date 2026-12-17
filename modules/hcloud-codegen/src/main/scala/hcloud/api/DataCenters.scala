@@ -144,6 +144,19 @@ object DataCenters:
   def withBearerTokenAuth(baseUrl: String, token: String): DataCenters[hcloud.Authorization.BearerToken] =
     DataCenters(baseUrl, hcloud.Authorization.BearerToken(token))
 
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+
+  object Sort:
+    given sortCodec: JsonValueCodec[Sort] =
+      new StringEnumCodec[Sort](Sort.values):
+        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
 case class DataCenters[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
@@ -199,7 +212,7 @@ case class DataCenters[Auth <: hcloud.Authorization] private (baseUrl: String, a
     */
   def listDatacenters(
       name: Option[String] = scala.None,
-      sort: Seq[ListDatacentersEnums.Sort] = Seq.empty,
+      sort: Seq[DataCenters.Sort] = Seq.empty,
       page: Option[Long] = scala.None,
       perPage: Option[Long] = scala.None
   )(using
@@ -219,18 +232,3 @@ case class DataCenters[Auth <: hcloud.Authorization] private (baseUrl: String, a
       .response(asJsonBody[ListDatacenters200Response])
 
 end DataCenters
-
-/** Inline enum parameters of listDatacenters. */
-object ListDatacentersEnums:
-  enum Sort:
-    case `id`
-    case `id:asc`
-    case `id:desc`
-    case `name`
-    case `name:asc`
-    case `name:desc`
-
-  object Sort:
-    given sortCodec: JsonValueCodec[Sort] =
-      new StringEnumCodec[Sort](Sort.values):
-        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)

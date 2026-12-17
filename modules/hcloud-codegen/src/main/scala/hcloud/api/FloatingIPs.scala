@@ -147,6 +147,19 @@ object FloatingIPs:
   def withBearerTokenAuth(baseUrl: String, token: String): FloatingIPs[hcloud.Authorization.BearerToken] =
     FloatingIPs(baseUrl, hcloud.Authorization.BearerToken(token))
 
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `created`
+    case `created:asc`
+    case `created:desc`
+
+  object Sort:
+    given sortCodec: JsonValueCodec[Sort] =
+      new StringEnumCodec[Sort](Sort.values):
+        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
 case class FloatingIPs[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
@@ -257,7 +270,7 @@ case class FloatingIPs[Auth <: hcloud.Authorization] private (baseUrl: String, a
   def listFloatingIps(
       name: Option[String] = scala.None,
       labelSelector: Option[String] = scala.None,
-      sort: Seq[ListFloatingIpsEnums.Sort] = Seq.empty,
+      sort: Seq[FloatingIPs.Sort] = Seq.empty,
       page: Option[Long] = scala.None,
       perPage: Option[Long] = scala.None
   )(using
@@ -303,18 +316,3 @@ case class FloatingIPs[Auth <: hcloud.Authorization] private (baseUrl: String, a
       .response(asJsonBody[GetFloatingIp200Response])
 
 end FloatingIPs
-
-/** Inline enum parameters of listFloatingIps. */
-object ListFloatingIpsEnums:
-  enum Sort:
-    case `id`
-    case `id:asc`
-    case `id:desc`
-    case `created`
-    case `created:asc`
-    case `created:desc`
-
-  object Sort:
-    given sortCodec: JsonValueCodec[Sort] =
-      new StringEnumCodec[Sort](Sort.values):
-        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)

@@ -145,6 +145,52 @@ object Images:
   def withBearerTokenAuth(baseUrl: String, token: String): Images[hcloud.Authorization.BearerToken] =
     Images(baseUrl, hcloud.Authorization.BearerToken(token))
 
+  enum Sort:
+    case `id`
+    case `id:asc`
+    case `id:desc`
+    case `name`
+    case `name:asc`
+    case `name:desc`
+    case `created`
+    case `created:asc`
+    case `created:desc`
+
+  object Sort:
+    given sortCodec: JsonValueCodec[Sort] =
+      new StringEnumCodec[Sort](Sort.values):
+        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
+  enum Type:
+    case `system`
+    case `app`
+    case `snapshot`
+    case `backup`
+
+  object Type:
+    given typeCodec: JsonValueCodec[Type] =
+      new StringEnumCodec[Type](Type.values):
+        def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
+  enum Status:
+    case `available`
+    case `creating`
+    case `unavailable`
+
+  object Status:
+    given statusCodec: JsonValueCodec[Status] =
+      new StringEnumCodec[Status](Status.values):
+        def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
+  enum Architecture:
+    case `x86`
+    case `arm`
+
+  object Architecture:
+    given architectureCodec: JsonValueCodec[Architecture] =
+      new StringEnumCodec[Architecture](Architecture.values):
+        def encodeValue(x: Architecture, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+
 case class Images[Auth <: hcloud.Authorization] private (baseUrl: String, authConfig: hcloud.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
@@ -235,14 +281,14 @@ case class Images[Auth <: hcloud.Authorization] private (baseUrl: String, authCo
     *   \"[Pagination](#description/pagination)\".
     */
   def listImages(
-      sort: Seq[ListImagesEnums.Sort] = Seq.empty,
-      `type`: Seq[ListImagesEnums.Type] = Seq.empty,
-      status: Seq[ListImagesEnums.Status] = Seq.empty,
+      sort: Seq[Images.Sort] = Seq.empty,
+      `type`: Seq[Images.Type] = Seq.empty,
+      status: Seq[Images.Status] = Seq.empty,
       boundTo: Seq[String] = Seq.empty,
       includeDeprecated: Option[Boolean] = scala.None,
       name: Option[String] = scala.None,
       labelSelector: Option[String] = scala.None,
-      architecture: Option[ListImagesEnums.Architecture] = scala.None,
+      architecture: Option[Images.Architecture] = scala.None,
       page: Option[Long] = scala.None,
       perPage: Option[Long] = scala.None
   )(using
@@ -294,48 +340,3 @@ case class Images[Auth <: hcloud.Authorization] private (baseUrl: String, authCo
       .response(asJsonBody[GetImage200Response])
 
 end Images
-
-/** Inline enum parameters of listImages. */
-object ListImagesEnums:
-  enum Sort:
-    case `id`
-    case `id:asc`
-    case `id:desc`
-    case `name`
-    case `name:asc`
-    case `name:desc`
-    case `created`
-    case `created:asc`
-    case `created:desc`
-
-  object Sort:
-    given sortCodec: JsonValueCodec[Sort] =
-      new StringEnumCodec[Sort](Sort.values):
-        def encodeValue(x: Sort, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-  enum Type:
-    case `system`
-    case `app`
-    case `snapshot`
-    case `backup`
-
-  object Type:
-    given typeCodec: JsonValueCodec[Type] =
-      new StringEnumCodec[Type](Type.values):
-        def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-  enum Status:
-    case `available`
-    case `creating`
-    case `unavailable`
-
-  object Status:
-    given statusCodec: JsonValueCodec[Status] =
-      new StringEnumCodec[Status](Status.values):
-        def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
-  enum Architecture:
-    case `x86`
-    case `arm`
-
-  object Architecture:
-    given architectureCodec: JsonValueCodec[Architecture] =
-      new StringEnumCodec[Architecture](Architecture.values):
-        def encodeValue(x: Architecture, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
