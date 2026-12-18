@@ -106,6 +106,7 @@ jobs:
 
       # Jars do not depend on the JDK, so all matrix legs share this entry.
       - name: Cache dependencies
+        id: deps
         uses: actions/cache@v6
         with:
           path: |
@@ -113,9 +114,11 @@ jobs:
             ~/.ivy2/cache
             ~/.sbt
           key: sbt-deps-${{ runner.os }}-${{ needs.lint.outputs.build-hash }}
-          restore-keys: sbt-deps-${{ runner.os }}-
+          restore-keys: |
+            sbt-deps-${{ runner.os }}-${{ needs.lint.outputs.build-hash }}-
+            sbt-deps-${{ runner.os }}-
 
-      # sbt 2 stores compile and test results in ~/.cache/sbt:
+      # sbt 2 stores task results, such as compiled classes, in ~/.cache/sbt:
       #   v2/ac  (action cache): maps a hash of a task's inputs to its result
       #   v2/cas (content-addressable storage): the output files, named by their own hash
       - name: Restore sbt task cache
@@ -126,9 +129,22 @@ jobs:
           key: sbt-tasks-${{ runner.os }}-${{ matrix.distribution }}-${{ matrix.java }}-${{ needs.lint.outputs.build-hash }}-${{ github.sha }}
           restore-keys: sbt-tasks-${{ runner.os }}-${{ matrix.distribution }}-${{ matrix.java }}-${{ needs.lint.outputs.build-hash }}-
 
-      # `test` reuses cached passes; the nightly run uses `testFull` to run everything.
+      # Compiled code comes from the task cache, but `testFull` always runs every test;
+      # plain `test` would skip suites that already passed with the same inputs.
       - name: Compile and test
-        run: sbt -v "Test/compile; ${{ github.event_name == 'schedule' && 'testFull' || 'test' }}"
+        run: sbt -v "Test/compile; testFull"
+
+      # "Cache dependencies" saves only when the job succeeds. Keep a failed run's downloads
+      # too, under their own key: they may be incomplete, so they must not take the main one.
+      - name: Save dependencies of a failed build
+        if: failure() && steps.deps.outcome == 'success' && steps.deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.cache/coursier
+            ~/.ivy2/cache
+            ~/.sbt
+          key: sbt-deps-${{ runner.os }}-${{ needs.lint.outputs.build-hash }}-failed-${{ github.run_id }}
 
       - name: Upload test reports
         if: failure()
