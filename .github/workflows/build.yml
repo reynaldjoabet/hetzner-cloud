@@ -15,7 +15,8 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A cancelled run saves no cache, so let runs on main finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # Give the compiler room for the Iron/jsoniter macro expansions.
@@ -31,21 +32,31 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Java
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-          cache: 'sbt'
-          cache-dependency-path: |
-            **/*.sbt
-            **/project/build.properties
-            **/project/*.scala
-            **/project/**/*.scala
 
       - name: Set up sbt
         uses: sbt/setup-sbt@v1
+        with:
+          disk-cache: false
+
+      # Kept apart from the build job's cache: this job never resolves the project's
+      # libraries, and cache entries cannot be updated once they are saved.
+      - name: Cache sbt and scalafmt
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/coursier
+            ~/.ivy2/cache
+            ~/.sbt
+          key: sbt-lint-${{ runner.os }}-${{ hashFiles('*.sbt', 'project/*.sbt', 'project/*.scala', 'project/build.properties', '.scalafmt.conf') }}
+          restore-keys: sbt-lint-${{ runner.os }}-
 
       - name: Check formatting
         run: sbt -v "scalafmtSbtCheck; scalafmtCheckAll"
@@ -68,22 +79,52 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Java ${{ matrix.java }} (${{ matrix.distribution }})
         uses: actions/setup-java@v6
         with:
           distribution: ${{ matrix.distribution }}
           java-version: ${{ matrix.java }}
-          cache: 'sbt'
           check-latest: false
-          cache-dependency-path: |
-            **/*.sbt
-            **/project/build.properties
-            **/project/*.scala
-            **/project/**/*.scala
 
       - name: Set up sbt
         uses: sbt/setup-sbt@v1
+        with:
+          # Replaced by the task cache below: the built-in one is saved once a week.
+          disk-cache: false
 
+      # Jars do not depend on the JDK, so all matrix legs share this entry.
+      - name: Cache dependencies
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/coursier
+            ~/.ivy2/cache
+            ~/.sbt
+          key: sbt-deps-${{ runner.os }}-${{ hashFiles('*.sbt', 'project/*.sbt', 'project/*.scala', 'project/build.properties') }}
+          restore-keys: sbt-deps-${{ runner.os }}-
+
+      # sbt 2 stores compile and test results in ~/.cache/sbt:
+      #   v2/ac  (action cache): maps a hash of a task's inputs to its result
+      #   v2/cas (content-addressable storage): the output files, named by their own hash
+      - name: Restore sbt task cache
+        id: tasks
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.cache/sbt
+          key: sbt-tasks-${{ runner.os }}-${{ matrix.distribution }}-${{ matrix.java }}-${{ hashFiles('*.sbt', 'project/*.sbt', 'project/*.scala', 'project/build.properties') }}-${{ github.sha }}
+          restore-keys: sbt-tasks-${{ runner.os }}-${{ matrix.distribution }}-${{ matrix.java }}-${{ hashFiles('*.sbt', 'project/*.sbt', 'project/*.scala', 'project/build.properties') }}-
+
+      # `test` reuses cached passes; the nightly run uses `testFull` to run everything.
       - name: Compile and test
-        run: sbt -v "Test/compile; test"
+        run: sbt -v "Test/compile; ${{ github.event_name == 'schedule' && 'testFull' || 'test' }}"
+
+      # Pull requests can read main's entries, so only main needs to save them.
+      - name: Save sbt task cache
+        if: github.ref == 'refs/heads/main' && steps.tasks.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.cache/sbt
+          key: ${{ steps.tasks.outputs.cache-primary-key }}
