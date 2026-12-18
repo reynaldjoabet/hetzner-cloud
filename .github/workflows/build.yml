@@ -50,14 +50,15 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      # Its built-in sbt task cache is enough here: it holds the compiled build definition,
+      # which rarely changes. The build job turns it off and manages its own.
       - name: Set up sbt
         uses: sbt/setup-sbt@v1
-        with:
-          disk-cache: false
 
-      # Kept apart from the build job's cache: this job never resolves the project's
-      # libraries, and cache entries cannot be updated once they are saved.
-      - name: Cache sbt and scalafmt
+      # Only the tools (sbt, its plugins, scalafmt), not the result of the check. Kept apart
+      # from the build job's cache: this job never resolves the project's libraries, and
+      # cache entries cannot be updated once they are saved.
+      - name: Cache scalafmt and sbt jars
         uses: actions/cache@v6
         with:
           path: |
@@ -101,12 +102,12 @@ jobs:
       - name: Set up sbt
         uses: sbt/setup-sbt@v1
         with:
-          # Replaced by the task cache below: the built-in one is saved once a week.
+          # Turn off setup-sbt's own cache of ~/.cache/sbt: it is saved only once a week.
+          # The "build cache" steps below save it on every commit to main instead.
           disk-cache: false
 
       # Jars do not depend on the JDK, so all matrix legs share this entry.
       - name: Cache dependencies
-        id: deps
         uses: actions/cache@v6
         with:
           path: |
@@ -114,14 +115,12 @@ jobs:
             ~/.ivy2/cache
             ~/.sbt
           key: sbt-deps-${{ runner.os }}-${{ needs.lint.outputs.build-hash }}
-          restore-keys: |
-            sbt-deps-${{ runner.os }}-${{ needs.lint.outputs.build-hash }}-
-            sbt-deps-${{ runner.os }}-
+          restore-keys: sbt-deps-${{ runner.os }}-
 
       # sbt 2 stores task results, such as compiled classes, in ~/.cache/sbt:
       #   v2/ac  (action cache): maps a hash of a task's inputs to its result
       #   v2/cas (content-addressable storage): the output files, named by their own hash
-      - name: Restore sbt task cache
+      - name: Restore build cache
         id: tasks
         uses: actions/cache/restore@v6
         with:
@@ -129,35 +128,13 @@ jobs:
           key: sbt-tasks-${{ runner.os }}-${{ matrix.distribution }}-${{ matrix.java }}-${{ needs.lint.outputs.build-hash }}-${{ github.sha }}
           restore-keys: sbt-tasks-${{ runner.os }}-${{ matrix.distribution }}-${{ matrix.java }}-${{ needs.lint.outputs.build-hash }}-
 
-      # Compiled code comes from the task cache, but `testFull` always runs every test;
+      # Compiled code comes from the build cache, but `testFull` always runs every test;
       # plain `test` would skip suites that already passed with the same inputs.
       - name: Compile and test
         run: sbt -v "Test/compile; testFull"
 
-      # "Cache dependencies" saves only when the job succeeds. Keep a failed run's downloads
-      # too, under their own key: they may be incomplete, so they must not take the main one.
-      - name: Save dependencies of a failed build
-        if: failure() && steps.deps.outcome == 'success' && steps.deps.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
-        with:
-          path: |
-            ~/.cache/coursier
-            ~/.ivy2/cache
-            ~/.sbt
-          key: sbt-deps-${{ runner.os }}-${{ needs.lint.outputs.build-hash }}-failed-${{ github.run_id }}
-
-      - name: Upload test reports
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-reports-${{ matrix.distribution }}-${{ matrix.java }}
-          path: target/out/**/test-reports/*.xml
-          # Nothing to upload when compilation is what failed.
-          if-no-files-found: ignore
-          retention-days: 7
-
       # Pull requests can read main's entries, so only main needs to save them.
-      - name: Save sbt task cache
+      - name: Save build cache
         if: github.ref == 'refs/heads/main' && steps.tasks.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
