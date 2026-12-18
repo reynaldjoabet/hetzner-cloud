@@ -146,10 +146,9 @@ object CreateZoneRequest:
   enum Mode:
     case `primary`
     case `secondary`
-    case `unknown_default_open_api`
 
   object Mode:
     given modeCodec: JsonValueCodec[Mode] =
-      new StringEnumCodec[Mode](Mode.values, withUnknownCase = true):
+      new StringEnumCodec[Mode](Mode.values):
         def encodeValue(x: Mode, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end CreateZoneRequest

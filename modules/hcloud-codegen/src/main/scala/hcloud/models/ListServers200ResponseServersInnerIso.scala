@@ -145,19 +145,17 @@ object ListServers200ResponseServersInnerIso:
   enum Type:
     case `public`
     case `private`
-    case `unknown_default_open_api`
 
   object Type:
     given typeCodec: JsonValueCodec[Type] =
-      new StringEnumCodec[Type](Type.values, withUnknownCase = true):
+      new StringEnumCodec[Type](Type.values):
         def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum Architecture:
     case `x86`
     case `arm`
-    case `unknown_default_open_api`
 
   object Architecture:
     given architectureCodec: JsonValueCodec[Architecture] =
-      new StringEnumCodec[Architecture](Architecture.values, withUnknownCase = true):
+      new StringEnumCodec[Architecture](Architecture.values):
         def encodeValue(x: Architecture, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end ListServers200ResponseServersInnerIso

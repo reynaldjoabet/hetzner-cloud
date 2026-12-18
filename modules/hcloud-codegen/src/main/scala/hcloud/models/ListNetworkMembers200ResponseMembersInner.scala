@@ -144,11 +144,10 @@ object ListNetworkMembers200ResponseMembersInner:
   enum Type:
     case `server`
     case `load_balancer`
-    case `unknown_default_open_api`
 
   object Type:
     given typeCodec: JsonValueCodec[Type] =
-      new StringEnumCodec[Type](Type.values, withUnknownCase = true):
+      new StringEnumCodec[Type](Type.values):
         def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum Status:
     case `ok`
@@ -156,10 +155,9 @@ object ListNetworkMembers200ResponseMembersInner:
     case `detaching`
     case `updating`
     case `error`
-    case `unknown_default_open_api`
 
   object Status:
     given statusCodec: JsonValueCodec[Status] =
-      new StringEnumCodec[Status](Status.values, withUnknownCase = true):
+      new StringEnumCodec[Status](Status.values):
         def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end ListNetworkMembers200ResponseMembersInner

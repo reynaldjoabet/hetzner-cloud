@@ -146,10 +146,9 @@ object ZonePrimaryAllOfAuthoritativeNameservers:
     case `lame`
     case `unregistered`
     case `unknown`
-    case `unknown_default_open_api`
 
   object DelegationStatus:
     given delegationStatusCodec: JsonValueCodec[DelegationStatus] =
-      new StringEnumCodec[DelegationStatus](DelegationStatus.values, withUnknownCase = true):
+      new StringEnumCodec[DelegationStatus](DelegationStatus.values):
         def encodeValue(x: DelegationStatus, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end ZonePrimaryAllOfAuthoritativeNameservers

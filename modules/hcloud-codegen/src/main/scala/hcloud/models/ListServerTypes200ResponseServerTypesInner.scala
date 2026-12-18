@@ -157,28 +157,25 @@ object ListServerTypes200ResponseServerTypesInner:
   enum StorageType:
     case `local`
     case `network`
-    case `unknown_default_open_api`
 
   object StorageType:
     given storageTypeCodec: JsonValueCodec[StorageType] =
-      new StringEnumCodec[StorageType](StorageType.values, withUnknownCase = true):
+      new StringEnumCodec[StorageType](StorageType.values):
         def encodeValue(x: StorageType, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum CpuType:
     case `shared`
     case `dedicated`
-    case `unknown_default_open_api`
 
   object CpuType:
     given cpuTypeCodec: JsonValueCodec[CpuType] =
-      new StringEnumCodec[CpuType](CpuType.values, withUnknownCase = true):
+      new StringEnumCodec[CpuType](CpuType.values):
         def encodeValue(x: CpuType, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum Architecture:
     case `x86`
     case `arm`
-    case `unknown_default_open_api`
 
   object Architecture:
     given architectureCodec: JsonValueCodec[Architecture] =
-      new StringEnumCodec[Architecture](Architecture.values, withUnknownCase = true):
+      new StringEnumCodec[Architecture](Architecture.values):
         def encodeValue(x: Architecture, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end ListServerTypes200ResponseServerTypesInner

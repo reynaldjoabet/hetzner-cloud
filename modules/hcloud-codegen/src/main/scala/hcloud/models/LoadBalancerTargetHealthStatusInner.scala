@@ -139,11 +139,10 @@ object LoadBalancerTargetHealthStatusInner:
     case `healthy`
     case `unhealthy`
     case `unknown`
-    case `unknown_default_open_api`
 
   object Status:
     given statusCodec: JsonValueCodec[Status] =
-      new StringEnumCodec[Status](Status.values, withUnknownCase = true):
+      new StringEnumCodec[Status](Status.values):
         def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum Detail:
     case `unspecified`
@@ -152,10 +151,9 @@ object LoadBalancerTargetHealthStatusInner:
     case `layer7_timeout`
     case `unexpected_http_status`
     case `unexpected_http_content`
-    case `unknown_default_open_api`
 
   object Detail:
     given detailCodec: JsonValueCodec[Detail] =
-      new StringEnumCodec[Detail](Detail.values, withUnknownCase = true):
+      new StringEnumCodec[Detail](Detail.values):
         def encodeValue(x: Detail, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end LoadBalancerTargetHealthStatusInner

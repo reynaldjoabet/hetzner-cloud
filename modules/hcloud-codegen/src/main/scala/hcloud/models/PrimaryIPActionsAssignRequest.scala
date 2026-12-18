@@ -135,10 +135,9 @@ case class PrimaryIPActionsAssignRequest(
 object PrimaryIPActionsAssignRequest:
   enum AssigneeType:
     case `server`
-    case `unknown_default_open_api`
 
   object AssigneeType:
     given assigneeTypeCodec: JsonValueCodec[AssigneeType] =
-      new StringEnumCodec[AssigneeType](AssigneeType.values, withUnknownCase = true):
+      new StringEnumCodec[AssigneeType](AssigneeType.values):
         def encodeValue(x: AssigneeType, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end PrimaryIPActionsAssignRequest

@@ -137,10 +137,9 @@ case class LoadBalancerTargetTypeLabelSelector(
 object LoadBalancerTargetTypeLabelSelector:
   enum Type:
     case `label_selector`
-    case `unknown_default_open_api`
 
   object Type:
     given typeCodec: JsonValueCodec[Type] =
-      new StringEnumCodec[Type](Type.values, withUnknownCase = true):
+      new StringEnumCodec[Type](Type.values):
         def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end LoadBalancerTargetTypeLabelSelector

@@ -136,10 +136,9 @@ object ListLoadBalancers200ResponseLoadBalancersInnerAlgorithm:
   enum Type:
     case `round_robin`
     case `least_connections`
-    case `unknown_default_open_api`
 
   object Type:
     given typeCodec: JsonValueCodec[Type] =
-      new StringEnumCodec[Type](Type.values, withUnknownCase = true):
+      new StringEnumCodec[Type](Type.values):
         def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end ListLoadBalancers200ResponseLoadBalancersInnerAlgorithm

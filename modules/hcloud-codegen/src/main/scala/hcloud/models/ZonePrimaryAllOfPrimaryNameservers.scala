@@ -145,10 +145,9 @@ object ZonePrimaryAllOfPrimaryNameservers:
     case `hmac-md5`
     case `hmac-sha1`
     case `hmac-sha256`
-    case `unknown_default_open_api`
 
   object TsigAlgorithm:
     given tsigAlgorithmCodec: JsonValueCodec[TsigAlgorithm] =
-      new StringEnumCodec[TsigAlgorithm](TsigAlgorithm.values, withUnknownCase = true):
+      new StringEnumCodec[TsigAlgorithm](TsigAlgorithm.values):
         def encodeValue(x: TsigAlgorithm, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end ZonePrimaryAllOfPrimaryNameservers

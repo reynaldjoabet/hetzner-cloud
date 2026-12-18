@@ -145,19 +145,17 @@ object PrimaryIPCreateRequest:
   enum Type:
     case `ipv4`
     case `ipv6`
-    case `unknown_default_open_api`
 
   object Type:
     given typeCodec: JsonValueCodec[Type] =
-      new StringEnumCodec[Type](Type.values, withUnknownCase = true):
+      new StringEnumCodec[Type](Type.values):
         def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum AssigneeType:
     case `server`
     case `unassigned`
-    case `unknown_default_open_api`
 
   object AssigneeType:
     given assigneeTypeCodec: JsonValueCodec[AssigneeType] =
-      new StringEnumCodec[AssigneeType](AssigneeType.values, withUnknownCase = true):
+      new StringEnumCodec[AssigneeType](AssigneeType.values):
         def encodeValue(x: AssigneeType, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end PrimaryIPCreateRequest

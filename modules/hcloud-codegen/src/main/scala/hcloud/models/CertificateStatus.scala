@@ -140,21 +140,19 @@ object CertificateStatus:
     case `pending`
     case `completed`
     case `failed`
-    case `unknown_default_open_api`
 
   object Issuance:
     given issuanceCodec: JsonValueCodec[Issuance] =
-      new StringEnumCodec[Issuance](Issuance.values, withUnknownCase = true):
+      new StringEnumCodec[Issuance](Issuance.values):
         def encodeValue(x: Issuance, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum Renewal:
     case `scheduled`
     case `pending`
     case `failed`
     case `unavailable`
-    case `unknown_default_open_api`
 
   object Renewal:
     given renewalCodec: JsonValueCodec[Renewal] =
-      new StringEnumCodec[Renewal](Renewal.values, withUnknownCase = true):
+      new StringEnumCodec[Renewal](Renewal.values):
         def encodeValue(x: Renewal, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end CertificateStatus

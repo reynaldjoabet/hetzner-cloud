@@ -34,9 +34,7 @@ object ActionPoller {
                 val code = action.error.map(_.code).getOrElse("unknown")
                 val message = action.error.map(_.message).getOrElse("Action failed")
                 IO.pure(Left(HetznerError.ActionFailed(actionId, code, message)))
-              // A status the spec does not list (decoded as unknown_default_open_api) is most
-              // likely a new in-progress state: keep polling; the timeout still bounds it.
-              case Action.Status.running | Action.Status.unknown_default_open_api =>
+              case Action.Status.running =>
                 IO.monotonic.flatMap { now =>
                   if ((now - start) >= config.timeout) {
                     IO.pure(

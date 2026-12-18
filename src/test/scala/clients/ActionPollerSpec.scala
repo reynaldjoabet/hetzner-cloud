@@ -52,22 +52,6 @@ class ActionPollerSpec extends munit.CatsEffectSuite {
     }
   }
 
-  test("keeps polling through a status the spec does not list") {
-    for {
-      calls <- Ref.of[IO, Int](0)
-      getAction: (Long => IO[Either[HetznerError, Action]]) = _ =>
-        calls.getAndUpdate(_ + 1).map { n =>
-          if (n < 2) Right(action(Action.Status.unknown_default_open_api))
-          else Right(action(Action.Status.success))
-        }
-      result <- ActionPoller.poll(fastConfig)(getAction)(1L)
-      n <- calls.get
-    } yield {
-      assertEquals(result.map(_.status), Right(Action.Status.success))
-      assertEquals(n, 3)
-    }
-  }
-
   test("maps a status = error action to ActionFailed with the action's error details") {
     val err = ActionError(code = "action_failed", message = "something went wrong")
     val getAction: Long => IO[Either[HetznerError, Action]] =

@@ -168,21 +168,19 @@ object ListImages200ResponseImagesInner:
     case `app`
     case `snapshot`
     case `backup`
-    case `unknown_default_open_api`
 
   object Type:
     given typeCodec: JsonValueCodec[Type] =
-      new StringEnumCodec[Type](Type.values, withUnknownCase = true):
+      new StringEnumCodec[Type](Type.values):
         def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum Status:
     case `available`
     case `creating`
     case `unavailable`
-    case `unknown_default_open_api`
 
   object Status:
     given statusCodec: JsonValueCodec[Status] =
-      new StringEnumCodec[Status](Status.values, withUnknownCase = true):
+      new StringEnumCodec[Status](Status.values):
         def encodeValue(x: Status, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum OsFlavor:
     case `ubuntu`
@@ -193,19 +191,17 @@ object ListImages200ResponseImagesInner:
     case `alma`
     case `opensuse`
     case `unknown`
-    case `unknown_default_open_api`
 
   object OsFlavor:
     given osFlavorCodec: JsonValueCodec[OsFlavor] =
-      new StringEnumCodec[OsFlavor](OsFlavor.values, withUnknownCase = true):
+      new StringEnumCodec[OsFlavor](OsFlavor.values):
         def encodeValue(x: OsFlavor, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum Architecture:
     case `x86`
     case `arm`
-    case `unknown_default_open_api`
 
   object Architecture:
     given architectureCodec: JsonValueCodec[Architecture] =
-      new StringEnumCodec[Architecture](Architecture.values, withUnknownCase = true):
+      new StringEnumCodec[Architecture](Architecture.values):
         def encodeValue(x: Architecture, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end ListImages200ResponseImagesInner

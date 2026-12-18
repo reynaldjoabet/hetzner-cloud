@@ -144,11 +144,10 @@ object Rule:
   enum Direction:
     case `in`
     case `out`
-    case `unknown_default_open_api`
 
   object Direction:
     given directionCodec: JsonValueCodec[Direction] =
-      new StringEnumCodec[Direction](Direction.values, withUnknownCase = true):
+      new StringEnumCodec[Direction](Direction.values):
         def encodeValue(x: Direction, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum Protocol:
     case `tcp`
@@ -156,10 +155,9 @@ object Rule:
     case `icmp`
     case `esp`
     case `gre`
-    case `unknown_default_open_api`
 
   object Protocol:
     given protocolCodec: JsonValueCodec[Protocol] =
-      new StringEnumCodec[Protocol](Protocol.values, withUnknownCase = true):
+      new StringEnumCodec[Protocol](Protocol.values):
         def encodeValue(x: Protocol, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end Rule
