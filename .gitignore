@@ -48,3 +48,5 @@ age.key.txt
 
 # SemanticDB for the build definition, written on reload when semanticdbEnabled is set globally
 *.sbt.semanticdb
+
+project/metals.sbt
