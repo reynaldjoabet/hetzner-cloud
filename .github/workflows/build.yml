@@ -29,11 +29,20 @@ jobs:
     name: Formatting
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      build-hash: ${{ steps.build-hash.outputs.value }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+
+      # The one list of files that decide which jars are needed; every cache key uses it.
+      - name: Hash build files
+        id: build-hash
+        env:
+          BUILD_HASH: ${{ hashFiles('*.sbt', 'project/*.sbt', 'project/*.scala', 'project/build.properties') }}
+        run: echo "value=$BUILD_HASH" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java
         uses: actions/setup-java@v6
@@ -55,7 +64,7 @@ jobs:
             ~/.cache/coursier
             ~/.ivy2/cache
             ~/.sbt
-          key: sbt-lint-${{ runner.os }}-${{ hashFiles('*.sbt', 'project/*.sbt', 'project/*.scala', 'project/build.properties', '.scalafmt.conf') }}
+          key: sbt-lint-${{ runner.os }}-${{ steps.build-hash.outputs.value }}-${{ hashFiles('.scalafmt.conf') }}
           restore-keys: sbt-lint-${{ runner.os }}-
 
       - name: Check formatting
@@ -103,7 +112,7 @@ jobs:
             ~/.cache/coursier
             ~/.ivy2/cache
             ~/.sbt
-          key: sbt-deps-${{ runner.os }}-${{ hashFiles('*.sbt', 'project/*.sbt', 'project/*.scala', 'project/build.properties') }}
+          key: sbt-deps-${{ runner.os }}-${{ needs.lint.outputs.build-hash }}
           restore-keys: sbt-deps-${{ runner.os }}-
 
       # sbt 2 stores compile and test results in ~/.cache/sbt:
@@ -114,12 +123,22 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ~/.cache/sbt
-          key: sbt-tasks-${{ runner.os }}-${{ matrix.distribution }}-${{ matrix.java }}-${{ hashFiles('*.sbt', 'project/*.sbt', 'project/*.scala', 'project/build.properties') }}-${{ github.sha }}
-          restore-keys: sbt-tasks-${{ runner.os }}-${{ matrix.distribution }}-${{ matrix.java }}-${{ hashFiles('*.sbt', 'project/*.sbt', 'project/*.scala', 'project/build.properties') }}-
+          key: sbt-tasks-${{ runner.os }}-${{ matrix.distribution }}-${{ matrix.java }}-${{ needs.lint.outputs.build-hash }}-${{ github.sha }}
+          restore-keys: sbt-tasks-${{ runner.os }}-${{ matrix.distribution }}-${{ matrix.java }}-${{ needs.lint.outputs.build-hash }}-
 
       # `test` reuses cached passes; the nightly run uses `testFull` to run everything.
       - name: Compile and test
         run: sbt -v "Test/compile; ${{ github.event_name == 'schedule' && 'testFull' || 'test' }}"
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports-${{ matrix.distribution }}-${{ matrix.java }}
+          path: target/out/**/test-reports/*.xml
+          # Nothing to upload when compilation is what failed.
+          if-no-files-found: ignore
+          retention-days: 7
 
       # Pull requests can read main's entries, so only main needs to save them.
       - name: Save sbt task cache
@@ -128,3 +147,21 @@ jobs:
         with:
           path: ~/.cache/sbt
           key: ${{ steps.tasks.outputs.cache-primary-key }}
+
+  # The one check to require in branch protection. A failed lint job skips the build
+  # jobs, and GitHub counts skipped checks as passed, so anything but success fails here.
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs: [lint, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every job to succeed
+        if: needs.lint.result != 'success' || needs.build.result != 'success'
+        env:
+          LINT: ${{ needs.lint.result }}
+          BUILD: ${{ needs.build.result }}
+        run: |
+          echo "::error::Formatting: $LINT, build: $BUILD"
+          exit 1
