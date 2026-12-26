@@ -9,7 +9,7 @@
   "globalProperties": {
     "apis": "",
     "models": "",
-    "supportingFiles": ""
+    "supportingFiles": "AdditionalTypeSerializers.scala,EnumCodec.scala,Helpers.scala,JsonSupport.scala,ParamEncoding.scala,ParamValue.scala"
   },
   "modelPropertyNaming": "camelCase",
   "ensureUniqueParams": "true",
@@ -24,8 +24,8 @@
     "get_actions_4XX_response_error": "ApiError",
     "get_actions_5XX_response": "ServerErrorResponse"
   },
-  "sttpClientVersion": "4.0.25",
-  "jsoniterVersion": "2.38.14",
+  "sttpClientVersion": "4.2.0",
+  "jsoniterVersion": "2.45.0",
   "additionalProperties": {
     "artifactVersion": "1.0.0",
     "sourceFolder": "",
