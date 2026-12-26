@@ -20,10 +20,21 @@ final case class ActionPollConfig(
     timeout: FiniteDuration = 5.minutes
 ) derives ConfigReader
 
+/** A Hetzner Cloud API token. Not a case class and not an opaque `String`, so that printing a [[HetznerConfig]] (in a
+  * log line or an error message) never shows the token.
+  */
+final class ApiToken(val value: String) {
+  override def toString: String = "ApiToken(<redacted>)"
+}
+
+object ApiToken {
+  given ConfigReader[ApiToken] = ConfigReader[String].map(ApiToken(_))
+}
+
 final case class HetznerConfig(
     // No default value on purpose: a missing token should fail config
     // loading, not silently fall back to some placeholder credential.
-    token: String,
+    token: ApiToken,
     baseUrl: String = "https://api.hetzner.cloud/v1",
     requestTimeout: FiniteDuration = 30.seconds,
     retry: RetryConfig = RetryConfig(),

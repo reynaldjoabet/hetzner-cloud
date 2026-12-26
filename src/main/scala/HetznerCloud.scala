@@ -6,9 +6,11 @@ import hcloud.models.PrimaryZone.Mode
 
 import java.time.OffsetDateTime
 import java.util.UUID
-object HetznerCloud extends App {
 
-  println("Hello, Hetzner Cloud!")
+/** Example requests built with the generated client. `main` only greets; the values below are examples to copy from. */
+object HetznerCloud {
+
+  def main(args: Array[String]): Unit = println("Hello, Hetzner Cloud!")
 
   val webserverrules = List(
     Rule(

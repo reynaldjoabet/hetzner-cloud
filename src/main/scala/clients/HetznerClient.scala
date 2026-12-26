@@ -20,7 +20,7 @@ import sttp.client4.http4s.Http4sBackend
   */
 final class HetznerClient private (config: HetznerConfig, backend: Backend[IO]) {
 
-  val token: String = config.token
+  val token: String = config.token.value
   val baseUrl: String = config.baseUrl
 
   /** Runs a generated hcloud request, mapping a `Left(ResponseException)` onto [[HetznerError]] and a failure that
@@ -37,7 +37,7 @@ final class HetznerClient private (config: HetznerConfig, backend: Backend[IO]) 
         }
       case Left(throwable) =>
         IO(scribe.error("Hetzner API request errored before a response was received", throwable))
-          .as(Left(HetznerError.Network(throwable)))
+          .as(Left(HetznerError.network(throwable)))
     }
 
   /** Polls Action `actionId` until it reaches `success` or `error` (or [[configs.ActionPollConfig.timeout]] elapses),

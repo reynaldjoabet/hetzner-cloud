@@ -3,7 +3,6 @@ package clients
 import cats.effect.IO
 import configs.ActionPollConfig
 import hcloud.models.Action
-import hcloud.models.Action
 import support.CanEqualInstances.given
 
 import scala.concurrent.duration.FiniteDuration

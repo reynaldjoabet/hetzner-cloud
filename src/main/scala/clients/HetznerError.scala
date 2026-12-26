@@ -18,32 +18,33 @@ import scala.util.control.NoStackTrace
   * `.liftTo[F]`/`.rethrow` it; mixes in `NoStackTrace` since these are expected, frequent control-flow outcomes (a 404
   * while polling, a transient 429) and capturing a JVM stack trace for each one would be pure overhead.
   */
-sealed trait HetznerError extends RuntimeException with NoStackTrace {
+enum HetznerError extends RuntimeException with NoStackTrace {
+  case Unauthorized(message: String)
+  case Forbidden(message: String)
+  case NotFound(message: String)
+  case Conflict(message: String)
+  case Locked(message: String)
+  case ValidationError(code: String, message: String)
+  case RateLimited(retryAfter: Option[FiniteDuration], message: String)
+  case ServerError(status: Int, message: String)
+  case Unexpected(status: Int, message: String)
+  case Decoding(message: String, cause: Throwable)
+
+  /** Built with [[HetznerError.network]], which writes the message from the cause. */
+  case Network(message: String, cause: Throwable)
+  case ActionFailed(actionId: Long, code: String, message: String)
+  case ActionTimedOut(actionId: Long, message: String)
+
   def message: String
+
   override def getMessage: String = message
 }
 
 object HetznerError {
 
-  final case class Unauthorized(message: String) extends HetznerError
-  final case class Forbidden(message: String) extends HetznerError
-  final case class NotFound(message: String) extends HetznerError
-  final case class Conflict(message: String) extends HetznerError
-  final case class Locked(message: String) extends HetznerError
-  final case class ValidationError(code: String, message: String) extends HetznerError
-  final case class RateLimited(
-      retryAfter: Option[FiniteDuration],
-      message: String
-  ) extends HetznerError
-  final case class ServerError(status: Int, message: String) extends HetznerError
-  final case class Unexpected(status: Int, message: String) extends HetznerError
-  final case class Decoding(message: String, cause: Throwable) extends HetznerError
-  final case class Network(cause: Throwable) extends HetznerError {
-    def message: String =
-      s"Network error while calling the Hetzner API: ${cause.getMessage}"
-  }
-  final case class ActionFailed(actionId: Long, code: String, message: String) extends HetznerError
-  final case class ActionTimedOut(actionId: Long, message: String) extends HetznerError
+  /** A failure before any response was received (connection refused, timeout, ...). */
+  def network(cause: Throwable): HetznerError =
+    Network(s"Network error while calling the Hetzner API: ${cause.getMessage}", cause)
 
   /** Maps an sttp `ResponseException` -- the `Left` side of every generated hcloud client call -- onto a stable domain
     * error, keyed off the HTTP status code per Hetzner's documented error codes. The response body is
